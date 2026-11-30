@@ -663,6 +663,8 @@ body{-webkit-text-size-adjust:100%;}
   .page-subtitle{display:none;}
   .hide-sm{display:none;}
   .show-sm{display:inline !important;}
+  #encLockBtn{padding:6px 9px !important;}
+  #view-portfolio > .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
   .topbar{height:56px;}
   .page-icon{width:34px;height:34px;font-size:17px;border-radius:10px;}
   .page-title{font-size:16.5px;}
@@ -924,7 +926,7 @@ body{-webkit-text-size-adjust:100%;}
         </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <button id="encLockBtn" onclick="openEncUnlock()">🔒 Đang khoá</button>
+        <button id="encLockBtn" onclick="openEncUnlock()">🔒<span class="hide-sm"> Đang khoá</span></button>
         <div style="position:relative;">
           <button class="icon-btn" id="notifBellBtn" title="Cảnh báo cần xử lý" onclick="toggleNotifPanel()" style="width:34px;height:34px;">
             🔔<span class="notif-badge" id="notifBadge" style="display:none;"></span>
@@ -935,7 +937,7 @@ body{-webkit-text-size-adjust:100%;}
           </div>
         </div>
         <button class="btn btn-secondary btn-sm" onclick="openImport()">Import dữ liệu</button>
-        <button class="btn btn-primary btn-sm" id="topAddBtn" onclick="topAddAction()">+ Thêm <span class="hide-sm">khách hàng</span><span class="show-sm">KH</span></button>
+        <button class="btn btn-primary btn-sm" id="topAddBtn" onclick="topAddAction()">+ Thêm<span class="hide-sm"> khách hàng</span><span class="show-sm"> KH</span></button>
       </div>
     </div>
 
@@ -1130,7 +1132,7 @@ body{-webkit-text-size-adjust:100%;}
           <div class="loan-sidebar">
             <div class="search-box" style="max-width:none;margin-bottom:10px;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" placeholder="Tìm theo tên khách hàng…" id="loanSearchInput" oninput="renderLoans()" style="width:100%;">
+              <input type="text" placeholder="Tìm theo số tài khoản…" id="loanSearchInput" oninput="renderLoans()" style="width:100%;">
             </div>
             <button type="button" class="btn btn-secondary btn-sm mob-filter-toggle" onclick="toggleMobFilter(this)">⚙️ Bộ lọc &amp; thao tác ▾</button>
             <label class="col-check-row" style="margin-bottom:12px;">
@@ -1178,7 +1180,7 @@ body{-webkit-text-size-adjust:100%;}
           <div class="loan-sidebar">
             <div class="search-box" style="max-width:none;margin-bottom:10px;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" placeholder="Tìm theo tên khách hàng…" id="mcSearchInput" oninput="renderMarginCalls()" style="width:100%;">
+              <input type="text" placeholder="Tìm theo số tài khoản…" id="mcSearchInput" oninput="renderMarginCalls()" style="width:100%;">
             </div>
             <button type="button" class="btn btn-secondary btn-sm mob-filter-toggle" onclick="toggleMobFilter(this)">⚙️ Bộ lọc &amp; thao tác ▾</button>
             <label class="col-check-row" style="margin-bottom:12px;">
@@ -1227,7 +1229,7 @@ body{-webkit-text-size-adjust:100%;}
         <div class="toolbar">
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" placeholder="Tìm theo tên, STK hoặc mã CP…" oninput="renderRights()" id="rightSearchInput">
+            <input type="text" placeholder="Tìm theo STK hoặc mã CP…" oninput="renderRights()" id="rightSearchInput">
           </div>
           <select class="filter-select" id="rightFilterStatus" onchange="renderRights()">
             <option value="">Tất cả trạng thái</option>
@@ -1243,7 +1245,7 @@ body{-webkit-text-size-adjust:100%;}
         </div>
         <div class="panel">
           <table>
-            <thead><tr><th>STT</th><th>Tên khách hàng</th><th>STK</th><th>Mã CP</th><th>Tỷ lệ</th><th class="num-col">Giá quyền mua</th><th class="num-col">SL được mua</th><th>Ngày chốt quyền</th><th>Hạn đăng ký</th><th>Trạng thái</th><th></th></tr></thead>
+            <thead><tr><th>STT</th><th>STK</th><th>Mã CP</th><th>Tỷ lệ</th><th class="num-col">Giá quyền mua</th><th class="num-col">SL được mua</th><th>Ngày chốt quyền</th><th>Hạn đăng ký</th><th>Trạng thái</th><th></th></tr></thead>
             <tbody id="rightsBody"></tbody>
           </table>
         </div>
@@ -1257,7 +1259,7 @@ body{-webkit-text-size-adjust:100%;}
         <div class="import-step" id="importStep1">
           <div class="toolbar" style="margin-bottom:16px;">
             <div class="step-toggle" style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" id="btnTypeUpdate" onclick="setImportType('update')">👥 Import Danh sách KH (NAV, Phí, Tên…)</button>
+              <button class="btn btn-primary btn-sm" id="btnTypeUpdate" onclick="setImportType('update')">👥 Import Danh sách KH (NAV, Phí…)</button>
               <button class="btn btn-secondary btn-sm" id="btnTypeCustomerList" onclick="setImportType('customerlist')" style="display:none;">👥 Import Danh sách KH (tạo mới)</button>
               <button class="btn btn-secondary btn-sm" id="btnTypeNav" onclick="setImportType('nav')" style="display:none;">📊 Import file NAV</button>
               <button class="btn btn-secondary btn-sm" id="btnTypeBc12" onclick="setImportType('bc12')" style="display:none;">💰 Import file BC12 (Phí)</button>
@@ -1690,6 +1692,32 @@ body{-webkit-text-size-adjust:100%;}
               <div id="makhBarText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
               <div id="makhLog" style="margin-top:8px;max-height:280px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:8px;"></div>
             </div>
+            <div style="border-top:1px solid var(--border);"></div>
+            <div>
+              <div class="loan-col-value">🔁 Đổi mã cho Biến động KH</div>
+              <div class="field-hint" style="margin-bottom:10px;">Ba danh sách <b>Chuyển về, Chuyển đi, Lead Zalo</b> đang lưu tên thật và số tài khoản. Đổi sang mã KH để khớp với Danh sách khách hàng. Cột Người liên hệ (tên nhân viên) giữ nguyên. Phải mở khoá dữ liệu trước.</div>
+
+              <div style="background:#F7F9FC;border:1px solid var(--border);border-radius:9px;padding:11px 13px;margin-bottom:10px;">
+                <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Bước 1 — Tải dữ liệu xuống</div>
+                <div class="field-hint" style="margin-bottom:8px;">Một file gồm cả ba danh sách: Loại · ID hệ thống · Ngày · Số tài khoản · Tên · Người liên hệ · Ghi chú · <b>Mã KH</b> (cột trống để bạn điền). <b>Đừng sửa cột Loại và ID hệ thống.</b></div>
+                <button class="btn btn-secondary btn-sm" id="bdkhDownBtn" onclick="bdkhTaiXuong()">⬇ Tải file Excel</button>
+              </div>
+
+              <div style="background:#F7F9FC;border:1px solid var(--border);border-radius:9px;padding:11px 13px;">
+                <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Bước 2 — Tải lên mã KH đã điền</div>
+                <div class="field-hint" style="margin-bottom:8px;">Dòng nào để trống cột Mã KH (ví dụ lead chưa mở tài khoản) thì giữ nguyên, không đổi gì.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <input type="file" id="bdkhFile" accept=".xlsx,.xls" onchange="bdkhChonFile(this)" style="font-size:12.5px;">
+                  <button class="btn btn-secondary btn-sm" id="bdkhWriteBtn" style="display:none;color:var(--red);border-color:#F3C6C6;" onclick="bdkhGhi()">Ghi vào hệ thống</button>
+                </div>
+              </div>
+
+              <div style="margin-top:10px;height:8px;background:#EEF1F5;border-radius:5px;overflow:hidden;">
+                <div id="bdkhBarFill" style="height:100%;width:0;background:#1E7F43;transition:width .2s;"></div>
+              </div>
+              <div id="bdkhBarText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
+              <div id="bdkhLog" style="margin-top:8px;max-height:280px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:8px;"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1871,11 +1899,11 @@ body{-webkit-text-size-adjust:100%;}
     <div class="modal-header"><div class="modal-title" id="leadModalTitle">Thêm KH sếp gửi</div><button class="close-x" onclick="closeLeadModal()">✕</button></div>
     <div class="modal-body"><div class="form-grid">
       <div class="form-field"><label>Ngày tiếp nhận</label><input type="text" id="ld_date" placeholder="dd/mm/yyyy — để trống = hôm nay"></div>
-      <div class="form-field"><label>Tên KH</label><input type="text" id="ld_name" placeholder="Tên khách hàng"></div>
+      <div class="form-field"><label>Tên gợi nhớ</label><input type="text" id="ld_name" placeholder="Biệt danh hoặc mã — ô này lưu thẳng, đừng gõ tên thật"></div>
       <div class="form-field"><label>Người liên hệ</label><input type="text" id="ld_person" list="ldPersonList" placeholder="Ai phụ trách liên hệ KH này"></div>
       <div class="form-field"><label>Tình trạng liên hệ</label><select id="ld_contact"><option>Chưa liên hệ</option><option>Đã liên hệ</option><option>Đang hướng dẫn</option></select></div>
       <div class="form-field"><label>Tình trạng KH</label><select id="ld_outcome"><option>Chưa rõ</option><option>Đã mở TK</option><option>Đã chuyển về</option><option>Không quan tâm</option></select></div>
-      <div class="form-field"><label>STK (khi xử lý xong)</label><input type="text" id="ld_stk" placeholder="VD: 415086" onblur="this.value=norm6(this.value)"></div>
+      <div class="form-field"><label>Mã KH (khi xử lý xong)</label><input type="text" id="ld_stk" placeholder="VD: KH000001" onblur="this.value=norm6(this.value)"></div>
       <div class="form-field"><label>Ghi chú</label><input type="text" id="ld_note" placeholder="Không bắt buộc"></div>
     </div></div>
     <div class="modal-footer"><button class="btn btn-secondary" onclick="closeLeadModal()">Hủy</button><button class="btn btn-primary" onclick="saveLead()">Lưu</button></div>
@@ -1897,8 +1925,8 @@ body{-webkit-text-size-adjust:100%;}
     <div class="modal-header"><div class="modal-title" id="tinModalTitle">Thêm KH chuyển về</div><button class="close-x" onclick="closeTinModal()">✕</button></div>
     <div class="modal-body"><div class="form-grid">
       <div class="form-field"><label>Ngày chuyển</label><input type="text" id="tin_date" placeholder="dd/mm/yyyy — để trống = hôm nay"></div>
-      <div class="form-field"><label>Tên KH</label><input type="text" id="tin_name" placeholder="Tự điền nếu STK đã có trong DS / Zalo"></div>
-      <div class="form-field"><label>STK *</label><input type="text" id="tin_stk" placeholder="VD: 415086" onblur="this.value=norm6(this.value);autoFillTinLead()"></div>
+      <div class="form-field"><label>Tên hiển thị</label><input type="text" id="tin_name" placeholder="Để trống = dùng mã KH"></div>
+      <div class="form-field"><label>Mã KH *</label><input type="text" id="tin_stk" placeholder="VD: KH000001" onblur="this.value=norm6(this.value);autoFillTinLead()"></div>
       <div class="form-field"><label>ID chuyển về</label><input type="text" id="tin_newid" placeholder="ID môi giới nhận KH"></div>
       <div class="form-field"><label>STT KH (từ danh sách Zalo)</label><input type="text" id="tin_lead" placeholder="Tự nhảy ra khi nhập STK (nếu có trong DS Zalo)"><div id="tin_lead_hint" style="font-size:12px;margin-top:4px;min-height:16px;"></div></div>
       <div class="form-field full"><label>Ghi chú</label><input type="text" id="tin_note" placeholder="Không bắt buộc"></div>
@@ -1911,8 +1939,8 @@ body{-webkit-text-size-adjust:100%;}
     <div class="modal-header"><div class="modal-title" id="toutModalTitle">Thêm KH chuyển đi</div><button class="close-x" onclick="closeToutModal()">✕</button></div>
     <div class="modal-body"><div class="form-grid">
       <div class="form-field"><label>Ngày chuyển</label><input type="text" id="tout_date" placeholder="dd/mm/yyyy — để trống = hôm nay"></div>
-      <div class="form-field"><label>STK *</label><input type="text" id="tout_stk" placeholder="VD: 415086" onblur="this.value=norm6(this.value)"></div>
-      <div class="form-field"><label>Tên KH</label><input type="text" id="tout_name" placeholder="Để trống = lấy theo Danh sách KH"></div>
+      <div class="form-field"><label>Mã KH *</label><input type="text" id="tout_stk" placeholder="VD: KH000001" onblur="this.value=norm6(this.value)"></div>
+      <div class="form-field"><label>Tên hiển thị</label><input type="text" id="tout_name" placeholder="Để trống = dùng mã KH"></div>
       <div class="form-field"><label>ID chuyển đi (ID nơi KH chuyển sang)</label><input type="text" id="tout_newid" placeholder="ID môi giới nhận KH"></div>
       <div class="form-field full"><label>Ghi chú</label><input type="text" id="tout_note" placeholder="Không bắt buộc"></div>
     </div></div>
@@ -2900,9 +2928,11 @@ const ENC_FIELDS = {
   loans:               { det:['account_number'], rnd:['note'] },
   margin_calls:        { det:['account_number'], rnd:['note'] },
   rights_offerings:    { det:['account_number'], rnd:[] },
-  transfer_in_list:    { det:['account_number'], rnd:['customer_name','note'] },
-  transfer_out_list:   { det:['account_number'], rnd:['customer_name','note'] },
-  zalo_leads:          { det:['account_number'], rnd:['lead_name','contact_person','note'] },
+  // Biến động KH: tên và số tài khoản chuyển sang mã KH, lưu thẳng. decOnly để các dòng
+  // chưa đổi (còn d1:/e1:) vẫn đọc được. Ghi chú vẫn mã hoá như cũ.
+  transfer_in_list:    { det:[], rnd:['note'], decOnly:['account_number','customer_name'] },
+  transfer_out_list:   { det:[], rnd:['note'], decOnly:['account_number','customer_name'] },
+  zalo_leads:          { det:[], rnd:['note'], decOnly:['account_number','lead_name','contact_person'] },
   contact_leads:       { det:['account_number'], rnd:['lead_name','phone','note'] },
   loan_history:        { det:[], rnd:['note'] },
   margin_call_history: { det:[], rnd:['note'] },
@@ -3336,6 +3366,248 @@ async function makhGhi(){
   _makhPlan = null;
   document.getElementById('makhWriteBtn').style.display = 'none';
   const fi = document.getElementById('makhFile'); if(fi) fi.value = '';
+  await loadAllData(); renderCurrentView();
+}
+
+/* ====== ĐỔI MÃ CHO BIẾN ĐỘNG KH (chỉ Owner) ======
+   Ba danh sách Chuyển về / Chuyển đi / Lead Zalo đang lưu tên thật + số tài khoản.
+   Bước 1 tải xuống, bạn điền cột Mã KH, Bước 2 nạp lại.
+   Khớp theo Loại + ID hệ thống nên không lẫn giữa ba danh sách.
+   Cột "Người liên hệ" là tên nhân viên bên mình nên giữ nguyên, chỉ gỡ thành chữ thường. */
+const BDKH_BATCH = 25;
+const BDKH_THU_LAI = 3;
+let _bdkhPlan = null, _bdkhRunning = false;
+
+const BDKH_BANG = {
+  'Chuyển về': {t:'transfer_in_list',  pk:'id',      ten:'customer_name', ngay:'transfer_date'},
+  'Chuyển đi': {t:'transfer_out_list', pk:'id',      ten:'customer_name', ngay:'transfer_date'},
+  'Lead Zalo': {t:'zalo_leads',        pk:'lead_id', ten:'lead_name',     ngay:'received_date'},
+};
+
+function bdkhLog(html, color){
+  const el = document.getElementById('bdkhLog');
+  if(!el) return;
+  const d = document.createElement('div');
+  d.style.cssText = 'padding:2px 0;' + (color ? 'color:' + color + ';' : '');
+  d.innerHTML = html;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function bdkhBar(pct, text){
+  const b = document.getElementById('bdkhBarFill'), t = document.getElementById('bdkhBarText');
+  if(b) b.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if(t) t.textContent = text || '';
+}
+function bdkhGuard(){
+  if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return false; }
+  if(!encUnlocked){ alert('Phải mở khoá dữ liệu trước, vì cần đọc tên và số tài khoản thật.'); return false; }
+  return true;
+}
+
+function _bdkhKe(tieuDe, items, veDong, mau){
+  if(!items.length) return;
+  bdkhLog('<b>' + tieuDe + ': ' + items.length + ' dòng</b>', mau);
+  items.slice(0, 20).forEach(it => bdkhLog('&nbsp;&nbsp;' + veDong(it), mau));
+  if(items.length > 20) bdkhLog('&nbsp;&nbsp;… và ' + (items.length - 20) + ' dòng nữa', mau);
+}
+
+/* ---------- BƯỚC 1: TẢI XUỐNG ---------- */
+async function bdkhTaiXuong(){
+  if(!bdkhGuard()) return;
+  const btn = document.getElementById('bdkhDownBtn');
+  if(btn) btn.disabled = true;
+  document.getElementById('bdkhLog').innerHTML = '';
+  try{
+    const aoa = [['Loại','ID hệ thống','Ngày','Số tài khoản','Tên','Người liên hệ','Ghi chú','Mã KH']];
+    let tong = 0, chuaCoStk = 0;
+    for(const loai in BDKH_BANG){
+      const b = BDKH_BANG[loai];
+      bdkhLog('Đang đọc <b>' + loai + '</b>…');
+      const cols = [b.pk, b.ngay, 'account_number', b.ten, 'note']
+        .concat(b.t === 'zalo_leads' ? ['contact_person'] : []).join(',');
+      const rows = await fetchAllRows(b.t, cols, b.pk);
+      rows.sort((x,y)=> String(x[b.ngay]||'').localeCompare(String(y[b.ngay]||'')));
+      rows.forEach(r=>{
+        if(!r.account_number) chuaCoStk++;
+        aoa.push([loai, r[b.pk], r[b.ngay] || '', r.account_number || '', r[b.ten] || '',
+                  r.contact_person || '', r.note || '', '']);
+      });
+      tong += rows.length;
+      bdkhLog('&nbsp;&nbsp;' + rows.length + ' dòng');
+    }
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = [{wch:11},{wch:38},{wch:12},{wch:14},{wch:28},{wch:20},{wch:30},{wch:12}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Doi ma bien dong KH');
+    const dateStr = new Date().toISOString().slice(0,10);
+    XLSX.writeFile(wb, `Doi_ma_bien_dong_KH_${dateStr}.xlsx`);
+
+    bdkhBar(100, 'Đã tải file');
+    bdkhLog('<b>✓ Đã tải Doi_ma_bien_dong_KH_' + dateStr + '.xlsx — tổng ' + tong + ' dòng.</b>', '#1E7F43');
+    if(chuaCoStk) bdkhLog(chuaCoStk + ' dòng chưa có số tài khoản (lead mới). Để trống cột Mã KH thì mình giữ nguyên.', '#9A6B00');
+    bdkhLog('Điền cột <b>Mã KH</b> rồi quay lại Bước 2. Đừng sửa cột <b>Loại</b> và <b>ID hệ thống</b>.', '#1E7F43');
+  }catch(e){
+    bdkhLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+
+/* ---------- BƯỚC 2: ĐỌC VÀ XEM TRƯỚC ---------- */
+function _bdkhCot(header){
+  const norm = s => String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'')
+                      .replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
+  const idx = {loai:-1, id:-1, ma:-1, nguoi:-1};
+  header.forEach((h,i)=>{
+    const n = norm(h);
+    if(idx.loai  < 0 && n === 'loai')            idx.loai = i;
+    if(idx.id    < 0 && n.includes('id he thong')) idx.id = i;
+    if(idx.ma    < 0 && n === 'ma kh')           idx.ma = i;
+    if(idx.nguoi < 0 && n.includes('nguoi lien he')) idx.nguoi = i;
+  });
+  return idx;
+}
+async function bdkhChonFile(input){
+  if(!bdkhGuard()){ input.value=''; return; }
+  const file = input.files && input.files[0];
+  if(!file) return;
+  _bdkhPlan = null;
+  document.getElementById('bdkhWriteBtn').style.display = 'none';
+  document.getElementById('bdkhLog').innerHTML = '';
+  bdkhBar(0,'');
+  try{
+    bdkhLog('Đang đọc <b>' + escHtml(file.name) + '</b>…');
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, {type:'array'});
+    const grid = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
+    if(!grid.length) throw new Error('File không có dòng nào.');
+    const idx = _bdkhCot(grid[0]);
+    if(idx.loai < 0 || idx.id < 0 || idx.ma < 0)
+      throw new Error('Thiếu cột "Loại", "ID hệ thống" hoặc "Mã KH". Hãy dùng đúng file tải ở Bước 1.');
+
+    // đọc trạng thái hiện tại của cả ba bảng
+    const hienCo = {};
+    for(const loai in BDKH_BANG){
+      const b = BDKH_BANG[loai];
+      const cols = [b.pk, 'account_number', b.ten].concat(b.t==='zalo_leads'?['contact_person']:[]).join(',');
+      const rows = await fetchAllRows(b.t, cols, b.pk);
+      hienCo[loai] = new Map(rows.map(r=>[String(r[b.pk]), r]));
+    }
+
+    const apply = [], thieuMa = [], saiLoai = [], saiDinhDang = [], khongThayId = [], daDoi = [];
+    for(let i = 1; i < grid.length; i++){
+      const r = grid[i] || [];
+      const lineNo = i + 1;
+      const loai = String(r[idx.loai]||'').trim();
+      const id   = String(r[idx.id]||'').trim();
+      const ma   = String(r[idx.ma]||'').replace(/\s+/g,'').trim().toUpperCase();
+      const nguoi = idx.nguoi >= 0 ? String(r[idx.nguoi]||'').trim() : null;
+      if(!loai && !id) continue;
+      if(!BDKH_BANG[loai]){ saiLoai.push({lineNo, loai}); continue; }
+      const ht = hienCo[loai].get(id);
+      if(!ht){ khongThayId.push({lineNo, loai, id}); continue; }
+      const b = BDKH_BANG[loai];
+      if(!ma){ thieuMa.push({lineNo, loai, ten: ht[b.ten] || ''}); continue; }
+      if(!/^KH\d{6}$/.test(ma)){ saiDinhDang.push({lineNo, loai, ma}); continue; }
+      if(ht.account_number === ma && ht[b.ten] === ma){ daDoi.push(ma); continue; }
+      apply.push({loai, id, ma, nguoi, tenCu: ht[b.ten] || '', stkCu: ht.account_number || ''});
+    }
+
+    _bdkhPlan = {apply, thieuMa, saiLoai, saiDinhDang, khongThayId, daDoi};
+
+    const theoLoai = {};
+    apply.forEach(a=> theoLoai[a.loai] = (theoLoai[a.loai]||0) + 1);
+    bdkhLog('—');
+    bdkhLog('<b>Sẽ đổi mã cho ' + apply.length + ' dòng.</b>', apply.length ? '#1E7F43' : '#B3261E');
+    Object.keys(theoLoai).forEach(k=> bdkhLog('&nbsp;&nbsp;' + k + ': ' + theoLoai[k] + ' dòng'));
+    apply.slice(0,6).forEach(a=> bdkhLog('&nbsp;&nbsp;' + escHtml(a.loai) + ' · ' + escHtml(a.stkCu) + ' · ' +
+      escHtml(a.tenCu) + '  →  <b>' + escHtml(a.ma) + '</b>'));
+    if(daDoi.length) bdkhLog('<b>' + daDoi.length + ' dòng đã đổi từ trước</b> — bỏ qua.', '#1E7F43');
+    _bdkhKe('Chưa điền mã KH — giữ nguyên, không xoá gì', thieuMa,
+      it => 'dòng ' + it.lineNo + ': ' + escHtml(it.loai) + ' · ' + escHtml(it.ten), '#9A6B00');
+    _bdkhKe('Sai định dạng mã KH — bỏ qua. Phải là KH kèm 6 chữ số', saiDinhDang,
+      it => 'dòng ' + it.lineNo + ': "' + escHtml(it.ma) + '"', '#B3261E');
+    _bdkhKe('Cột Loại không hợp lệ — bỏ qua', saiLoai,
+      it => 'dòng ' + it.lineNo + ': "' + escHtml(it.loai) + '"', '#B3261E');
+    _bdkhKe('Không tìm thấy ID trong hệ thống — bỏ qua', khongThayId,
+      it => 'dòng ' + it.lineNo + ': ' + escHtml(it.loai) + ' · ' + escHtml(it.id), '#B3261E');
+    bdkhLog('—');
+    if(apply.length){
+      bdkhLog('Bấm <b>Ghi vào hệ thống</b>. Tên và số tài khoản được thay bằng mã KH; cột Người liên hệ giữ nguyên.');
+      document.getElementById('bdkhWriteBtn').style.display = 'inline-block';
+    } else {
+      bdkhLog('<b>Không có dòng nào đủ điều kiện để ghi.</b>', '#B3261E');
+    }
+    bdkhBar(0, apply.length + ' dòng sẵn sàng');
+  }catch(e){
+    bdkhLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
+    _bdkhPlan = null;
+  }
+}
+
+/* ---------- GHI ---------- */
+async function bdkhGhi(){
+  if(!bdkhGuard()) return;
+  if(_bdkhRunning) return;
+  const p = _bdkhPlan;
+  if(!p || !p.apply.length){ alert('Chưa có dữ liệu. Hãy chọn lại file ở Bước 2.'); return; }
+  if(!confirm('Đổi mã cho ' + p.apply.length + ' dòng Biến động KH?\n\n'
+    + 'Tên và số tài khoản cũ sẽ bị thay bằng mã KH. Ngày, ID, Room, trạng thái, ghi chú giữ nguyên.\n'
+    + 'Hãy chắc chắn bạn đã cất file ở Bước 1.')) return;
+  const typed = prompt('Gõ DOI MA để xác nhận:');
+  if(typed === null || typed.trim().toUpperCase() !== 'DOI MA'){ alert('Đã huỷ.'); return; }
+
+  _bdkhRunning = true;
+  const btn = document.getElementById('bdkhWriteBtn');
+  if(btn) btn.disabled = true;
+  document.getElementById('bdkhLog').innerHTML = '';
+  bdkhLog('Bắt đầu ghi <b>' + p.apply.length + '</b> dòng…');
+
+  let xong = 0, loi = 0;
+  const loiChiTiet = [];
+  for(let i = 0; i < p.apply.length; i += BDKH_BATCH){
+    const lo = p.apply.slice(i, i + BDKH_BATCH);
+    const kq = await Promise.all(lo.map(async a=>{
+      const b = BDKH_BANG[a.loai];
+      const payload = {
+        account_number: a.ma,
+        [b.ten]:        a.ma,
+        updated_at:     new Date().toISOString()
+      };
+      // Người liên hệ là tên nhân viên bên mình -> ghi lại dạng chữ thường để đọc
+      // được mà không cần mở khoá.
+      if(b.t === 'zalo_leads' && a.nguoi !== null) payload.contact_person = a.nguoi || null;
+      let loiCuoi = null;
+      for(let lan = 1; lan <= BDKH_THU_LAI; lan++){
+        try{
+          const { error } = await sb.from(b.t).update(payload).eq(b.pk, a.id);
+          if(error) throw error;
+          return null;
+        }catch(e){
+          loiCuoi = {ma:a.ma, loai:a.loai, msg:e.message || String(e)};
+          if(!/fetch|network|timeout|aborted/i.test(loiCuoi.msg)) break;
+          await new Promise(r => setTimeout(r, 400 * lan));
+        }
+      }
+      return loiCuoi;
+    }));
+    kq.forEach(r=>{ if(r){ loi++; if(loiChiTiet.length < 20) loiChiTiet.push(r); } else xong++; });
+    bdkhBar((xong + loi) / p.apply.length * 100, (xong + loi) + ' / ' + p.apply.length + ' dòng');
+    await new Promise(r => setTimeout(r, 60));
+  }
+
+  _bdkhRunning = false;
+  if(btn) btn.disabled = false;
+  if(loi){
+    bdkhLog('<b>Xong nhưng có lỗi.</b> Thành công ' + xong + ', lỗi ' + loi + ' dòng.', '#B3261E');
+    loiChiTiet.forEach(r=> bdkhLog('&nbsp;&nbsp;' + escHtml(r.loai) + ' ' + escHtml(r.ma) + ': ' + escHtml(r.msg), '#B3261E'));
+    bdkhLog('<b>Dòng lỗi giữ nguyên dữ liệu cũ.</b> Chọn lại file rồi bấm Ghi lần nữa, chỉ chạy phần còn thiếu.', '#B3261E');
+  } else {
+    bdkhLog('<b>✓ Hoàn tất. Đã đổi mã cho ' + xong + ' dòng.</b>', '#1E7F43');
+    if(p.thieuMa.length) bdkhLog(p.thieuMa.length + ' dòng chưa điền mã vẫn giữ nguyên.', '#9A6B00');
+  }
+  _bdkhPlan = null;
+  document.getElementById('bdkhWriteBtn').style.display = 'none';
+  const fi = document.getElementById('bdkhFile'); if(fi) fi.value = '';
   await loadAllData(); renderCurrentView();
 }
 
@@ -4135,12 +4407,12 @@ function renderEncBar(){
   const b = document.getElementById('encLockBtn');
   if(!b) return;
   if(encUnlocked){
-    b.innerHTML = '🔓 Đã mở khoá';
+    b.innerHTML = '🔓<span class="hide-sm"> Đã mở khoá</span>';
     b.title = 'Dữ liệu đang hiện tên thật. Bấm để khoá lại.';
     b.style.cssText = 'padding:6px 12px;border-radius:7px;font-size:12.5px;font-weight:600;border:1px solid #BBE5C8;background:#EAF7EE;color:#1E7F43;cursor:pointer;';
     b.onclick = ()=>{ encLock(); showToast('Đã khoá dữ liệu'); };
   } else {
-    b.innerHTML = '🔒 Đang khoá';
+    b.innerHTML = '🔒<span class="hide-sm"> Đang khoá</span>';
     b.title = 'Đang ẩn tên khách hàng và số tài khoản. Bấm để mở khoá.';
     b.style.cssText = 'padding:6px 12px;border-radius:7px;font-size:12.5px;font-weight:600;border:1px solid #F3C6C6;background:#FDF0F0;color:#B3261E;cursor:pointer;';
     b.onclick = openEncUnlock;
@@ -4631,7 +4903,7 @@ function renderViewIfDirty(name){
 function topAddAction(){ const v=document.querySelector('.nav-item.active'); if(v && v.dataset.view==='loans') openLoanModal(); else openAddModal(); }
 function setTopAddBtn(name){
   const b=document.getElementById('topAddBtn'); if(!b) return;
-  b.innerHTML = name==='loans' ? '+ Thêm <span class="hide-sm">khoản vay</span><span class="show-sm">KV</span>' : '+ Thêm <span class="hide-sm">khách hàng</span><span class="show-sm">KH</span>';
+  b.innerHTML = name==='loans' ? '+ Thêm<span class="hide-sm"> khoản vay</span><span class="show-sm"> KV</span>' : '+ Thêm<span class="hide-sm"> khách hàng</span><span class="show-sm"> KH</span>';
 }
 function switchView(name){
   if(name!=='loans') loanOrderFreeze = null;
@@ -4658,7 +4930,7 @@ function switchView(name){
     specialids:["Quản lý ID đặc biệt","ID được ưu tiên khi import và trưởng phòng gắn vào Tên Telegram"],
     moves:["Biến động khách hàng","KH mới, chuyển đi, chuyển về theo từng ngày"],
   };
-  const icons = {dashboard:'📊',customers:'👥',rooms:'🏠',loans:'💰',margincalls:'⚠️',rights:'📈',import:'📥',accounts:'🔐',portfolio:'🧺',specialids:'⭐',moves:'🔄'};
+  const icons = {dashboard:'📊',customers:'👥',rooms:'🏠',loans:'💰',margincalls:'⚠️',rights:'📈',import:'📥',accounts:'🔐',portfolio:'🥧',specialids:'⭐',moves:'🔄'};
   const pi = document.getElementById('pageIcon'); if(pi) pi.textContent = icons[name] || '📄';
   document.title = titles[name][0] + ' — QLKH';
   setTopAddBtn(name);
@@ -4799,7 +5071,9 @@ document.addEventListener('click', function(e){
 function activeColumns(){
   ensureAxes();
   const cols = [...FIXED_COLUMNS];
-  CORE_COLUMNS.forEach(c=>{ if(visibleCols.has(c.key)) cols.push(c); });
+  // Sau khi đổi mã, "tên" chính là mã KH -> cột tên lặp y hệt cột Mã KH, nên ẩn cho đỡ chật.
+  const tenTrungMa = customers.length > 0 && customers.every(c=>!c.name || c.name===c.stk);
+  CORE_COLUMNS.forEach(c=>{ if(visibleCols.has(c.key) && !(c.key==='name' && tenTrungMa)) cols.push(c); });
   effectiveNavDates().forEach(d=>{ cols.push({key:'navdate:'+d, label:'NAV '+shortDate(d), num:true, date:d, type:'nav'}); });
   effectiveFeeMonths().forEach(k=>cols.push({key:'feem:'+k, label:'Phí '+monthLabel(k), num:true, month:k, type:'feem'}));
   return cols;
@@ -5241,8 +5515,14 @@ async function loadMoveLists(){
   transferOuts = _to.map(r=>({ id:r.id, date:fromDbDate(r.transfer_date), stk:r.account_number||'', name:r.customer_name||'', newId:r.new_id||'', note:r.note||'' }));
 }
 function custByStk(stk){
-  const k = String(stk||'').trim().toLowerCase().slice(0,6);
-  return k ? customers.find(c=>(c.stk||'').toLowerCase()===k) : null;
+  // So theo MÃ ĐẦY ĐỦ. Trước đây cắt về 6 ký tự nên mã KH 8 ký tự (KH000001) không bao giờ khớp.
+  const k = norm6(stk);
+  if(!k) return null;
+  const hit = customers.find(c=>(c.stk||'').toUpperCase()===k);
+  if(hit) return hit;
+  // Số tài khoản cũ kèm tiểu khoản (7 chữ số) thì so theo 6 số đầu như trước.
+  if(/^\d{7,}$/.test(k)){ const b = k.slice(0,6); return customers.find(c=>c.stk===b) || null; }
+  return null;
 }
 // STK chuẩn 6 ký tự: dài hơn thì bỏ ký tự cuối, ngắn hơn thì thêm số 0 vào đầu.
 // Chuẩn hoá mã khách hàng / số tài khoản. Nhận cả hai dạng:
@@ -5400,7 +5680,7 @@ async function saveLead(){
   if(!parseDdMmYyyy(dateStr)){ alert('Ngày tiếp nhận không hợp lệ (dd/mm/yyyy).'); return; }
   const name = document.getElementById('ld_name').value.trim();
   const stk = norm6(document.getElementById('ld_stk').value);
-  if(!name && !stk){ alert('Vui lòng nhập Tên KH hoặc STK.'); return; }
+  if(!name && !stk){ alert('Vui lòng nhập Tên gợi nhớ hoặc Mã KH.'); return; }
   try {
     const { error } = await sb.from('zalo_leads').insert(await encRows('zalo_leads', { received_date: toDbDate(dateStr), lead_name:name, contact_person:document.getElementById('ld_person').value.trim(), contact_status:document.getElementById('ld_contact').value, outcome:document.getElementById('ld_outcome').value, account_number: stk||null, note:document.getElementById('ld_note').value.trim(), created_by: currentUserEmail }));
     if(error) throw error;
@@ -5504,14 +5784,14 @@ document.getElementById('tin_lead')?.addEventListener('input', ()=>{ tinLeadAuto
 function closeTinModal(){ document.getElementById('tinModalOverlay').classList.remove('active'); editingTinId=null; }
 async function saveTin(){
   const stk = norm6(document.getElementById('tin_stk').value);
-  if(!stk){ alert('Vui lòng nhập STK.'); return; }
+  if(!stk){ alert('Vui lòng nhập Mã KH.'); return; }
   const dateStr = document.getElementById('tin_date').value.trim() || todayDdMmYyyy();
   if(!parseDdMmYyyy(dateStr)){ alert('Ngày chuyển không hợp lệ (dd/mm/yyyy).'); return; }
   const leadRaw = document.getElementById('tin_lead').value.trim();
   let leadId = null;
   if(leadRaw){ leadId = leadIdByStt(parseInt(leadRaw,10)); if(!leadId){ alert(`Không có KH STT ${leadRaw} trong danh sách Zalo (mục 1). Kiểm tra lại hoặc để trống.`); return; } }
   if(transferIns.some(x=>x.id!==editingTinId && x.stk.toLowerCase()===stk.toLowerCase() && x.date===dateStr)){ alert(`STK ${stk} đã có trong danh sách chuyển về ngày ${dateStr}.`); return; }
-  const row = { transfer_date: toDbDate(dateStr), account_number: stk, new_id: document.getElementById('tin_newid').value.trim().toUpperCase(), customer_name: document.getElementById('tin_name').value.trim(), lead_id: leadId, note: document.getElementById('tin_note').value.trim(), updated_at: new Date().toISOString() };
+  const row = { transfer_date: toDbDate(dateStr), account_number: stk, new_id: document.getElementById('tin_newid').value.trim().toUpperCase(), customer_name: (document.getElementById('tin_name').value.trim() || stk), lead_id: leadId, note: document.getElementById('tin_note').value.trim(), updated_at: new Date().toISOString() };
   try {
     let error;
     if(editingTinId) ({ error } = await sb.from('transfer_in_list').update(await encRow('transfer_in_list', row)).eq('id', editingTinId));
@@ -5564,11 +5844,11 @@ function openToutModal(id){
 function closeToutModal(){ document.getElementById('toutModalOverlay').classList.remove('active'); editingToutId=null; }
 async function saveTout(){
   const stk = norm6(document.getElementById('tout_stk').value);
-  if(!stk){ alert('Vui lòng nhập STK.'); return; }
+  if(!stk){ alert('Vui lòng nhập Mã KH.'); return; }
   const dateStr = document.getElementById('tout_date').value.trim() || todayDdMmYyyy();
   if(!parseDdMmYyyy(dateStr)){ alert('Ngày chuyển không hợp lệ (dd/mm/yyyy).'); return; }
   if(transferOuts.some(x=>x.id!==editingToutId && x.stk.toLowerCase()===stk.toLowerCase() && x.date===dateStr)){ alert(`STK ${stk} đã có trong danh sách chuyển đi ngày ${dateStr}.`); return; }
-  const row = { transfer_date: toDbDate(dateStr), account_number: stk, customer_name: document.getElementById('tout_name').value.trim(), new_id: document.getElementById('tout_newid').value.trim().toUpperCase(), note: document.getElementById('tout_note').value.trim(), updated_at: new Date().toISOString() };
+  const row = { transfer_date: toDbDate(dateStr), account_number: stk, customer_name: (document.getElementById('tout_name').value.trim() || stk), new_id: document.getElementById('tout_newid').value.trim().toUpperCase(), note: document.getElementById('tout_note').value.trim(), updated_at: new Date().toISOString() };
   try {
     let error;
     if(editingToutId) ({ error } = await sb.from('transfer_out_list').update(await encRow('transfer_out_list', row)).eq('id', editingToutId));
@@ -5856,7 +6136,7 @@ function renderTransferPanel(){
   let yLabels = '';
   yTicks.forEach(t=>{
     const y = midY - (t*maxAbs*1.15)*scale;
-    const label = t===0 ? '0' : navToTyUoc(Math.abs(t*maxAbs*1.15)) + (t<0?' (đi)':'');
+    const label = t===0 ? '0' : navToTyUoc(Math.round(Math.abs(t*maxAbs*1.15))) + (t<0?' (đi)':'');
     yLabels += `<text x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#9AA5B4">${label}</text>`;
     yLabels += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#F0F2F5" stroke-width="1"/>`;
   });
@@ -6657,7 +6937,9 @@ async function openDetail(code){
   const c = customers.find(x=>x.code===code) || customers[0];
   currentDetailStk = c.stk;
   document.getElementById('soName').textContent = c.name || c.telegram || '(Chưa có họ tên)';
-  document.getElementById('soMeta').textContent = `Mã KH ${c.stk || '(chưa có)'}`;
+  document.getElementById('soMeta').textContent = (c.name && c.name !== c.stk)
+    ? `Mã KH ${c.stk || '(chưa có)'}`
+    : [c.managerId ? 'ID quản lý ' + c.managerId : '', c.ctype || ''].filter(Boolean).join(' · ');
 
   document.getElementById('so_room').textContent = roomLabel(c.room);
   document.getElementById('so_status').textContent = c.status;
@@ -8106,8 +8388,7 @@ function renderRights(){
   document.getElementById('rightsBody').innerHTML = list.map((r,idx)=>`
     <tr>
       <td>${idx+1}</td>
-      <td class="cust-name">${esc(r.name)}</td>
-      <td>${esc(r.stk)}</td>
+      <td class="cust-name">${esc(r.stk)}</td>
       <td><b>${esc(r.symbol)}</b></td>
       <td>${esc(r.ratio)}</td>
       <td class="num-col num">${fmt(r.price)}</td>
@@ -8208,7 +8489,7 @@ const IMPORT_TYPE_META = {
   bc12: {hint:'Kéo thả file BC12 (phí) vào đây, hoặc bấm để chọn file'},
   loan: {hint:'Kéo thả file khoản vay đến hạn vào đây, hoặc bấm để chọn file', note:'Nếu file không có cột số tiền vay, khoản vay sẽ được tạo với số tiền = 0 — bổ sung tay sau. Nếu 1 ô Số tài khoản có nhiều STK cách nhau bằng dấu phẩy, hệ thống tự tách thành từng khoản vay riêng.'},
   margincall: {hint:'Kéo thả file RRUB/Call Margin vào đây, hoặc bấm để chọn file', note:'Nếu file không có cột Số tiền, khoản sẽ được tạo với số tiền = 0 — bổ sung tay sau. Nếu 1 ô Số tài khoản có nhiều STK cách nhau bằng dấu phẩy, hệ thống tự tách thành từng khoản riêng.'},
-  update: {hint:'Kéo thả file Excel vào đây (NAV, phí, danh sách KH… đều được), hoặc bấm để chọn file', note:'Chọn chế độ ở trên: Cập nhật KH đã có hoặc Thêm KH mới (khớp theo STK). Ở bước sau bạn chọn cột nào trong file ghi vào trường nào; ô trống trong file thì giữ nguyên dữ liệu cũ.'},
+  update: {hint:'Kéo thả file Excel vào đây (NAV, phí, danh sách KH… đều được), hoặc bấm để chọn file', note:'Chọn chế độ ở trên: Cập nhật KH đã có hoặc Thêm KH mới (khớp theo Mã KH). Ở bước sau bạn chọn cột nào trong file ghi vào trường nào; ô trống trong file thì giữ nguyên dữ liệu cũ.'},
   right: {hint:'Kéo thả file quyền mua vào đây, hoặc bấm để chọn file'},
   specialid: {hint:'Kéo thả file danh sách ID đặc biệt vào đây, hoặc bấm để chọn file', note:'ID chưa có thì thêm mới; ID đã có thì KHÔNG thêm lại mà chỉ cập nhật các cột bạn map và có dữ liệu trong file (Tên, Phòng, Trưởng phòng, Ghi chú). Cột không map hoặc ô để trống thì giữ nguyên dữ liệu cũ.'},
 };
@@ -8219,7 +8500,7 @@ function setImportMode(m){
   importMode = m;
   document.getElementById('btnModeUpdate').className = 'btn btn-sm ' + (m==='update'?'btn-primary':'btn-secondary');
   document.getElementById('btnModeCreate').className = 'btn btn-sm ' + (m==='create'?'btn-primary':'btn-secondary');
-  document.getElementById('importModeHint').textContent = m==='update' ? 'Chỉ cập nhật KH đã có STK. STK chưa có → báo lại và cho xuất danh sách.' : 'Chỉ thêm KH có STK chưa có. STK đã có → không đụng tới, báo lại và cho xuất danh sách.';
+  document.getElementById('importModeHint').textContent = m==='update' ? 'Chỉ cập nhật KH đã có Mã KH. Mã chưa có → báo lại và cho xuất danh sách.' : 'Chỉ thêm KH có Mã KH chưa có. Mã đã có → không đụng tới, báo lại và cho xuất danh sách.';
 }
 function readFeeMonth(){ const el=document.getElementById('importFeeMonth'); if(el && /^\d{4}-\d{2}$/.test(el.value)) return el.value; const t=new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`; }
 function feeDateForMonth(mk){ const t=new Date(); const cur=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`; if(mk===cur) return todayDdMmYyyy(); const [y,m]=mk.split('-'); return `${String(new Date(+y,+m,0).getDate()).padStart(2,'0')}/${m}/${y}`; }
