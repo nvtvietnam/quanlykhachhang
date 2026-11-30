@@ -1667,7 +1667,7 @@ body{-webkit-text-size-adjust:100%;}
             <div style="border-top:1px solid var(--border);"></div>
             <div>
               <div class="loan-col-value">🔁 Đổi sang mã KH của công ty</div>
-              <div class="field-hint" style="margin-bottom:10px;">Đổi số tài khoản và tên khách hàng thành mã KH của công ty (VD <b>KH 0000002</b>). Bảng ánh xạ do bạn giữ trên máy, <b>không bao giờ gửi lên hệ thống</b>. Khớp theo <b>ID hệ thống</b> nên NAV, phí, Room và toàn bộ lịch sử được giữ nguyên. Phải mở khoá dữ liệu trước.</div>
+              <div class="field-hint" style="margin-bottom:10px;">Đổi số tài khoản và tên khách hàng thành mã KH (VD <b>KH000001</b> — KH kèm 6 chữ số). Bảng ánh xạ do bạn giữ trên máy, <b>không bao giờ gửi lên hệ thống</b>. Khớp theo <b>ID hệ thống</b> nên NAV, phí, Room và toàn bộ lịch sử được giữ nguyên. Phải mở khoá dữ liệu trước.</div>
 
               <div style="background:#F7F9FC;border:1px solid var(--border);border-radius:9px;padding:11px 13px;margin-bottom:10px;">
                 <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Bước 1 — Tải dữ liệu xuống</div>
@@ -2124,7 +2124,7 @@ body{-webkit-text-size-adjust:100%;}
       <!-- TAB 0: DANH MỤC -->
       <div class="pf-pane on" id="pfImpPane0">
         <div class="notice" style="margin-bottom:12px;">
-          <div>File danh mục của công ty. Mã KH dạng <b>KH 00000016</b> — số cuối là tiểu khoản, nên dòng này vào khách <b>KH 0000001</b>, tiểu khoản <b>6</b>.
+          <div>File danh mục của công ty. Mã KH dạng <b>KH0000016</b> — 8 ký tự đầu là mã khách, ký tự thứ 9 là tiểu khoản, nên dòng này vào khách <b>KH000001</b>, tiểu khoản <b>6</b>. Mã sai định dạng sẽ bị báo lỗi chứ không đoán bừa.
           File có nhiều khối, mỗi khách một khối và dòng tiêu đề lặp lại — mình đọc theo dòng tiêu đề gần nhất phía trên nên không sợ lệch cột.
           <b>Nạp lại sẽ thay toàn bộ danh mục của những khách có trong file</b>; khách không có trong file giữ nguyên.</div>
         </div>
@@ -2466,7 +2466,7 @@ body{-webkit-text-size-adjust:100%;}
     </div>
     <div class="modal-body">
       <div class="form-grid">
-        <div class="form-field"><label>Mã KH</label><input type="text" placeholder="VD: KH 0000002" id="f_stk" maxlength="24" onblur="this.value=norm6(this.value)"></div>
+        <div class="form-field"><label>Mã KH</label><input type="text" placeholder="VD: KH000001" id="f_stk" maxlength="24" onblur="this.value=norm6(this.value)"></div>
         <div class="form-field full"><label>Tên hiển thị <span style="font-weight:500;color:var(--text-muted);">(để trống = dùng chính mã KH)</span></label><input type="text" placeholder="Để trống — tên thật tra ở file riêng của bạn" id="f_name"></div>
         <div class="form-field"><label>ID người quản lý *</label><input type="text" placeholder="VD: MG01" id="f_managerid" oninput="updateTelegramPreview()"></div>
         <div class="form-field">
@@ -3182,7 +3182,7 @@ async function makhChonFile(input){
     const htRows = await fetchAllRows('customers', 'customer_id,account_number,customer_name', 'customer_id');
     const theoId = new Map(htRows.map(r=>[String(r.customer_id), r]));
 
-    const apply = [], thieuMa = [], khongThayId = [], trungTrongFile = [], idTrongFile = new Set();
+    const apply = [], thieuMa = [], khongThayId = [], trungTrongFile = [], saiDinhDang = [], idTrongFile = new Set();
     const maDung = new Map();   // mã KH -> dòng đầu tiên dùng mã đó
 
     for(let i = 1; i < grid.length; i++){
@@ -3199,6 +3199,10 @@ async function makhChonFile(input){
       const ht = theoId.get(id);
       if(!ht){ khongThayId.push({lineNo, id}); continue; }
       if(!ma){ thieuMa.push({lineNo, stk: ht.account_number || '', ten: ht.customer_name || ''}); continue; }
+      if(!/^KH\d{6}$/.test(ma)){
+        saiDinhDang.push({lineNo, ma, ten: ht.customer_name || ''});
+        continue;
+      }
       if(maDung.has(ma)){
         trungTrongFile.push({lineNo, loai:'Mã KH', giaTri:ma, cungVoi:maDung.get(ma)});
         continue;
@@ -3217,7 +3221,7 @@ async function makhChonFile(input){
     }
     trungHeThong.reverse();
 
-    _makhPlan = {apply, thieuMa, khongThayId, trungTrongFile, trungHeThong};
+    _makhPlan = {apply, thieuMa, khongThayId, trungTrongFile, trungHeThong, saiDinhDang};
     _makhXemTruoc();
   }catch(e){
     makhLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
@@ -3243,6 +3247,8 @@ function _makhXemTruoc(){
 
   _makhKeLoi('Chưa điền mã KH — sẽ giữ nguyên, không xoá gì', p.thieuMa,
     it => 'dòng ' + it.lineNo + ': ' + escHtml(it.stk) + ' · ' + escHtml(it.ten), '#9A6B00');
+  _makhKeLoi('Sai định dạng mã KH — bỏ qua. Mã phải là KH kèm 6 chữ số, VD KH000001', p.saiDinhDang,
+    it => 'dòng ' + it.lineNo + ': "' + escHtml(it.ma) + '"' + (it.ten ? ' — ' + escHtml(it.ten) : ''), '#B3261E');
   _makhKeLoi('Trùng trong file — bỏ qua', p.trungTrongFile,
     it => 'dòng ' + it.lineNo + ': ' + it.loai + ' "' + escHtml(it.giaTri) + '"'
           + (it.cungVoi ? ' trùng với dòng ' + it.cungVoi : ''), '#B3261E');
@@ -3319,8 +3325,8 @@ async function makhGhi(){
 }
 
 /* ============ NẠP DANH MỤC VÀ GIAO DỊCH HẰNG NGÀY ============
-   Mã KH của công ty dạng "KH 00000016": số CUỐI là tiểu khoản.
-   -> kh_code = "KH 0000001", sub_account = "6"
+   Mã khách hàng: KH + 6 chữ số (VD "KH000001"). Ký tự thứ 9 là tiểu khoản: "KH0000016"
+   -> kh_code = "KH000001", sub_account = "6"
    Giá trong file có thể ghi bằng đồng hoặc bằng nghìn đồng tuỳ báo cáo,
    nên mình tự dò bằng cách đối chiếu Giá × Khối lượng với cột Giá trị. */
 
@@ -3348,15 +3354,16 @@ function _pfNum(v){
   const n = parseFloat(t.replace(/[^0-9.\-]/g,''));
   return isFinite(n) ? n : 0;
 }
-// "KH 00000016" -> {ma:"KH 0000001", tk:"6"}
+// Chuẩn mã khách hàng: KH + 6 chữ số = 8 ký tự (VD "KH000001").
+// Trong file danh mục và file giao dịch, ký tự thứ 9 là tiểu khoản: "KH0000016".
+//   "KH0000016" -> {ma:"KH000001", tk:"6"}
+//   "KH000001"  -> {ma:"KH000001", tk:null}   (file không kèm tiểu khoản)
+// Mọi dạng khác trả về null để báo lỗi, KHÔNG đoán bừa — đoán sai là cộng trừ nhầm người.
 function _pfSplitMaKH(v){
-  const t = String(v == null ? '' : v).replace(/\s+/g,' ').trim().toUpperCase();
-  if(t.length < 2) return null;
-  const tk = t.slice(-1);
-  if(!/[0-9]/.test(tk)) return null;
-  const ma = t.slice(0, -1).trim();
-  if(!ma || !/[0-9]/.test(ma)) return null;
-  return {ma, tk};
+  const t = String(v == null ? '' : v).replace(/\s+/g,'').trim().toUpperCase();
+  if(/^KH\d{7}$/.test(t)) return {ma: t.slice(0, 8), tk: t.slice(8)};
+  if(/^KH\d{6}$/.test(t)) return {ma: t, tk: null};
+  return null;
 }
 function _pfDate(v){
   // Không dùng "instanceof Date": đối tượng Date do thư viện đọc Excel tạo ra có thể
@@ -5225,10 +5232,12 @@ function custByStk(stk){
 // STK chuẩn 6 ký tự: dài hơn thì bỏ ký tự cuối, ngắn hơn thì thêm số 0 vào đầu.
 // Chuẩn hoá mã khách hàng / số tài khoản. Nhận cả hai dạng:
 //   - STK cũ 6 chữ số: "91234" -> "091234" (thêm 0 ở đầu cho đủ 6)
-//   - Mã KH của công ty: "KH 0000002", "kh0000002" -> giữ nguyên, chỉ gọn khoảng trắng và in hoa
-// KHÔNG còn cắt về 6 ký tự nữa — trước đây cách đó làm hỏng mã dài như "KH 0000002".
+//   - Mã khách hàng: "KH000001", "kh 000001" -> "KH000001" (bỏ khoảng trắng, in hoa)
+// KHÔNG còn cắt về 6 ký tự nữa — trước đây cách đó làm hỏng mã dài như "KH000001".
 function norm6(v, strict){
-  let t = String(v==null?'':v).replace(/\s+/g,' ').trim().toUpperCase();
+  // Bỏ hẳn khoảng trắng: chuẩn mã khách là viết liền "KH000001", nên ai lỡ gõ
+  // "KH 000001" hay dán từ Excel có khoảng trắng thừa thì vẫn ra đúng một mã.
+  let t = String(v==null?'':v).replace(/[\s\u00A0]+/g,'').toUpperCase();
   if(!t) return '';
   if(/^\d{1,6}$/.test(t)) return t.padStart(6,'0');
   return t;
@@ -5236,11 +5245,14 @@ function norm6(v, strict){
 // Khi đang khoá, app hiển thị mã che dạng "KH-A1B2C3" (xem maskRow). Tuyệt đối không được
 // lưu giá trị này xuống database, vì nó sẽ ghi đè mất số tài khoản / mã KH thật.
 function laMaChe(v){ return /^KH-[A-Za-z0-9]{1,6}$/.test(String(v==null?'':v).trim()); }
-// Mã KH hợp lệ: đủ dài và có chữ số — lọc được các dòng rác kiểu "Admin", "Tổng", "Cộng".
+// Mã KH hợp lệ. Chuẩn chốt: KH + 6 chữ số, viết liền (VD KH000001).
+// Vẫn chấp nhận số tài khoản 6 chữ số của giai đoạn chưa đổi mã, và mã tạm TMPnnn
+// do hệ thống tự sinh cho khách chưa mở tài khoản.
+// Siết chặt ở đây là cố ý: tạo khách với mã sai số chữ số thì về sau nạp danh mục
+// sẽ không bao giờ khớp, mà lúc đó rất khó lần ra nguyên nhân.
 function maKhHopLe(v){
-  const t = String(v==null?'':v).trim();
-  if(t.length < 3) return false;
-  return /\d/.test(t);
+  const t = norm6(v);
+  return /^KH\d{6}$/.test(t) || /^\d{6}$/.test(t) || /^TMP\d{3,}$/.test(t);
 }
 function copyStk(stk){
   stk = String(stk||'').trim();
@@ -6241,7 +6253,7 @@ async function saveCustomer(){
     alert('Không lưu được: giá trị đang là mã che của chế độ khoá. Mở khoá dữ liệu rồi thao tác lại.');
     return;
   }
-  if(stk && !maKhHopLe(stk)){ alert('Mã KH chưa hợp lệ. Nhập mã của công ty (VD: KH 0000002) hoặc số tài khoản 6 chữ số.'); return; }
+  if(stk && !maKhHopLe(stk)){ alert('Mã KH chưa hợp lệ.\n\nĐúng dạng: KH kèm 6 chữ số, viết liền — VD KH000001.\n(Số tài khoản 6 chữ số của dữ liệu cũ vẫn dùng được.)'); return; }
   if(!editingCustomerStk && !stk) stk = generateTempStk();
   if(editingCustomerStk && !stk){ alert('Khi sửa khách hàng, Mã KH không được để trống.'); return; }
   const stkChanged = !!editingCustomerStk && stk !== editingCustomerStk;
