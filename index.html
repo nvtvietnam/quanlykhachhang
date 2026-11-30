@@ -118,6 +118,44 @@ thead th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:
 #view-customers > .toolbar{position:sticky;top:var(--topbar-h,60px);z-index:15;}
 #view-customers > .panel:last-child{overflow:auto !important;max-height:calc(100vh - var(--topbar-h,60px) - var(--cust-tb,0px) - 36px);}
 #view-customers #customersHead th{position:sticky !important;top:0 !important;z-index:12;}
+/* ---- Danh mục ---- */
+.pf-tabbar{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:0 0 14px;}
+.pf-tabbtn{padding:9px 16px;font-size:13.5px;font-weight:600;color:var(--text-muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;}
+.pf-tabbtn.on{color:var(--accent);border-bottom-color:var(--accent);}
+.pf-pane{display:none;} .pf-pane.on{display:block;}
+#view-portfolio .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.pf-imp-log{max-height:340px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:9px;line-height:1.55;}
+#view-portfolio thead th{position:sticky;top:var(--topbar-h,60px);z-index:12;background:#FAFBFC;box-shadow:inset 0 -1px 0 var(--border);}
+#view-portfolio .mini-table thead th{position:static;top:auto;z-index:auto;}
+#view-portfolio tbody tr.pf-click{cursor:pointer;}
+#view-portfolio tbody tr.pf-click:hover{background:#F7F9FC;}
+#view-portfolio .r{text-align:right;} #view-portfolio .c{text-align:center;}
+#view-portfolio .code{font-weight:600;}
+.pf-sym{font-weight:700;color:var(--accent-dark);}
+.pf-sort{cursor:pointer;user-select:none;} .pf-sort:hover{color:var(--text);}
+.lev{font-weight:700;padding:2px 8px;border-radius:20px;font-size:11.5px;display:inline-block;}
+.lev-hi{background:var(--red-soft);color:var(--red);}
+.lev-mid{background:var(--amber-soft);color:var(--amber);}
+.lev-lo{background:var(--green-soft);color:var(--green);}
+.lev-cash{background:#EEF1F5;color:var(--text-muted);}
+.pf-subrow{background:#FBFCFE;padding:0 !important;}
+.pf-subwrap{padding:10px 14px 14px;}
+.pf-tk{font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin:10px 0 5px;}
+.pf-minibar{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
+.pf-minibar .mb{display:block;width:60px;height:7px;background:#EEF1F5;border-radius:4px;overflow:hidden;}
+.pf-minibar .mb > i{display:block;height:100%;background:var(--accent);}
+.pf-minibar b{font-size:12px;width:38px;text-align:right;}
+.pf-topgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:980px){.pf-topgrid{grid-template-columns:1fr;}}
+.pf-hbar{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.pf-hbar > .t{width:52px;font-weight:700;color:var(--accent-dark);font-size:13px;}
+.pf-hbar > .b{flex:1;height:18px;background:#EEF1F5;border-radius:4px;overflow:hidden;}
+.pf-hbar > .b > i{display:block;height:100%;background:linear-gradient(90deg,#2358E8,#5B8DEF);}
+.pf-hbar > .v{width:92px;text-align:right;font-size:12.5px;font-weight:600;}
+.pf-distrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #F0F2F5;font-size:13px;}
+.pf-distrow .lbl{width:170px;}
+.pf-distrow .b{flex:1;height:16px;background:#EEF1F5;border-radius:4px;overflow:hidden;}
+.pf-distrow .b > i{display:block;height:100%;}
 #view-customers #customersHead th:last-child{z-index:13;}
 #customersHead th.sortable{cursor:pointer;user-select:none;}
 #customersHead th.sortable:hover{color:var(--text);}
@@ -552,7 +590,7 @@ body.is-editor .icon-btn[title^="Xóa khoản"],body.is-editor .icon-btn[title^=
 .mv-col.out{border-left:2px dashed #F3C6C6;padding-left:14px;}
 @media (max-width:900px){.mv-col.out{border-left:none;padding-left:0;border-top:2px dashed #F3C6C6;padding-top:10px;}}
 .mv-item{font-size:12.5px;padding:6px 8px;border-radius:8px;background:#F7F8FA;margin-bottom:5px;line-height:1.35;}
-.mv-item b{font-family:ui-monospace,monospace;}
+.mv-item b{}
 .mv-empty{font-size:12px;color:#9AA5B4;padding:4px 2px;}
 @media (max-width:900px){.mv-cols{grid-template-columns:1fr;}}
 .lead-sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
@@ -843,6 +881,10 @@ body{-webkit-text-size-adjust:100%;}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
       Quản lý quyền mua
     </div>
+    <div class="nav-item" data-view="portfolio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Danh mục KH
+    </div>
     <div class="nav-item" data-view="specialids">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.5L5.8 21l1.3-7L2 9.4l7-.9z"/></svg>
       Quản lý ID đặc biệt
@@ -1003,7 +1045,7 @@ body{-webkit-text-size-adjust:100%;}
         <div class="toolbar">
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" placeholder="Tìm theo mã KH, STK, tên hoặc Telegram…" oninput="debouncedRenderCustomers()" id="searchInput">
+            <input type="text" placeholder="Tìm theo mã KH hoặc tên hiển thị…" oninput="debouncedRenderCustomers()" id="searchInput">
           </div>
           <select class="filter-select" id="filterRoom" onchange="renderCustomers()">
             <option value="">Tất cả Room</option>
@@ -1023,6 +1065,7 @@ body{-webkit-text-size-adjust:100%;}
           </select>
           <div class="spacer"></div>
 
+          <button class="btn btn-secondary btn-sm" onclick="openTgTool()" title="Ghép nhanh tên Telegram rồi copy — không lưu lại gì">💬 Tạo tên Telegram</button>
           <div style="position:relative;">
             <button class="btn btn-secondary btn-sm" id="btnAdvFilter" onclick="toggleAdvFilterPanel()">🔎 Bộ lọc nâng cao</button>
           </div>
@@ -1443,7 +1486,99 @@ body{-webkit-text-size-adjust:100%;}
       </div>
 
       <!-- ============ ACCOUNTS (OWNER ONLY) ============ -->
-      <div class="view" id="view-specialids">
+          <!-- ============ DANH MỤC ============ -->
+    <div class="view" id="view-portfolio">
+      <div class="stat-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));">
+        <div class="stat-card"><div class="stat-label">Tổng giá trị danh mục</div><div class="stat-value num" id="pfTotalVal">—</div><div class="stat-delta" id="pfAsOf">chưa có dữ liệu</div></div>
+        <div class="stat-card"><div class="stat-label">Số mã đang nắm</div><div class="stat-value num" id="pfSymCount">—</div><div class="stat-delta">mã khác nhau</div></div>
+        <div class="stat-card"><div class="stat-label">Đòn bẩy trung bình</div><div class="stat-value num" id="pfAvgLev">—</div><div class="stat-delta">CP / NAV ròng</div></div>
+        <div class="stat-card"><div class="stat-label">KH đòn bẩy &gt; 150%</div><div class="stat-value num" id="pfHiLev" style="color:var(--red);">—</div><div class="stat-delta down">cần theo dõi</div></div>
+        <div class="stat-card"><div class="stat-label">KH đang cầm tiền</div><div class="stat-value num" id="pfCash" style="color:var(--green);">—</div><div class="stat-delta">dưới 40% CP</div></div>
+      </div>
+
+      <div class="pf-tabbar">
+        <button class="pf-tabbtn on" onclick="pfTab(0,this)">Theo khách hàng</button>
+        <button class="pf-tabbtn" onclick="pfTab(1,this)">Theo cổ phiếu</button>
+        <button class="pf-tabbtn" onclick="pfTab(2,this)">Tổng quan</button>
+      </div>
+
+      <!-- TAB 1 -->
+      <div class="pf-pane on" id="pfPane0">
+        <div class="toolbar" id="pfToolbar1">
+          <input id="pfCustSearch" placeholder="Tìm mã KH…" oninput="renderPfCustomers()" style="width:160px;padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;">
+          <select id="pfRoomF" onchange="renderPfCustomers()" style="padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;"><option value="">Tất cả Room</option></select>
+          <select id="pfMgF" onchange="renderPfCustomers()" style="padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;"><option value="">Tất cả ID quản lý</option></select>
+          <select id="pfLevF" onchange="renderPfCustomers()" style="padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;">
+            <option value="">Tất cả mức đòn bẩy</option>
+            <option value="hi">Trên 150% — rủi ro</option>
+            <option value="mid">100 – 150%</option>
+            <option value="lo">40 – 100%</option>
+            <option value="cash">Dưới 40% — cầm tiền</option>
+          </select>
+          <span style="flex:1"></span>
+          <span class="field-hint" id="pfCustCount"></span>
+          <button class="btn btn-primary btn-sm" onclick="openPfImport()">⬆ Nạp dữ liệu</button>
+          <button class="btn btn-secondary btn-sm" onclick="pfCopyCodes()">📋 Copy mã KH</button>
+          <button class="btn btn-secondary btn-sm" onclick="pfExportCustomers()">⬇ Xuất Excel</button>
+        </div>
+        <div class="panel"><div class="table-wrap"><table>
+          <thead id="pfCustHead"><tr>
+            <th class="pf-sort" onclick="pfSort('code')">Mã KH</th>
+            <th>Room</th><th>ID QL</th>
+            <th class="r pf-sort" onclick="pfSort('nav')">NAV ròng</th>
+            <th class="r pf-sort" onclick="pfSort('val')">Giá trị CP</th>
+            <th class="r pf-sort" onclick="pfSort('lev')">CP / NAV</th>
+            <th class="c">Số mã</th><th>Mã nặng nhất</th>
+            <th class="r pf-sort" onclick="pfSort('pnl')">Lãi/lỗ</th>
+          </tr></thead>
+          <tbody id="pfCustBody"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div class="pf-pane" id="pfPane1">
+        <div class="toolbar" id="pfToolbar2">
+          <input id="pfSymSearch" placeholder="Tìm mã cổ phiếu…" oninput="renderPfSymbols()" style="width:160px;padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;">
+          <span style="flex:1"></span>
+          <span class="field-hint" id="pfSymCount2"></span>
+          <button class="btn btn-secondary btn-sm" onclick="pfExportSymbols()">⬇ Xuất Excel</button>
+        </div>
+        <div class="panel"><div class="table-wrap"><table>
+          <thead id="pfSymHead"><tr>
+            <th>Mã CK</th><th class="r">Số KH cầm</th><th class="r">Tổng khối lượng</th><th class="r">Tổng giá trị</th>
+            <th class="r">TK 1</th><th class="r">TK 3</th><th class="r">TK 6</th><th class="r">% nằm ở margin</th>
+          </tr></thead>
+          <tbody id="pfSymBody"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- TAB 3 -->
+      <div class="pf-pane" id="pfPane2">
+        <div class="pf-topgrid">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Top 10 mã theo giá trị</div></div>
+            <div class="panel-body" id="pfTopValue"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Top 10 mã theo số khách cầm</div></div>
+            <div class="panel-body" id="pfTopCount"></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:14px;">
+          <div class="panel-header"><div class="panel-title">Phân bố khách theo mức đòn bẩy</div></div>
+          <div class="panel-body" id="pfDist"></div>
+        </div>
+        <div class="panel" style="margin-top:14px;">
+          <div class="panel-header"><div class="panel-title">10 khách có danh mục lớn nhất</div></div>
+          <div class="panel-body" style="padding:0;"><table>
+            <thead><tr><th>Mã KH</th><th>Room</th><th class="r">NAV ròng</th><th class="r">Giá trị CP</th><th class="r">CP / NAV</th><th>Nắm nặng nhất</th></tr></thead>
+            <tbody id="pfTopCust"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="view-specialids">
         <div class="notice">
           ⭐ Danh sách ID đặc biệt dùng cho 2 việc: <b>(1)</b> khi Import <b>Khoản vay đến hạn</b> và <b>RRUB/Call Margin</b> có cột ID quản lý, chỉ các tài khoản thuộc ID trong danh sách này được đưa vào, còn lại bị bỏ qua (nếu danh sách trống thì không lọc); <b>(2)</b> khi lưu khách hàng, phần cuối Tên Telegram tự là <b>tên trưởng phòng</b> của ID quản lý đó.
         </div>
@@ -1516,8 +1651,8 @@ body{-webkit-text-size-adjust:100%;}
             </div>
             <div style="border-top:1px solid var(--border);"></div>
             <div>
-              <div class="loan-col-value">🔐 Mã hoá dữ liệu khách hàng</div>
-              <div class="field-hint" style="margin-bottom:10px;">Mã hoá tên khách hàng, số tài khoản và ghi chú đang lưu trên hệ thống. Phải mở khoá dữ liệu trước. Chạy lúc không có ai dùng app. Không hoàn tác được — đã có bản sao lưu ngày 18/11 trong database.</div>
+              <div class="loan-col-value">🔐 Mã hoá dữ liệu khoản vay, RRUB, quyền mua, lead</div>
+              <div class="field-hint" style="margin-bottom:10px;">Mã hoá số tài khoản và ghi chú của các bảng <b>ngoài</b> Danh sách khách hàng. Danh sách khách hàng không còn dùng công cụ này — dùng mục "Đổi sang mã KH" bên dưới. Phải mở khoá dữ liệu trước. Chạy lúc không có ai dùng app.</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <button class="btn btn-secondary btn-sm" onclick="migCheck()">Kiểm tra</button>
                 <button class="btn btn-secondary btn-sm" id="migRunBtn" style="display:none;color:var(--red);border-color:#F3C6C6;" onclick="migRun()">Bắt đầu mã hoá</button>
@@ -1527,7 +1662,33 @@ body{-webkit-text-size-adjust:100%;}
                 <div id="migBarFill" style="height:100%;width:0;background:#1E7F43;transition:width .2s;"></div>
               </div>
               <div id="migBarText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
-              <div id="migLog" style="margin-top:8px;max-height:220px;overflow:auto;font-size:12.5px;font-family:ui-monospace,monospace;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:8px;"></div>
+              <div id="migLog" style="margin-top:8px;max-height:220px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:8px;"></div>
+            </div>
+            <div style="border-top:1px solid var(--border);"></div>
+            <div>
+              <div class="loan-col-value">🔁 Đổi sang mã KH của công ty</div>
+              <div class="field-hint" style="margin-bottom:10px;">Đổi số tài khoản và tên khách hàng thành mã KH của công ty (VD <b>KH 0000002</b>). Bảng ánh xạ do bạn giữ trên máy, <b>không bao giờ gửi lên hệ thống</b>. Khớp theo <b>ID hệ thống</b> nên NAV, phí, Room và toàn bộ lịch sử được giữ nguyên. Phải mở khoá dữ liệu trước.</div>
+
+              <div style="background:#F7F9FC;border:1px solid var(--border);border-radius:9px;padding:11px 13px;margin-bottom:10px;">
+                <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Bước 1 — Tải dữ liệu xuống</div>
+                <div class="field-hint" style="margin-bottom:8px;">File gồm: ID hệ thống · Số tài khoản · Tên KH · Tên Telegram · Trạng thái · <b>Mã KH</b> (cột trống để bạn điền). Sắp theo tên để bạn thấy ngay các tên trùng nhau. <b>Đừng sửa cột ID hệ thống</b> — đó là chìa khoá giữ lại dữ liệu cũ.</div>
+                <button class="btn btn-secondary btn-sm" id="makhDownBtn" onclick="makhTaiXuong()">⬇ Tải file Excel</button>
+              </div>
+
+              <div style="background:#F7F9FC;border:1px solid var(--border);border-radius:9px;padding:11px 13px;">
+                <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Bước 2 — Tải lên mã KH đã điền</div>
+                <div class="field-hint" style="margin-bottom:8px;">Chọn lại chính file đó sau khi bạn đã điền cột <b>Mã KH</b>. Mình sẽ xem trước, báo các dòng thiếu mã / mã trùng, rồi mới ghi khi bạn bấm xác nhận.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <input type="file" id="makhFile" accept=".xlsx,.xls" onchange="makhChonFile(this)" style="font-size:12.5px;">
+                  <button class="btn btn-secondary btn-sm" id="makhWriteBtn" style="display:none;color:var(--red);border-color:#F3C6C6;" onclick="makhGhi()">Ghi vào hệ thống</button>
+                </div>
+              </div>
+
+              <div style="margin-top:10px;height:8px;background:#EEF1F5;border-radius:5px;overflow:hidden;">
+                <div id="makhBarFill" style="height:100%;width:0;background:#1E7F43;transition:width .2s;"></div>
+              </div>
+              <div id="makhBarText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
+              <div id="makhLog" style="margin-top:8px;max-height:280px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:8px;"></div>
             </div>
           </div>
         </div>
@@ -1946,6 +2107,124 @@ body{-webkit-text-size-adjust:100%;}
   </div>
 </div>
 
+<!-- NẠP DỮ LIỆU DANH MỤC / GIAO DỊCH -->
+<div class="overlay" id="pfImpOverlay">
+  <div class="modal" style="max-width:1000px;">
+    <div class="modal-header">
+      <div class="modal-title">⬆ Nạp dữ liệu danh mục</div>
+      <button class="close-x" onclick="closePfImport()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pf-tabbar" style="margin-bottom:14px;">
+        <button class="pf-tabbtn on" id="pfImpTabBtn0" onclick="pfImpTab(0)">📦 Nạp danh mục</button>
+        <button class="pf-tabbtn"    id="pfImpTabBtn1" onclick="pfImpTab(1)">🔄 Nạp giao dịch hằng ngày</button>
+        <button class="pf-tabbtn"    id="pfImpTabBtn2" onclick="pfImpTab(2)">🕓 Lịch sử &amp; hoàn tác</button>
+      </div>
+
+      <!-- TAB 0: DANH MỤC -->
+      <div class="pf-pane on" id="pfImpPane0">
+        <div class="notice" style="margin-bottom:12px;">
+          <div>File danh mục của công ty. Mã KH dạng <b>KH 00000016</b> — số cuối là tiểu khoản, nên dòng này vào khách <b>KH 0000001</b>, tiểu khoản <b>6</b>.
+          File có nhiều khối, mỗi khách một khối và dòng tiêu đề lặp lại — mình đọc theo dòng tiêu đề gần nhất phía trên nên không sợ lệch cột.
+          <b>Nạp lại sẽ thay toàn bộ danh mục của những khách có trong file</b>; khách không có trong file giữ nguyên.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <input type="file" id="pfImpFileDm" accept=".xlsx,.xls" onchange="pfImpChonDanhMuc(this)" style="font-size:12.5px;">
+          <button class="btn btn-primary btn-sm" id="pfImpBtnDm" style="display:none;" onclick="pfImpGhiDanhMuc()">Ghi vào hệ thống</button>
+        </div>
+        <div id="pfImpLogDm" class="pf-imp-log"></div>
+      </div>
+
+      <!-- TAB 1: GIAO DỊCH -->
+      <div class="pf-pane" id="pfImpPane1">
+        <div class="notice" style="margin-bottom:12px;">
+          <div>File mua bán trong ngày. Mỗi dòng một lệnh khớp. Mua thì cộng khối lượng và tính lại giá vốn bình quân; bán thì trừ khối lượng, giá vốn giữ nguyên.
+          Mã chưa có trong danh mục mà mua thì thêm mới với giá vốn bằng giá khớp. Bán nhiều hơn số đang có thì mình <b>không ghi dòng đó</b> và liệt kê ra cho bạn xem.
+          Nạp trùng ngày sẽ bị chặn, và mỗi lần nạp đều <b>hoàn tác được</b>.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <input type="file" id="pfImpFileGd" accept=".xlsx,.xls" onchange="pfImpChonGiaoDich(this)" style="font-size:12.5px;">
+          <button class="btn btn-primary btn-sm" id="pfImpBtnGd" style="display:none;" onclick="pfImpGhiGiaoDich()">Ghi vào hệ thống</button>
+        </div>
+        <div id="pfImpLogGd" class="pf-imp-log"></div>
+      </div>
+
+      <!-- TAB 2: LỊCH SỬ -->
+      <div class="pf-pane" id="pfImpPane2">
+        <div class="field-hint" style="margin-bottom:10px;">
+          Hoàn tác đưa danh mục về đúng trạng thái trước lần nạp đó. Chỉ Owner hoàn tác được.
+          Lần nạp <b>danh mục</b> không hoàn tác được vì bản chụp quá lớn — muốn quay lại thì nạp lại file danh mục đúng.
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="pfImpLichSu()" style="margin-bottom:10px;">↻ Tải lại danh sách</button>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Thời điểm</th><th>Loại</th><th>Ngày GD</th><th>File</th><th class="r">Dòng</th><th class="r">Khách</th><th>Người nạp</th><th></th></tr></thead>
+          <tbody id="pfImpHistBody"><tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:16px;">Bấm "Tải lại danh sách"</td></tr></tbody>
+        </table></div>
+      </div>
+
+      <div style="margin-top:12px;height:8px;background:#EEF1F5;border-radius:5px;overflow:hidden;">
+        <div id="pfImpBarFill" style="height:100%;width:0;background:#1E7F43;transition:width .2s;"></div>
+      </div>
+      <div id="pfImpBarText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closePfImport()">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- CÔNG CỤ TẠO TÊN TELEGRAM (TẠM — KHÔNG LƯU) -->
+<div class="overlay" id="tgToolOverlay">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <div class="modal-title">💬 Tạo tên Telegram</div>
+      <button class="close-x" onclick="closeTgTool()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="notice" style="margin-bottom:12px;">
+        <div>Những gì bạn gõ ở đây <b>không được lưu</b> — không gửi lên hệ thống, không ghi vào khách hàng nào.
+        Đóng cửa sổ này là mất hết. Dùng để ghép nhanh tên Telegram rồi copy ra ngoài.</div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Xưng hô</label>
+          <select id="tg_pronoun" onchange="renderTgTool()"></select>
+        </div>
+        <div class="form-field">
+          <label>Số tài khoản</label>
+          <input type="text" id="tg_stk" placeholder="VD: 091234" autocomplete="off" oninput="renderTgTool()">
+        </div>
+        <div class="form-field full">
+          <label>Họ và tên KH</label>
+          <input type="text" id="tg_name" placeholder="VD: Nguyễn Văn An" autocomplete="off" oninput="renderTgTool()">
+        </div>
+        <div class="form-field">
+          <label>NAV (VNĐ)</label>
+          <input type="text" id="tg_nav" inputmode="numeric" placeholder="500.000.000" autocomplete="off" oninput="formatMoneyInput(this);renderTgTool()">
+        </div>
+        <div class="form-field">
+          <label>ID người quản lý</label>
+          <input type="text" id="tg_managerid" placeholder="VD: MG01" autocomplete="off" oninput="renderTgTool()">
+        </div>
+      </div>
+
+      <div style="margin-top:14px;background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:10px;padding:12px 14px;">
+        <label style="color:var(--amber);font-weight:700;">Tên Telegram</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:7px;">
+          <input type="text" id="tg_out" readonly style="flex:1;font-weight:700;background:#fff;border:1px solid var(--border);border-radius:7px;padding:9px 11px;font-size:13px;color:var(--text);">
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyTgTool()">📋 Copy</button>
+        </div>
+        <div class="field-hint" id="tg_head_hint" style="margin-top:7px;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="toggleTelegramTemplateEditor()">✎ Chỉnh cấu trúc</button>
+      <button class="btn btn-secondary" onclick="clearTgTool()">↺ Xoá hết</button>
+      <button class="btn btn-primary" onclick="closeTgTool()">Đóng</button>
+    </div>
+  </div>
+</div>
+
 <!-- CẤU TRÚC TÊN TELEGRAM (TÙY CHỈNH) -->
 <div class="overlay" id="telegramTemplateOverlay">
   <div class="modal" style="width:640px;">
@@ -2187,8 +2466,8 @@ body{-webkit-text-size-adjust:100%;}
     </div>
     <div class="modal-body">
       <div class="form-grid">
-        <div class="form-field"><label>Số tài khoản</label><input type="text" placeholder="VD: 091234" id="f_stk" maxlength="6" oninput="updateTelegramPreview()" onblur="this.value=norm6(this.value);updateTelegramPreview()"></div>
-        <div class="form-field full"><label>Họ và tên KH</label><input type="text" placeholder="Nguyễn Văn A — có thể để trống" id="f_name" oninput="onNameFieldChange()"></div>
+        <div class="form-field"><label>Mã KH</label><input type="text" placeholder="VD: KH 0000002" id="f_stk" maxlength="24" onblur="this.value=norm6(this.value)"></div>
+        <div class="form-field full"><label>Tên hiển thị <span style="font-weight:500;color:var(--text-muted);">(để trống = dùng chính mã KH)</span></label><input type="text" placeholder="Để trống — tên thật tra ở file riêng của bạn" id="f_name"></div>
         <div class="form-field"><label>ID người quản lý *</label><input type="text" placeholder="VD: MG01" id="f_managerid" oninput="updateTelegramPreview()"></div>
         <div class="form-field">
           <label>Giới tính *</label>
@@ -2224,23 +2503,15 @@ body{-webkit-text-size-adjust:100%;}
           </div>
         </div>
         <div class="form-field full"><label>Ghi chú</label><textarea placeholder="VD: KH ưu tiên, KH NV…" id="f_note"></textarea></div>
-        <div class="form-field full" style="background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:10px;padding:12px 14px;margin:2px 0;">
-          <label style="color:var(--amber);font-weight:700;">★ Tên Telegram <span style="font-weight:500;color:var(--text-muted);">(gõ tay — đây là trường dữ liệu riêng, không tự sinh; ô bên dưới chỉ hiện gợi ý mờ theo cấu trúc, bạn gõ hoặc sửa lại tuỳ ý)</span></label>
+        <div class="form-field full">
+          <label>Xưng hô</label>
           <div style="display:flex;gap:8px;align-items:center;position:relative;">
-            <select id="f_pronoun" style="width:110px;flex-shrink:0;" onchange="updateTelegramPreview();refreshOutMsg()"></select>
+            <select id="f_pronoun" style="width:140px;flex-shrink:0;" onchange="refreshOutMsg()"></select>
             <button type="button" class="icon-btn" title="Thêm / bớt lựa chọn xưng hô" onclick="togglePronounManager()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
-            <input type="text" id="f_telegram_preview" placeholder="Gõ tên Telegram, hoặc để trống xem gợi ý mờ…" style="flex:1;font-weight:600;">
-            <button type="button" class="icon-btn" title="Dùng gợi ý hiện tại điền vào ô" onclick="applyTelegramSuggestion()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            </button>
-            <button type="button" class="icon-btn" title="Sao chép" onclick="copyTelegramPreview()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </button>
-            <button type="button" class="icon-btn" title="Chỉnh cấu trúc gợi ý tên Telegram" onclick="toggleTelegramTemplateEditor()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            </button>
+            <span style="flex:1"></span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openTgTool()">💬 Tạo tên Telegram</button>
 
             <div class="pronoun-manager" id="pronounManager">
               <div class="pronoun-manager-title">Danh sách xưng hô</div>
@@ -2251,12 +2522,11 @@ body{-webkit-text-size-adjust:100%;}
               </div>
             </div>
           </div>
-          <div id="f_telegram_full" style="margin:8px 0 2px;padding:8px 10px;border:1px dashed #D9822B;border-radius:8px;background:#FFFBF5;font-size:13px;font-weight:600;color:#7A4A12;word-break:break-word;"></div>
-          <div class="field-hint">Đây là trường dữ liệu lưu riêng, bạn gõ tay hoặc bấm ✓ để lấy gợi ý. Gợi ý (chữ mờ) ghép theo cấu trúc: Xưng hô + Tên gọi (từ cuối trong họ tên, VD "Nguyễn Văn An" → "An") - STK - NAV quy ước (100.000.000 = 0.10T) - ID người quản lý. Bấm ⚙ để thêm/bớt lựa chọn xưng hô, bấm ✎ để tự chỉnh cấu trúc gợi ý.</div>
+          <div class="field-hint">Xưng hô dùng cho tin nhắn chúc KH chuyển đi. <b>Tên Telegram không còn được lưu trên hệ thống</b> vì nó chứa số tài khoản — bấm "Tạo tên Telegram" để ghép nhanh rồi copy ra ngoài, công cụ đó không lưu lại gì.</div>
         </div>
         <div class="form-field full">
-          <label>STK này là tài khoản <b>phụ</b> của khách hàng nào? <span style="font-weight:500;color:var(--text-muted);">(nếu 1 người có nhiều STK)</span></label>
-          <input type="text" id="f_linked" list="f_linked_datalist" placeholder="Để trống nếu STK này là tài khoản CHÍNH (độc lập) — gõ tên hoặc STK để tìm tài khoản chính…" autocomplete="off">
+          <label>Mã KH này là tài khoản <b>phụ</b> của khách hàng nào? <span style="font-weight:500;color:var(--text-muted);">(nếu 1 người có nhiều mã)</span></label>
+          <input type="text" id="f_linked" list="f_linked_datalist" placeholder="Để trống nếu đây là tài khoản CHÍNH (độc lập) — gõ mã KH để tìm tài khoản chính…" autocomplete="off">
           <datalist id="f_linked_datalist"></datalist>
           <div class="field-hint">
             <b>Để trống</b> → STK đang thêm/sửa này là <b>tài khoản CHÍNH</b>.<br>
@@ -2292,7 +2562,6 @@ body{-webkit-text-size-adjust:100%;}
   <div class="so-body">
     <div class="so-section-title">Thông tin cơ bản</div>
     <div class="kv-grid">
-      <div class="kv"><div class="k">Telegram</div><div class="v" id="so_telegram">—</div></div>
       <div class="kv"><div class="k">Nhóm hiện tại</div><div class="v" id="so_room">—</div></div>
       <div class="kv"><div class="k">Trạng thái</div><div class="v" id="so_status">—</div></div>
       <div class="kv"><div class="k">Ngày bắt đầu quản lý</div><div class="v" id="so_mgmtstart">—</div></div>
@@ -2330,6 +2599,288 @@ const SUPABASE_URL = 'https://fkgkmobwoiptfrbiverh.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrZ2ttb2J3b2lwdGZyYml2ZXJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMDkzODYsImV4cCI6MjEwMzY4NTM4Nn0.hw12yAhkP9PCm0v8TV1kUi6rMtdfFau4OLNr72fReEg';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+/* =============== DANH MỤC KHÁCH HÀNG =============== */
+let pfRows = [];        // v_portfolio_customer, ghép với customers
+let pfSyms = [];        // v_portfolio_symbol
+let pfDetail = {};      // customer_id -> các dòng chi tiết đã tải
+let pfSortKey = 'lev', pfSortDir = -1;
+let pfLoaded = false;
+
+function pfLevClass(p){ return p > 150 ? 'lev-hi' : p > 100 ? 'lev-mid' : p >= 40 ? 'lev-lo' : 'lev-cash'; }
+function pfTy(n){ if(!n) return '0'; const t = n/1e9; return (Math.abs(t) >= 1 ? t.toFixed(1) : (n/1e6).toFixed(0)).replace('.', ',') + (Math.abs(t) >= 1 ? ' tỷ' : ' tr'); }
+function pfNum(n){ return Math.round(n||0).toLocaleString('vi-VN'); }
+function pfTriệu(n){ return (n>=0?'+':'') + Math.round(n/1e6).toLocaleString('vi-VN') + ' tr'; }
+
+function pfTab(i, el){
+  document.querySelectorAll('#view-portfolio .pf-pane').forEach((p,k)=>p.classList.toggle('on', k===i));
+  document.querySelectorAll('#view-portfolio .pf-tabbtn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  if(i===2) renderPfOverview();
+  setTimeout(()=>{ try{ syncStickyOffsets(); }catch(e){} }, 0);
+}
+
+async function loadPortfolio(force){
+  if(pfLoaded && !force) return;
+  const [cRes, sRes] = await Promise.all([
+    sb.from('v_portfolio_customer').select('*'),
+    sb.from('v_portfolio_symbol').select('*')
+  ]);
+  if(cRes.error) throw cRes.error;
+  if(sRes.error) throw sRes.error;
+  const byId = {};
+  customers.forEach(c => { byId[c.id] = c; });
+  pfRows = (cRes.data||[]).map(r => {
+    const c = byId[r.customer_id] || {};
+    const nav = Number(c.nav) || 0;
+    const val = Number(r.gia_tri_cp) || 0;
+    return {
+      id: r.customer_id,
+      kh: r.kh_code || '',
+      key: String(r.kh_code || r.customer_id || '').replace(/[^A-Za-z0-9]/g,'_'),
+      // Dòng danh mục nạp từ file công ty có thể chưa khớp được khách nào trong hệ thống;
+      // khi đó vẫn hiện mã KH của file để bạn biết là của ai.
+      code: c.stk || r.kh_code || '—',
+      chuaKhop: !c.stk,
+      room: c.room ? roomLabel(c.room) : '—',
+      mg: c.managerId || '—',
+      nav, val,
+      lev: nav > 0 ? val / nav * 100 : 0,
+      soMa: Number(r.so_ma) || 0,
+      pnl: Number(r.lai_lo) || 0,
+      capNhat: r.cap_nhat,
+      topSym: r.ma_nang_nhat || '',
+      topVal: Number(r.gia_tri_ma_nang) || 0
+    };
+  });
+  pfSyms = (sRes.data||[]).map(r => ({
+    s: r.symbol,
+    soKh: Number(r.so_kh)||0,
+    kl: Number(r.tong_kl)||0,
+    val: Number(r.tong_gia_tri)||0,
+    tk1: Number(r.kl_tk1)||0, tk3: Number(r.kl_tk3)||0, tk6: Number(r.kl_tk6)||0
+  })).sort((a,b)=>b.val-a.val);
+  pfSyms.forEach(x => x.mg = x.kl ? (x.tk3 + x.tk6) / x.kl * 100 : 0);
+  pfLoaded = true;
+}
+
+async function renderPortfolio(){
+  try{ await loadPortfolio(); }
+  catch(e){ document.getElementById('pfCustBody').innerHTML = `<tr><td colspan="9" style="padding:30px;text-align:center;color:var(--red);">Không đọc được dữ liệu danh mục: ${escHtml(e.message||'')}</td></tr>`; return; }
+
+  // thẻ số
+  const tong = pfRows.reduce((t,r)=>t+r.val, 0);
+  const hasData = pfRows.length > 0;
+  document.getElementById('pfTotalVal').textContent = hasData ? pfTy(tong) : '—';
+  document.getElementById('pfSymCount').textContent = hasData ? pfSyms.length : '—';
+  const levs = pfRows.filter(r=>r.nav>0).map(r=>r.lev);
+  document.getElementById('pfAvgLev').textContent = levs.length ? Math.round(levs.reduce((a,b)=>a+b,0)/levs.length) + '%' : '—';
+  document.getElementById('pfHiLev').textContent = hasData ? pfRows.filter(r=>r.lev>150).length : '—';
+  document.getElementById('pfCash').textContent  = hasData ? pfRows.filter(r=>r.lev<40).length : '—';
+  const ngay = pfRows.map(r=>r.capNhat).filter(Boolean).sort().pop();
+  document.getElementById('pfAsOf').textContent = ngay ? ('cập nhật ' + fmtDdMmYyyy(new Date(ngay))) : 'chưa có dữ liệu';
+
+  // nạp bộ lọc Room / ID quản lý
+  const rf = document.getElementById('pfRoomF'), mf = document.getElementById('pfMgF');
+  if(rf.options.length <= 1){
+    [...new Set(pfRows.map(r=>r.room))].sort().forEach(v=>rf.add(new Option(v,v)));
+    [...new Set(pfRows.map(r=>r.mg))].sort().forEach(v=>mf.add(new Option(v,v)));
+  }
+  renderPfCustomers();
+  renderPfSymbols();
+}
+
+function pfSort(k){
+  if(pfSortKey === k) pfSortDir = -pfSortDir; else { pfSortKey = k; pfSortDir = -1; }
+  renderPfCustomers();
+}
+function pfFilteredCustomers(){
+  const q = (document.getElementById('pfCustSearch').value||'').trim().toUpperCase();
+  const room = document.getElementById('pfRoomF').value;
+  const mg = document.getElementById('pfMgF').value;
+  const lv = document.getElementById('pfLevF').value;
+  return pfRows.filter(r =>
+    (!q || String(r.code).toUpperCase().includes(q) || String(r.kh||'').toUpperCase().includes(q)) &&
+    (!room || r.room === room) && (!mg || r.mg === mg) &&
+    (!lv || pfLevClass(r.lev) === 'lev-' + lv)
+  ).sort((a,b)=>{
+    const x = a[pfSortKey], y = b[pfSortKey];
+    if(typeof x === 'string') return pfSortDir * String(x).localeCompare(String(y));
+    return pfSortDir * ((x||0) - (y||0));
+  });
+}
+function renderPfCustomers(){
+  const list = pfFilteredCustomers();
+  document.getElementById('pfCustCount').textContent = list.length ? (list.length + ' khách') : '';
+  const tb = document.getElementById('pfCustBody');
+  if(!pfRows.length){
+    tb.innerHTML = `<tr><td colspan="9" style="padding:34px;text-align:center;color:var(--text-muted);">
+      Chưa có dữ liệu danh mục.<br><span style="font-size:12.5px;">Bấm <b>⬆ Nạp dữ liệu</b> ở trên để nạp file danh mục của công ty.</span></td></tr>`;
+    return;
+  }
+  if(!list.length){ tb.innerHTML = `<tr><td colspan="9" style="padding:30px;text-align:center;color:var(--text-muted);">Không có khách nào khớp bộ lọc.</td></tr>`; return; }
+  tb.innerHTML = list.map(r=>`
+    <tr class="pf-click" onclick="pfToggleCust('${escJs(r.key)}')">
+      <td class="code">${esc(r.code)}${r.chuaKhop ? ' <span title="Mã KH này chưa có trong Danh sách khách hàng, nên không có NAV và Room" style="color:var(--amber);font-weight:700;">⚠</span>' : ''}</td><td>${esc(r.room)}</td><td>${esc(r.mg)}</td>
+      <td class="r num">${pfTy(r.nav)}</td><td class="r num">${pfTy(r.val)}</td>
+      <td class="r"><span class="lev ${pfLevClass(r.lev)}">${Math.round(r.lev)}%</span></td>
+      <td class="c">${r.soMa}</td>
+      <td id="pfTop_${esc(r.key)}">${r.topSym ? `<span class="pf-sym">${esc(r.topSym)}</span> <span style="color:var(--text-muted);">${r.nav?Math.round(r.topVal/r.nav*100):0}%</span>` : '<span style="color:var(--text-muted);">—</span>'}</td>
+      <td class="r num" style="color:${r.pnl>=0?'var(--green)':'var(--red)'};">${pfTriệu(r.pnl)}</td>
+    </tr>
+    <tr id="pfSub_${esc(r.key)}" style="display:none;"><td colspan="9" class="pf-subrow"><div class="pf-subwrap" id="pfSubBody_${esc(r.key)}">Đang tải…</div></td></tr>`).join('');
+}
+
+async function pfToggleCust(id){
+  const row = document.getElementById('pfSub_' + id);
+  if(!row) return;
+  const dang = row.style.display !== 'none';
+  row.style.display = dang ? 'none' : 'table-row';
+  if(dang) return;
+  const box = document.getElementById('pfSubBody_' + id);
+  if(!pfDetail[id]){
+    // Khoá theo mã KH, vì dòng danh mục nạp từ file công ty không có customer_id.
+    const dong = pfRows.find(x => x.key === id);
+    let q = sb.from('portfolio').select('*').gt('quantity', 0);
+    q = (dong && dong.kh) ? q.eq('kh_code', dong.kh) : q.eq('customer_id', id);
+    const { data, error } = await q;
+    if(error){ box.innerHTML = '<span style="color:var(--red);">Lỗi: ' + escHtml(error.message) + '</span>'; return; }
+    pfDetail[id] = data || [];
+  }
+  const cust = pfRows.find(r=>r.id===id) || {nav:0};
+  const holds = pfDetail[id].slice().sort((a,b)=>(b.quantity*b.market_price)-(a.quantity*a.market_price));
+  if(holds.length){
+    const top = holds[0];
+    const cell = document.getElementById('pfTop_' + id);
+    if(cell) cell.innerHTML = `<span class="pf-sym">${esc(top.symbol)}</span> <span style="color:var(--text-muted);">${cust.nav?Math.round(top.quantity*top.market_price/cust.nav*100):0}%</span>`;
+  }
+  const byTk = {};
+  holds.forEach(h => { (byTk[h.sub_account] = byTk[h.sub_account] || []).push(h); });
+  const nhan = {'1':'Tiểu khoản 1 — Thường','3':'Tiểu khoản 3 — Margin đặc biệt','6':'Tiểu khoản 6 — Margin'};
+  box.innerHTML = Object.keys(byTk).sort().map(tk => `
+    <div class="pf-tk">${nhan[tk] || ('Tiểu khoản ' + esc(tk))}</div>
+    <table class="mini-table"><thead><tr>
+      <th>Mã</th><th class="r">Khối lượng</th><th class="r">Giá vốn</th><th class="r">Giá hiện tại</th>
+      <th class="r">Giá trị</th><th class="r">Lãi/lỗ</th><th class="r">% trên NAV</th>
+    </tr></thead><tbody>
+    ${byTk[tk].map(h=>{
+      const val = h.quantity * (h.market_price||0);
+      const pnl = h.quantity * ((h.market_price||0) - (h.avg_cost||0));
+      const pct = cust.nav ? val / cust.nav * 100 : 0;
+      return `<tr>
+        <td><span class="pf-sym">${esc(h.symbol)}</span></td>
+        <td class="r num">${pfNum(h.quantity)}</td>
+        <td class="r num">${pfNum(h.avg_cost)}</td>
+        <td class="r num">${pfNum(h.market_price)}</td>
+        <td class="r num">${pfTy(val)}</td>
+        <td class="r num" style="color:${pnl>=0?'var(--green)':'var(--red)'};">${pfTriệu(pnl)}</td>
+        <td class="r"><div class="pf-minibar"><span class="mb"><i style="width:${Math.min(100,pct)}%"></i></span><b>${Math.round(pct)}%</b></div></td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>`).join('') || '<span style="color:var(--text-muted);">Khách này chưa có danh mục.</span>';
+}
+
+function renderPfSymbols(){
+  const q = (document.getElementById('pfSymSearch').value||'').trim().toUpperCase();
+  const list = pfSyms.filter(x => !q || x.s.toUpperCase().includes(q));
+  document.getElementById('pfSymCount2').textContent = list.length ? (list.length + ' mã') : '';
+  const tb = document.getElementById('pfSymBody');
+  if(!pfSyms.length){
+    tb.innerHTML = `<tr><td colspan="8" style="padding:34px;text-align:center;color:var(--text-muted);">Chưa có dữ liệu danh mục.</td></tr>`;
+    return;
+  }
+  tb.innerHTML = list.map(x=>`
+    <tr class="pf-click" onclick="pfToggleSym('${escJs(x.s)}')">
+      <td><span class="pf-sym">${esc(x.s)}</span></td>
+      <td class="r num">${x.soKh}</td><td class="r num">${pfNum(x.kl)}</td><td class="r num">${pfTy(x.val)}</td>
+      <td class="r num">${pfNum(x.tk1)}</td><td class="r num">${pfNum(x.tk3)}</td><td class="r num">${pfNum(x.tk6)}</td>
+      <td class="r"><span class="lev ${x.mg>70?'lev-hi':x.mg>45?'lev-mid':'lev-lo'}">${Math.round(x.mg)}%</span></td>
+    </tr>
+    <tr id="pfSymSub_${esc(x.s)}" style="display:none;"><td colspan="8" class="pf-subrow"><div class="pf-subwrap" id="pfSymBody_${esc(x.s)}">Đang tải…</div></td></tr>`).join('');
+}
+
+async function pfToggleSym(sym){
+  const row = document.getElementById('pfSymSub_' + sym);
+  if(!row) return;
+  const dang = row.style.display !== 'none';
+  row.style.display = dang ? 'none' : 'table-row';
+  if(dang) return;
+  const box = document.getElementById('pfSymBody_' + sym);
+  const { data, error } = await sb.from('portfolio').select('*').eq('symbol', sym).gt('quantity', 0);
+  if(error){ box.innerHTML = '<span style="color:var(--red);">Lỗi: ' + escHtml(error.message) + '</span>'; return; }
+  const byId = {}; pfRows.forEach(r => byId[r.id] = r);
+  const list = (data||[]).map(h=>{
+    const c = byId[h.customer_id] || {code:'—',room:'—',nav:0,lev:0};
+    const val = h.quantity * (h.market_price||0);
+    return { c, tk:h.sub_account, qty:h.quantity, val, pct: c.nav ? val/c.nav*100 : 0 };
+  }).sort((a,b)=>b.val-a.val);
+  pfSymKeep = list.map(x=>x.c.code);
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap;">
+      <div style="font-size:13px;color:var(--text-muted);">${list.length} khách đang cầm <b class="pf-sym">${esc(sym)}</b></div>
+      <button class="btn btn-secondary btn-sm" onclick="pfCopyList('${escJs(sym)}')">📋 Copy ${list.length} mã KH</button>
+    </div>
+    <table class="mini-table"><thead><tr>
+      <th>Mã KH</th><th>Room</th><th class="c">TK</th><th class="r">Khối lượng</th><th class="r">Giá trị</th><th class="r">% trên NAV</th><th class="r">Đòn bẩy</th>
+    </tr></thead><tbody>
+    ${list.slice(0,200).map(x=>`<tr>
+      <td class="code">${esc(x.c.code)}</td><td>${esc(x.c.room)}</td><td class="c">${esc(x.tk)}</td>
+      <td class="r num">${pfNum(x.qty)}</td><td class="r num">${pfTy(x.val)}</td>
+      <td class="r num">${Math.round(x.pct)}%</td>
+      <td class="r"><span class="lev ${pfLevClass(x.c.lev)}">${Math.round(x.c.lev)}%</span></td>
+    </tr>`).join('')}
+    </tbody></table>
+    ${list.length>200?'<div class="field-hint" style="margin-top:6px;">Hiện 200 khách nắm nhiều nhất. Bấm Copy để lấy đủ '+list.length+' mã.</div>':''}`;
+}
+let pfSymKeep = [];
+function pfCopyList(){ copyToClipboard(pfSymKeep.join('\n')); showToast('Đã copy ' + pfSymKeep.length + ' mã KH'); }
+function pfCopyCodes(){
+  const list = pfFilteredCustomers().map(r=>r.code);
+  if(!list.length){ showToast('Không có mã nào để copy'); return; }
+  copyToClipboard(list.join('\n')); showToast('Đã copy ' + list.length + ' mã KH');
+}
+
+function renderPfOverview(){
+  const byVal = pfSyms.slice(0,10), mx = byVal.length ? byVal[0].val : 1;
+  document.getElementById('pfTopValue').innerHTML = byVal.length ? byVal.map(x=>`
+    <div class="pf-hbar"><div class="t">${esc(x.s)}</div><div class="b"><i style="width:${x.val/mx*100}%"></i></div><div class="v">${pfTy(x.val)}</div></div>`).join('')
+    : '<div class="field-hint">Chưa có dữ liệu.</div>';
+  const byCount = pfSyms.slice().sort((a,b)=>b.soKh-a.soKh).slice(0,10), mc = byCount.length ? byCount[0].soKh : 1;
+  document.getElementById('pfTopCount').innerHTML = byCount.length ? byCount.map(x=>`
+    <div class="pf-hbar"><div class="t">${esc(x.s)}</div><div class="b"><i style="width:${x.soKh/mc*100}%;background:linear-gradient(90deg,#0E9F6E,#4ED19B);"></i></div><div class="v">${x.soKh} KH</div></div>`).join('')
+    : '<div class="field-hint">Chưa có dữ liệu.</div>';
+  const D = [
+    ['Trên 150% — rủi ro cao', pfRows.filter(r=>r.lev>150).length, '#DC2626'],
+    ['100 – 150%',             pfRows.filter(r=>r.lev>100&&r.lev<=150).length, '#D97706'],
+    ['40 – 100%',              pfRows.filter(r=>r.lev>=40&&r.lev<=100).length, '#0E9F6E'],
+    ['Dưới 40% — cầm tiền',    pfRows.filter(r=>r.lev<40).length, '#6B7280']
+  ];
+  const dmx = Math.max(1, ...D.map(d=>d[1]));
+  document.getElementById('pfDist').innerHTML = D.map(d=>`
+    <div class="pf-distrow"><div class="lbl">${d[0]}</div>
+    <div class="b"><i style="width:${d[1]/dmx*100}%;background:${d[2]}"></i></div>
+    <div style="width:70px;text-align:right;font-weight:600;">${d[1]} KH</div></div>`).join('');
+  document.getElementById('pfTopCust').innerHTML = pfRows.slice().sort((a,b)=>b.val-a.val).slice(0,10).map(r=>`
+    <tr><td class="code">${esc(r.code)}</td><td>${esc(r.room)}</td><td class="r num">${pfTy(r.nav)}</td>
+    <td class="r num">${pfTy(r.val)}</td><td class="r"><span class="lev ${pfLevClass(r.lev)}">${Math.round(r.lev)}%</span></td>
+    <td>${r.topSym ? `<span class="pf-sym">${esc(r.topSym)}</span> <span style="color:var(--text-muted);">${r.nav?Math.round(r.topVal/r.nav*100):0}%</span>` : (r.soMa+' mã')}</td></tr>`).join('') || '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--text-muted);">Chưa có dữ liệu.</td></tr>';
+}
+
+function pfExportCustomers(){
+  const list = pfFilteredCustomers();
+  if(!list.length){ showToast('Không có dữ liệu để xuất'); return; }
+  const rows = list.map(r=>[r.code, r.room, r.mg, r.nav, r.val, Math.round(r.lev), r.soMa, Math.round(r.pnl)]);
+  const ws = XLSX.utils.aoa_to_sheet([['Mã KH','Room','ID QL','NAV ròng','Giá trị CP','CP/NAV (%)','Số mã','Lãi/lỗ'], ...rows]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Danh muc theo KH');
+  XLSX.writeFile(wb, `Danh_muc_theo_KH_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+function pfExportSymbols(){
+  if(!pfSyms.length){ showToast('Không có dữ liệu để xuất'); return; }
+  const rows = pfSyms.map(x=>[x.s, x.soKh, x.kl, x.val, x.tk1, x.tk3, x.tk6, Math.round(x.mg)]);
+  const ws = XLSX.utils.aoa_to_sheet([['Mã CK','Số KH cầm','Tổng KL','Tổng giá trị','TK 1','TK 3','TK 6','% margin'], ...rows]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Danh muc theo ma');
+  XLSX.writeFile(wb, `Danh_muc_theo_ma_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
 /* ================= LỚP MÃ HOÁ DỮ LIỆU (enc v1) =================
    - Tên/ghi chú: mã hoá ngẫu nhiên (e1:)  -> cùng giá trị ra chuỗi khác nhau
    - Số tài khoản: mã hoá tất định (d1:)   -> cùng STK ra cùng chuỗi, vẫn khớp được
@@ -2342,7 +2893,10 @@ const ENC_PBKDF2_ITER = 310000;
 
 // bảng -> cột nào mã hoá kiểu nào
 const ENC_FIELDS = {
-  customers:           { det:['account_number'], rnd:['customer_name','telegram_name','note'] },
+  // Danh sách KH dùng mã KH của công ty, lưu THẲNG không mã hoá (mã KH không phải dữ liệu nhạy cảm).
+  // decOnly = chỉ giải mã khi ĐỌC, không mã hoá khi GHI — để các dòng chưa đổi mã (còn d1:/e1:)
+  // vẫn đọc được bình thường, mà ghi mã KH mới thì không bị mã hoá lại thành d1:…
+  customers:           { det:[], rnd:['note'], decOnly:['account_number','customer_name','telegram_name'] },
   loans:               { det:['account_number'], rnd:['note'] },
   margin_calls:        { det:['account_number'], rnd:['note'] },
   rights_offerings:    { det:['account_number'], rnd:[] },
@@ -2432,7 +2986,7 @@ const ENC_NAME_COLS = new Set(['account_number','customer_name','lead_name']);
 async function decRows(table, rows){
   const f = ENC_FIELDS[table];
   if(!f || !Array.isArray(rows) || !rows.length) return rows;
-  const cols = f.det.concat(f.rnd).filter(c => c in rows[0]);
+  const cols = f.det.concat(f.rnd).concat(f.decOnly || []).filter(c => c in rows[0]);
   if(!cols.length) return rows;
   for(const r of rows){
     const m = encUnlocked ? null : maskRow(r);
@@ -2522,9 +3076,915 @@ async function encChangePassword(newPassword){
 // hiện lại mã khôi phục khi đang mở khoá (Owner cất giữ)
 function encGetRecovery(){ if(!encUnlocked) return null; return _b64(_dekRaw); }
 
+/* ====== ĐỔI SANG MÃ KH CỦA CÔNG TY (chỉ Owner) ======
+   Bước 1: tải dữ liệu xuống, có cột "Mã KH" để trống.
+   Bước 2: điền cột Mã KH ngoài Excel rồi tải lên lại.
+   Khớp theo "ID hệ thống" (customer_id) nên NAV / phí / Room / lịch sử giữ nguyên.
+   Bảng ánh xạ chỉ nằm trong bộ nhớ tab, không gửi lên Supabase. */
+const MAKH_BATCH = 120;
+let _makhRunning = false;
+let _makhPlan = null;
+
+function makhLog(html, color){
+  const el = document.getElementById('makhLog');
+  if(!el) return;
+  const d = document.createElement('div');
+  d.style.cssText = 'padding:2px 0;' + (color ? 'color:' + color + ';' : '');
+  d.innerHTML = html;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function makhBar(pct, text){
+  const b = document.getElementById('makhBarFill'), t = document.getElementById('makhBarText');
+  if(b) b.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if(t) t.textContent = text || '';
+}
+function makhGuard(){
+  if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return false; }
+  if(!encUnlocked){ alert('Phải mở khoá dữ liệu trước, vì cần đọc số tài khoản và tên thật.'); return false; }
+  return true;
+}
+// Chuẩn hoá mã KH: bỏ khoảng trắng đầu/cuối, gộp khoảng trắng giữa. Giữ nguyên chữ bạn gõ.
+function makhNorm(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim(); }
+
+/* ---------------- BƯỚC 1: TẢI DỮ LIỆU XUỐNG ---------------- */
+async function makhTaiXuong(){
+  if(!makhGuard()) return;
+  const btn = document.getElementById('makhDownBtn');
+  if(btn) btn.disabled = true;
+  document.getElementById('makhLog').innerHTML = '';
+  try{
+    makhLog('Đang đọc danh sách khách hàng…');
+    const rows = await fetchAllRows('customers',
+      'customer_id,account_number,customer_name,telegram_name,status', 'customer_id');
+    makhLog('Đọc được <b>' + rows.length + '</b> khách hàng.');
+
+    const coll = new Intl.Collator('vi', {sensitivity:'base'});
+    rows.sort((a,b)=> coll.compare(String(a.customer_name||''), String(b.customer_name||''))
+                   || String(a.account_number||'').localeCompare(String(b.account_number||'')));
+
+    const aoa = [['ID hệ thống','Số tài khoản','Tên KH','Tên Telegram','Trạng thái','Mã KH']];
+    rows.forEach(r=> aoa.push([
+      r.customer_id, r.account_number || '', r.customer_name || '',
+      r.telegram_name || '', r.status || '', ''
+    ]));
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = [{wch:38},{wch:14},{wch:30},{wch:34},{wch:15},{wch:16}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Doi ma KH');
+    const dateStr = new Date().toISOString().slice(0,10);
+    XLSX.writeFile(wb, `Doi_ma_KH_${dateStr}.xlsx`);
+
+    makhBar(100, 'Đã tải file');
+    makhLog('<b>✓ Đã tải Doi_ma_KH_' + dateStr + '.xlsx</b>', '#1E7F43');
+    makhLog('Điền cột <b>Mã KH</b> rồi quay lại Bước 2. Nhớ cất thêm một bản sao file này ở nơi an toàn.', '#1E7F43');
+  }catch(e){
+    makhLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+
+/* ---------------- BƯỚC 2: ĐỌC FILE VÀ XEM TRƯỚC ---------------- */
+function _makhTimCot(header){
+  const norm = s => String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'')
+                      .replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
+  const idx = {id:-1, ma:-1, stk:-1, ten:-1};
+  header.forEach((h,i)=>{
+    const n = norm(h);
+    if(idx.id  < 0 && n.includes('id he thong')) idx.id = i;
+    if(idx.ma  < 0 && n === 'ma kh')             idx.ma = i;
+    if(idx.stk < 0 && n.includes('so tai khoan')) idx.stk = i;
+    if(idx.ten < 0 && n.includes('ten kh'))      idx.ten = i;
+  });
+  return idx;
+}
+async function makhChonFile(input){
+  if(!makhGuard()){ input.value = ''; return; }
+  const file = input.files && input.files[0];
+  if(!file) return;
+  _makhPlan = null;
+  document.getElementById('makhWriteBtn').style.display = 'none';
+  document.getElementById('makhLog').innerHTML = '';
+  makhBar(0, '');
+  try{
+    makhLog('Đang đọc file <b>' + escHtml(file.name) + '</b>…');
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, {type:'array'});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const grid = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:''});
+    if(!grid.length) throw new Error('File không có dòng nào.');
+
+    const idx = _makhTimCot(grid[0]);
+    if(idx.id < 0) throw new Error('Không thấy cột "ID hệ thống" ở dòng đầu. Hãy dùng đúng file đã tải ở Bước 1.');
+    if(idx.ma < 0) throw new Error('Không thấy cột "Mã KH" ở dòng đầu.');
+
+    // danh sách khách hiện có trên hệ thống
+    const htRows = await fetchAllRows('customers', 'customer_id,account_number,customer_name', 'customer_id');
+    const theoId = new Map(htRows.map(r=>[String(r.customer_id), r]));
+
+    const apply = [], thieuMa = [], khongThayId = [], trungTrongFile = [], idTrongFile = new Set();
+    const maDung = new Map();   // mã KH -> dòng đầu tiên dùng mã đó
+
+    for(let i = 1; i < grid.length; i++){
+      const row = grid[i] || [];
+      const lineNo = i + 1;
+      const id = String(row[idx.id] == null ? '' : row[idx.id]).trim();
+      const ma = makhNorm(row[idx.ma]);
+      if(!id) continue;                                  // dòng rỗng
+      if(idTrongFile.has(id)){
+        trungTrongFile.push({lineNo, loai:'ID', giaTri:id});
+        continue;
+      }
+      idTrongFile.add(id);
+      const ht = theoId.get(id);
+      if(!ht){ khongThayId.push({lineNo, id}); continue; }
+      if(!ma){ thieuMa.push({lineNo, stk: ht.account_number || '', ten: ht.customer_name || ''}); continue; }
+      if(maDung.has(ma)){
+        trungTrongFile.push({lineNo, loai:'Mã KH', giaTri:ma, cungVoi:maDung.get(ma)});
+        continue;
+      }
+      maDung.set(ma, lineNo);
+      apply.push({id, ma, stkCu: ht.account_number || '', tenCu: ht.customer_name || ''});
+    }
+
+    // mã KH đã thuộc về khách KHÁC trên hệ thống (ràng buộc UNIQUE sẽ chặn)
+    const idSeDoi = new Set(apply.map(a=>a.id));
+    const maCuaKhacHt = new Map();
+    htRows.forEach(r=>{ if(!idSeDoi.has(String(r.customer_id)) && r.account_number) maCuaKhacHt.set(makhNorm(r.account_number), r); });
+    const trungHeThong = [];
+    for(let k = apply.length - 1; k >= 0; k--){
+      if(maCuaKhacHt.has(apply[k].ma)){ trungHeThong.push(apply[k]); apply.splice(k, 1); }
+    }
+    trungHeThong.reverse();
+
+    _makhPlan = {apply, thieuMa, khongThayId, trungTrongFile, trungHeThong};
+    _makhXemTruoc();
+  }catch(e){
+    makhLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
+    _makhPlan = null;
+  }
+}
+
+function _makhKeLoi(tieuDe, items, veDong, mau){
+  if(!items.length) return;
+  makhLog('<b>' + tieuDe + ': ' + items.length + ' dòng</b>', mau);
+  items.slice(0, 20).forEach(it => makhLog('&nbsp;&nbsp;' + veDong(it), mau));
+  if(items.length > 20) makhLog('&nbsp;&nbsp;… và ' + (items.length - 20) + ' dòng nữa', mau);
+}
+
+function _makhXemTruoc(){
+  const p = _makhPlan;
+  if(!p) return;
+  makhLog('—');
+  makhLog('<b>Sẽ đổi mã cho ' + p.apply.length + ' khách hàng.</b>', p.apply.length ? '#1E7F43' : '#B3261E');
+  p.apply.slice(0, 10).forEach(a=>
+    makhLog('&nbsp;&nbsp;' + escHtml(a.stkCu) + ' · ' + escHtml(a.tenCu) + '  →  <b>' + escHtml(a.ma) + '</b>'));
+  if(p.apply.length > 10) makhLog('&nbsp;&nbsp;… và ' + (p.apply.length - 10) + ' khách nữa');
+
+  _makhKeLoi('Chưa điền mã KH — sẽ giữ nguyên, không xoá gì', p.thieuMa,
+    it => 'dòng ' + it.lineNo + ': ' + escHtml(it.stk) + ' · ' + escHtml(it.ten), '#9A6B00');
+  _makhKeLoi('Trùng trong file — bỏ qua', p.trungTrongFile,
+    it => 'dòng ' + it.lineNo + ': ' + it.loai + ' "' + escHtml(it.giaTri) + '"'
+          + (it.cungVoi ? ' trùng với dòng ' + it.cungVoi : ''), '#B3261E');
+  _makhKeLoi('Mã KH đã thuộc về khách khác trên hệ thống — bỏ qua', p.trungHeThong,
+    it => escHtml(it.stkCu) + ' · ' + escHtml(it.tenCu) + ' → "' + escHtml(it.ma) + '"', '#B3261E');
+  _makhKeLoi('ID hệ thống không có trong hệ thống — bỏ qua', p.khongThayId,
+    it => 'dòng ' + it.lineNo + ': ' + escHtml(it.id), '#B3261E');
+
+  makhLog('—');
+  if(p.apply.length){
+    makhLog('Bấm <b>Ghi vào hệ thống</b> để thực hiện. Mỗi khách được ghi bằng một lệnh: điền mã KH và xoá số tài khoản, tên, tên Telegram cùng lúc.');
+    document.getElementById('makhWriteBtn').style.display = 'inline-block';
+  } else {
+    makhLog('<b>Không có dòng nào đủ điều kiện để ghi.</b>', '#B3261E');
+  }
+  makhBar(0, p.apply.length + ' khách sẵn sàng');
+}
+
+/* ---------------- GHI VÀO HỆ THỐNG ---------------- */
+async function makhGhi(){
+  if(!makhGuard()) return;
+  if(_makhRunning) return;
+  const p = _makhPlan;
+  if(!p || !p.apply.length){ alert('Chưa có dữ liệu để ghi. Hãy chọn lại file ở Bước 2.'); return; }
+  if(!confirm('Đổi mã cho ' + p.apply.length + ' khách hàng?\n\n'
+    + 'Số tài khoản, tên KH và tên Telegram cũ sẽ bị XOÁ khỏi hệ thống, thay bằng mã KH.\n'
+    + 'NAV, phí, Room và lịch sử được giữ nguyên.\n\n'
+    + 'Hãy chắc chắn bạn đã cất file Excel ở Bước 1 — sau bước này hệ thống không còn tên và số tài khoản nữa.')) return;
+  const typed = prompt('Gõ DOI MA để xác nhận:');
+  if(typed === null || typed.trim().toUpperCase() !== 'DOI MA'){ alert('Đã huỷ.'); return; }
+
+  _makhRunning = true;
+  const btn = document.getElementById('makhWriteBtn');
+  if(btn) btn.disabled = true;
+  document.getElementById('makhLog').innerHTML = '';
+  makhLog('Bắt đầu ghi <b>' + p.apply.length + '</b> khách…');
+
+  let xong = 0, loi = 0;
+  const loiChiTiet = [];
+  for(let i = 0; i < p.apply.length; i += MAKH_BATCH){
+    const lo = p.apply.slice(i, i + MAKH_BATCH);
+    const kq = await Promise.all(lo.map(async a=>{
+      try{
+        const { error } = await sb.from('customers').update({
+          account_number: a.ma,
+          kh_code:        a.ma,
+          customer_name:  a.ma,
+          telegram_name:  null,
+          updated_at:     new Date().toISOString()
+        }).eq('customer_id', a.id);
+        if(error) throw error;
+        return null;
+      }catch(e){ return {ma:a.ma, msg:e.message || String(e)}; }
+    }));
+    kq.forEach(r=>{ if(r){ loi++; if(loiChiTiet.length < 20) loiChiTiet.push(r); } else xong++; });
+    makhBar((xong + loi) / p.apply.length * 100, (xong + loi) + ' / ' + p.apply.length + ' khách');
+    await new Promise(r => setTimeout(r, 25));
+  }
+
+  _makhRunning = false;
+  if(btn) btn.disabled = false;
+  if(loi){
+    makhLog('<b>Xong nhưng có lỗi.</b> Thành công ' + xong + ', lỗi ' + loi + ' khách.', '#B3261E');
+    loiChiTiet.forEach(r => makhLog('&nbsp;&nbsp;' + escHtml(r.ma) + ': ' + escHtml(r.msg), '#B3261E'));
+    makhLog('Những khách lỗi vẫn giữ nguyên dữ liệu cũ. Chọn lại file để thử tiếp phần còn lại.', '#B3261E');
+  } else {
+    makhLog('<b>✓ Hoàn tất. Đã đổi mã cho ' + xong + ' khách.</b>', '#1E7F43');
+    if(p.thieuMa.length) makhLog(p.thieuMa.length + ' khách chưa điền mã vẫn giữ nguyên tên và số tài khoản cũ.', '#9A6B00');
+  }
+  _makhPlan = null;
+  document.getElementById('makhWriteBtn').style.display = 'none';
+  const fi = document.getElementById('makhFile'); if(fi) fi.value = '';
+  await loadAllData(); renderCurrentView();
+}
+
+/* ============ NẠP DANH MỤC VÀ GIAO DỊCH HẰNG NGÀY ============
+   Mã KH của công ty dạng "KH 00000016": số CUỐI là tiểu khoản.
+   -> kh_code = "KH 0000001", sub_account = "6"
+   Giá trong file có thể ghi bằng đồng hoặc bằng nghìn đồng tuỳ báo cáo,
+   nên mình tự dò bằng cách đối chiếu Giá × Khối lượng với cột Giá trị. */
+
+const PF_WRITE_BATCH = 150;
+let _pfImpDm = null;      // kế hoạch nạp danh mục
+let _pfImpGd = null;      // kế hoạch nạp giao dịch
+let _pfImpRunning = false;
+
+/* ---------- tiện ích ---------- */
+function _pfNorm(s){
+  return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
+}
+function _pfNum(v){
+  if(v == null || v === '') return 0;
+  if(typeof v === 'number') return isFinite(v) ? v : 0;
+  let t = String(v).trim().replace(/\s/g,'');
+  if(!t) return 0;
+  // "1.234.567,89" -> 1234567.89 ; "1,234,567.89" -> 1234567.89
+  if(t.includes(',') && t.includes('.')){
+    t = (t.lastIndexOf(',') > t.lastIndexOf('.')) ? t.replace(/\./g,'').replace(',','.') : t.replace(/,/g,'');
+  } else if(t.includes(',')){
+    t = t.replace(',', '.');
+  }
+  const n = parseFloat(t.replace(/[^0-9.\-]/g,''));
+  return isFinite(n) ? n : 0;
+}
+// "KH 00000016" -> {ma:"KH 0000001", tk:"6"}
+function _pfSplitMaKH(v){
+  const t = String(v == null ? '' : v).replace(/\s+/g,' ').trim().toUpperCase();
+  if(t.length < 2) return null;
+  const tk = t.slice(-1);
+  if(!/[0-9]/.test(tk)) return null;
+  const ma = t.slice(0, -1).trim();
+  if(!ma || !/[0-9]/.test(ma)) return null;
+  return {ma, tk};
+}
+function _pfDate(v){
+  // Không dùng "instanceof Date": đối tượng Date do thư viện đọc Excel tạo ra có thể
+  // thuộc môi trường khác nên instanceof trượt. Cách dưới luôn đúng.
+  if(v && Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime())){
+    return new Date(v.getTime() - v.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+  const t = String(v == null ? '' : v).trim();
+  let m = t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return `${m[1]}-${m[2]}-${m[3]}`;
+  return null;
+}
+// Dò xem giá ghi bằng đồng hay nghìn đồng: so Giá × KL với cột Giá trị.
+function _pfHeSoGia(mau){
+  let d = 0, k = 0;
+  mau.forEach(([gia, kl, gt])=>{
+    if(!(gia > 0 && kl > 0 && gt > 0)) return;
+    const tich = gia * kl;
+    if(Math.abs(tich - gt) <= Math.max(2, gt * 0.001)) d++;
+    else if(Math.abs(tich * 1000 - gt) <= Math.max(2, gt * 0.001)) k++;
+  });
+  if(!d && !k) return {he:1, chac:false};
+  return {he: k > d ? 1000 : 1, chac:true, d, k};
+}
+function _pfFN(n){ return fmt(Math.round(Number(n)||0)); }
+function _pfFM(n){ return fmt(Math.round(Number(n)||0)) + 'đ'; }
+function _pfLog(paneId, html, color){
+  const el = document.getElementById(paneId);
+  if(!el) return;
+  const d = document.createElement('div');
+  d.style.cssText = 'padding:2px 0;' + (color ? 'color:' + color + ';' : '');
+  d.innerHTML = html;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function _pfBar(pct, text){
+  const b = document.getElementById('pfImpBarFill'), t = document.getElementById('pfImpBarText');
+  if(b) b.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if(t) t.textContent = text || '';
+}
+function _pfKe(paneId, tieuDe, items, veDong, mau){
+  if(!items.length) return;
+  _pfLog(paneId, '<b>' + tieuDe + ': ' + items.length + ' dòng</b>', mau);
+  items.slice(0, 15).forEach(it => _pfLog(paneId, '&nbsp;&nbsp;' + veDong(it), mau));
+  if(items.length > 15) _pfLog(paneId, '&nbsp;&nbsp;… và ' + (items.length - 15) + ' dòng nữa', mau);
+}
+function _pfBatchId(){
+  return new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14) + '-' +
+         Math.random().toString(36).slice(2,8);
+}
+async function _pfDocFile(file){
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, {type:'array', cellDates:true});
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null});
+}
+
+/* ---------- mở / đóng ---------- */
+function openPfImport(){
+  document.getElementById('pfImpOverlay').classList.add('active');
+  pfImpTab(0);
+}
+function closePfImport(){
+  document.getElementById('pfImpOverlay').classList.remove('active');
+  _pfImpDm = null; _pfImpGd = null;
+  ['pfImpFileDm','pfImpFileGd'].forEach(id=>{ const e = document.getElementById(id); if(e) e.value=''; });
+  ['pfImpBtnDm','pfImpBtnGd'].forEach(id=>{ const e = document.getElementById(id); if(e) e.style.display='none'; });
+  _pfBar(0, '');
+}
+function pfImpTab(i){
+  [0,1,2].forEach(n=>{
+    document.getElementById('pfImpPane'+n).classList.toggle('on', n===i);
+    document.getElementById('pfImpTabBtn'+n).classList.toggle('on', n===i);
+  });
+  if(i===2) pfImpLichSu();
+}
+
+/* ================= NẠP DANH MỤC ================= */
+const PF_DM_COTS = {
+  symbol:       ['ma ck'],
+  quantity:     ['tong'],
+  kl_co_the_ban:['kl co the ban'],
+  quyen:        ['quyen'],
+  avg_cost:     ['gia tb'],
+  _giatri:      ['gia tri'],
+  market_price: ['gia tt'],
+  _giatritt:    ['gia tri tt'],
+  cp_co_tuc:    ['cp co tuc thuong','cp co tuc'],
+  khong_kd:     ['khong kd'],
+  t2_mua:       ['t2 mua'], t2_ban:['t2 ban'],
+  t1_mua:       ['t1 mua'], t1_ban:['t1 ban'],
+  t0_mua:       ['t0 mua'], t0_ban:['t0 ban'],
+};
+function _pfMapHeader(row){
+  const map = {};
+  row.forEach((h, i)=>{
+    const n = _pfNorm(h);
+    if(!n) return;
+    for(const key in PF_DM_COTS){
+      if(map[key] !== undefined) continue;
+      if(PF_DM_COTS[key].includes(n)){ map[key] = i; break; }
+    }
+  });
+  return map;
+}
+async function pfImpChonDanhMuc(input){
+  if(currentRole !== 'owner'){ alert('Chỉ Owner mới nạp được danh mục, vì thao tác này thay toàn bộ danh mục của các khách có trong file.'); input.value=''; return; }
+  const file = input.files && input.files[0];
+  if(!file) return;
+  _pfImpDm = null;
+  document.getElementById('pfImpBtnDm').style.display = 'none';
+  document.getElementById('pfImpLogDm').innerHTML = '';
+  _pfBar(0,'');
+  try{
+    _pfLog('pfImpLogDm', 'Đang đọc <b>' + escHtml(file.name) + '</b>…');
+    const grid = await _pfDocFile(file);
+    if(!grid.length) throw new Error('File không có dòng nào.');
+
+    let map = null, soKhoi = 0;
+    const rows = [], loi = [], mauGia = [];
+    for(let i = 0; i < grid.length; i++){
+      const r = grid[i] || [];
+      const lineNo = i + 1;
+      // dòng tiêu đề: có ô "Mã CK" ở bất kỳ cột nào
+      if(r.some(c => _pfNorm(c) === 'ma ck')){ map = _pfMapHeader(r); soKhoi++; continue; }
+      if(!map) continue;
+      const maRaw = r[0];
+      const sym = map.symbol !== undefined ? String(r[map.symbol] == null ? '' : r[map.symbol]).trim().toUpperCase() : '';
+      if(!maRaw && !sym) continue;                        // dòng trống
+      const sp = _pfSplitMaKH(maRaw);
+      if(!sp){ loi.push({lineNo, ly:'Mã KH không đọc được', v:String(maRaw==null?'(trống)':maRaw)}); continue; }
+      if(!sym || !/^[A-Z0-9]{3,10}$/.test(sym)){ loi.push({lineNo, ly:'Mã CK không hợp lệ', v:sym||'(trống)'}); continue; }
+      const g = k => (map[k] === undefined ? 0 : _pfNum(r[map[k]]));
+      const rec = {
+        kh_code: sp.ma, sub_account: sp.tk, symbol: sym,
+        quantity: Math.round(g('quantity')),
+        kl_co_the_ban: Math.round(g('kl_co_the_ban')),
+        quyen: Math.round(g('quyen')),
+        _avg: g('avg_cost'), _mkt: g('market_price'),
+        cp_co_tuc: Math.round(g('cp_co_tuc')),
+        khong_kd: Math.round(g('khong_kd')),
+        t2_mua: Math.round(g('t2_mua')), t2_ban: Math.round(g('t2_ban')),
+        t1_mua: Math.round(g('t1_mua')), t1_ban: Math.round(g('t1_ban')),
+        t0_mua: Math.round(g('t0_mua')), t0_ban: Math.round(g('t0_ban')),
+        lineNo
+      };
+      rows.push(rec);
+      mauGia.push([g('avg_cost'), g('quantity'), g('_giatri')]);
+    }
+    if(!rows.length) throw new Error('Không đọc được dòng dữ liệu nào. Kiểm tra lại file có cột "Mã CK" ở dòng tiêu đề không.');
+
+    const {he, chac} = _pfHeSoGia(mauGia);
+    rows.forEach(r=>{
+      r.avg_cost     = Math.round(r._avg * he);
+      r.market_price = Math.round(r._mkt * he);
+      delete r._avg; delete r._mkt;
+    });
+
+    // gộp trùng (cùng khách + tiểu khoản + mã) — cộng khối lượng, giá vốn bình quân
+    const gom = new Map();
+    const trung = [];
+    rows.forEach(r=>{
+      const k = r.kh_code + '|' + r.sub_account + '|' + r.symbol;
+      if(!gom.has(k)){ gom.set(k, r); return; }
+      const c = gom.get(k);
+      trung.push({k, lineNo:r.lineNo});
+      const tong = c.quantity + r.quantity;
+      c.avg_cost = tong ? Math.round((c.quantity*c.avg_cost + r.quantity*r.avg_cost)/tong) : c.avg_cost;
+      c.quantity = tong;
+      ['kl_co_the_ban','quyen','cp_co_tuc','khong_kd','t2_mua','t2_ban','t1_mua','t1_ban','t0_mua','t0_ban']
+        .forEach(f=> c[f] = (c[f]||0) + (r[f]||0));
+      c.market_price = r.market_price || c.market_price;
+    });
+    const data = Array.from(gom.values());
+    const capKh = new Set(data.map(r=>r.kh_code + '|' + r.sub_account));
+    const khach = new Set(data.map(r=>r.kh_code));
+    const tongGt = data.reduce((s,r)=> s + r.quantity * (r.market_price || r.avg_cost || 0), 0);
+
+    _pfImpDm = {data, capKh:Array.from(capKh), tenFile:file.name};
+
+    _pfLog('pfImpLogDm', 'Đọc được <b>' + soKhoi + '</b> khối, <b>' + data.length + '</b> dòng danh mục.');
+    _pfLog('pfImpLogDm', 'Số khách: <b>' + khach.size + '</b> · số cặp khách–tiểu khoản: <b>' + capKh.size + '</b> · số mã CK: <b>' + new Set(data.map(r=>r.symbol)).size + '</b>');
+    _pfLog('pfImpLogDm', 'Giá trong file đang ghi bằng <b>' + (he === 1000 ? 'nghìn đồng' : 'đồng') + '</b>' + (chac ? ' (đối chiếu với cột Giá Trị thấy khớp)' : ' — <b>không đối chiếu được</b>, bạn xem kỹ tổng giá trị bên dưới'), chac ? '' : '#9A6B00');
+    _pfLog('pfImpLogDm', 'Tổng giá trị danh mục: <b>' + _pfFM(tongGt) + '</b>');
+    _pfLog('pfImpLogDm', 'Ví dụ 5 dòng đầu:');
+    data.slice(0,5).forEach(r=> _pfLog('pfImpLogDm',
+      '&nbsp;&nbsp;' + escHtml(r.kh_code) + ' · TK' + escHtml(r.sub_account) + ' · ' + escHtml(r.symbol) +
+      ' · KL ' + _pfFN(r.quantity) + ' · giá vốn ' + _pfFM(r.avg_cost) + ' · giá TT ' + _pfFM(r.market_price)));
+    _pfKe('pfImpLogDm', 'Dòng bỏ qua', loi, it => 'dòng ' + it.lineNo + ': ' + it.ly + ' — ' + escHtml(it.v), '#B3261E');
+    _pfKe('pfImpLogDm', 'Dòng trùng mã đã được gộp', trung, it => 'dòng ' + it.lineNo + ': ' + escHtml(it.k), '#9A6B00');
+    _pfLog('pfImpLogDm', '—');
+    _pfLog('pfImpLogDm', 'Bấm <b>Ghi vào hệ thống</b> để thay danh mục của <b>' + capKh.size + '</b> cặp khách–tiểu khoản này. Khách không có trong file giữ nguyên.');
+    document.getElementById('pfImpBtnDm').style.display = 'inline-block';
+    _pfBar(0, data.length + ' dòng sẵn sàng');
+  }catch(e){
+    _pfLog('pfImpLogDm', '<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
+    _pfImpDm = null;
+  }
+}
+
+async function pfImpGhiDanhMuc(){
+  if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được.'); return; }
+  if(_pfImpRunning) return;
+  const p = _pfImpDm;
+  if(!p || !p.data.length){ alert('Chưa có dữ liệu. Hãy chọn lại file.'); return; }
+  if(!confirm('Thay danh mục của ' + p.capKh.length + ' cặp khách–tiểu khoản bằng ' + p.data.length + ' dòng trong file?\n\n'
+    + 'Danh mục cũ của đúng những khách này sẽ bị thay hoàn toàn. Khách không có trong file giữ nguyên.')) return;
+
+  _pfImpRunning = true;
+  document.getElementById('pfImpBtnDm').disabled = true;
+  document.getElementById('pfImpLogDm').innerHTML = '';
+  const batchId = _pfBatchId();
+  let xong = 0, loi = 0;
+  try{
+    _pfLog('pfImpLogDm', 'Đang xoá danh mục cũ của các khách có trong file…');
+    const maList = Array.from(new Set(p.data.map(r=>r.kh_code)));
+    for(let i = 0; i < maList.length; i += 50){
+      const lo = maList.slice(i, i+50);
+      const { error } = await sb.from('portfolio').delete().in('kh_code', lo);
+      if(error) throw error;
+      _pfBar((i/maList.length)*40, 'Đang dọn ' + Math.min(i+50, maList.length) + '/' + maList.length + ' khách');
+    }
+    _pfLog('pfImpLogDm', 'Đang ghi ' + p.data.length + ' dòng mới…');
+    const homNay = new Date().toISOString().slice(0,10);
+    for(let i = 0; i < p.data.length; i += PF_WRITE_BATCH){
+      const lo = p.data.slice(i, i + PF_WRITE_BATCH).map(r=>{
+        const o = Object.assign({}, r); delete o.lineNo; o.updated_at = homNay; return o;
+      });
+      const { error } = await sb.from('portfolio').insert(lo);
+      if(error){ loi += lo.length; _pfLog('pfImpLogDm', '&nbsp;&nbsp;lỗi lô ' + (i/PF_WRITE_BATCH+1) + ': ' + escHtml(error.message), '#B3261E'); }
+      else xong += lo.length;
+      _pfBar(40 + (i/p.data.length)*60, (xong+loi) + ' / ' + p.data.length + ' dòng');
+    }
+    await sb.from('portfolio_import_batches').insert({
+      batch_id: batchId, loai:'danh_muc', ngay_gd:null, ten_file:p.tenFile,
+      so_dong: xong, so_kh: new Set(p.data.map(r=>r.kh_code)).size,
+      snapshot: [], created_by: currentUserEmail
+    });
+    _pfBar(100, 'Xong');
+    if(loi) _pfLog('pfImpLogDm', '<b>Xong nhưng có lỗi.</b> Ghi được ' + xong + ', lỗi ' + loi + ' dòng.', '#B3261E');
+    else    _pfLog('pfImpLogDm', '<b>✓ Đã nạp ' + xong + ' dòng danh mục.</b>', '#1E7F43');
+  }catch(e){
+    _pfLog('pfImpLogDm', '<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
+  }finally{
+    _pfImpRunning = false;
+    document.getElementById('pfImpBtnDm').disabled = false;
+    _pfImpDm = null;
+    document.getElementById('pfImpBtnDm').style.display = 'none';
+    const fi = document.getElementById('pfImpFileDm'); if(fi) fi.value = '';
+    await loadPortfolio(); if(typeof renderPortfolio === 'function') renderPortfolio();
+  }
+}
+
+/* ================= NẠP GIAO DỊCH HẰNG NGÀY ================= */
+const PF_GD_COTS = {
+  ngay:   ['ngay gd','ngay giao dich','ngay'],
+  stk:    ['so tk','ma kh','so tai khoan','stk'],
+  loaick: ['loai ck'],
+  stt:    ['stt'],
+  symbol: ['ma ck'],
+  gia:    ['gia khop','gia'],
+  klm:    ['kl mua'],
+  gtm:    ['gt mua (vnd)','gt mua'],
+  klb:    ['kl ban'],
+  gtb:    ['gt ban (vnd)','gt ban'],
+};
+async function pfImpChonGiaoDich(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  _pfImpGd = null;
+  document.getElementById('pfImpBtnGd').style.display = 'none';
+  document.getElementById('pfImpLogGd').innerHTML = '';
+  _pfBar(0,'');
+  try{
+    _pfLog('pfImpLogGd', 'Đang đọc <b>' + escHtml(file.name) + '</b>…');
+    const grid = await _pfDocFile(file);
+    if(!grid.length) throw new Error('File không có dòng nào.');
+
+    // tìm dòng tiêu đề (có "Mã CK" và "Số TK")
+    let hi = -1;
+    for(let i = 0; i < Math.min(grid.length, 20); i++){
+      const n = (grid[i]||[]).map(_pfNorm);
+      if(n.includes('ma ck') && n.some(x=>PF_GD_COTS.stk.includes(x))){ hi = i; break; }
+    }
+    if(hi < 0) throw new Error('Không thấy dòng tiêu đề có "Số TK" và "Mã CK".');
+    const map = {};
+    (grid[hi]||[]).forEach((h,i)=>{
+      const n = _pfNorm(h); if(!n) return;
+      for(const k in PF_GD_COTS){ if(map[k]===undefined && PF_GD_COTS[k].includes(n)){ map[k]=i; break; } }
+    });
+    ['ngay','stk','symbol','gia'].forEach(k=>{ if(map[k]===undefined) throw new Error('Thiếu cột bắt buộc: ' + k); });
+
+    const tr = [], loi = [], mauGia = [], ngayCo = new Set();
+    for(let i = hi + 1; i < grid.length; i++){
+      const r = grid[i] || [];
+      const lineNo = i + 1;
+      if(r.every(c => c == null || c === '')) continue;
+      const ngay = _pfDate(r[map.ngay]);
+      const sp = _pfSplitMaKH(r[map.stk]);
+      const sym = String(r[map.symbol] == null ? '' : r[map.symbol]).trim().toUpperCase();
+      const gia = _pfNum(r[map.gia]);
+      const klm = Math.round(_pfNum(map.klm !== undefined ? r[map.klm] : 0));
+      const klb = Math.round(_pfNum(map.klb !== undefined ? r[map.klb] : 0));
+      if(!ngay){ loi.push({lineNo, ly:'Ngày GD không đọc được', v:String(r[map.ngay])}); continue; }
+      if(!sp){  loi.push({lineNo, ly:'Số TK không đọc được', v:String(r[map.stk])}); continue; }
+      if(!sym || !/^[A-Z0-9]{3,10}$/.test(sym)){ loi.push({lineNo, ly:'Mã CK không hợp lệ', v:sym||'(trống)'}); continue; }
+      if(gia <= 0){ loi.push({lineNo, ly:'Giá khớp không hợp lệ', v:String(r[map.gia])}); continue; }
+      if(!klm && !klb){ loi.push({lineNo, ly:'Không có khối lượng mua lẫn bán', v:sym}); continue; }
+      ngayCo.add(ngay);
+      tr.push({ngay, kh_code:sp.ma, sub_account:sp.tk, symbol:sym, gia, klm, klb,
+               loai_ck: map.loaick!==undefined ? String(r[map.loaick]||'') : null,
+               stt: map.stt!==undefined ? Math.round(_pfNum(r[map.stt])) || null : null, lineNo});
+      if(klm && map.gtm !== undefined) mauGia.push([gia, klm, _pfNum(r[map.gtm])]);
+      if(klb && map.gtb !== undefined) mauGia.push([gia, klb, _pfNum(r[map.gtb])]);
+    }
+    if(!tr.length) throw new Error('Không đọc được dòng giao dịch nào.');
+
+    const {he, chac} = _pfHeSoGia(mauGia);
+    tr.forEach(t=> t.gia = Math.round(t.gia * he));
+
+    // chặn nạp trùng ngày
+    const ngayList = Array.from(ngayCo).sort();
+    const { data: daCo, error: eCheck } = await sb.from('portfolio_trades')
+      .select('ngay_gd').in('ngay_gd', ngayList).limit(1000);
+    if(eCheck) throw eCheck;
+    const ngayTrung = Array.from(new Set((daCo||[]).map(x=>x.ngay_gd)));
+
+    // đọc danh mục hiện tại của các khách có trong file
+    const maList = Array.from(new Set(tr.map(t=>t.kh_code)));
+    let hienCo = [];
+    for(let i = 0; i < maList.length; i += 50){
+      const { data, error } = await sb.from('portfolio')
+        .select('id,kh_code,sub_account,symbol,quantity,avg_cost,market_price')
+        .in('kh_code', maList.slice(i, i+50));
+      if(error) throw error;
+      hienCo = hienCo.concat(data || []);
+    }
+    const theoKey = new Map(hienCo.map(r=>[r.kh_code+'|'+r.sub_account+'|'+r.symbol, r]));
+
+    // áp dụng thử
+    const ketQua = new Map();   // key -> {row, moi:bool}
+    const banQua = [], themMoi = [];
+    const snapshot = [];
+    const daChup = new Set();
+    tr.sort((a,b)=> a.ngay.localeCompare(b.ngay) || (a.stt||0) - (b.stt||0));
+    for(const t of tr){
+      const key = t.kh_code + '|' + t.sub_account + '|' + t.symbol;
+      if(!daChup.has(key)){
+        daChup.add(key);
+        const cu = theoKey.get(key);
+        snapshot.push(cu
+          ? {k:key, co:true, id:cu.id, q:cu.quantity, a:cu.avg_cost, m:cu.market_price}
+          : {k:key, co:false});
+      }
+      let st = ketQua.get(key);
+      if(!st){
+        const cu = theoKey.get(key);
+        st = cu
+          ? {moi:false, id:cu.id, kh_code:cu.kh_code, sub_account:cu.sub_account, symbol:cu.symbol,
+             quantity:Number(cu.quantity)||0, avg_cost:Number(cu.avg_cost)||0, market_price:Number(cu.market_price)||0}
+          : {moi:true, kh_code:t.kh_code, sub_account:t.sub_account, symbol:t.symbol,
+             quantity:0, avg_cost:0, market_price:0};
+        ketQua.set(key, st);
+      }
+      if(t.klm){
+        const tong = st.quantity + t.klm;
+        st.avg_cost = tong ? Math.round((st.quantity * st.avg_cost + t.klm * t.gia) / tong) : t.gia;
+        st.quantity = tong;
+        if(st.moi && !st.market_price) st.market_price = t.gia;
+        if(st.moi) themMoi.push({key, lineNo:t.lineNo, kl:t.klm, gia:t.gia});
+      }
+      if(t.klb){
+        if(st.quantity < t.klb){
+          banQua.push({lineNo:t.lineNo, key, dangCo:st.quantity, ban:t.klb});
+          t._boQua = true;
+          continue;
+        }
+        st.quantity -= t.klb;
+      }
+    }
+    const apDung = tr.filter(t=>!t._boQua);
+    const rowsGhi = Array.from(ketQua.values());
+
+    _pfImpGd = {tr:apDung, rowsGhi, snapshot, ngayList, tenFile:file.name, batchId:_pfBatchId()};
+
+    _pfLog('pfImpLogGd', 'Đọc được <b>' + tr.length + '</b> dòng giao dịch, ngày: <b>' + ngayList.join(', ') + '</b>');
+    _pfLog('pfImpLogGd', 'Giá trong file ghi bằng <b>' + (he === 1000 ? 'nghìn đồng' : 'đồng') + '</b>' + (chac ? ' (khớp với cột GT mua/bán)' : ' — <b>không đối chiếu được</b>, bạn xem kỹ'), chac ? '' : '#9A6B00');
+    _pfLog('pfImpLogGd', 'Ảnh hưởng tới <b>' + rowsGhi.length + '</b> dòng danh mục của <b>' + new Set(tr.map(t=>t.kh_code)).size + '</b> khách.');
+    if(ngayTrung.length){
+      _pfLog('pfImpLogGd', '<b>⚠ Ngày ' + ngayTrung.join(', ') + ' đã được nạp trước đó.</b> Nạp tiếp sẽ cộng trừ thêm một lần nữa. Hãy vào tab Lịch sử hoàn tác lần nạp cũ trước.', '#B3261E');
+    }
+    _pfLog('pfImpLogGd', 'Ví dụ thay đổi:');
+    rowsGhi.slice(0,6).forEach(r=>{
+      const cu = theoKey.get(r.kh_code+'|'+r.sub_account+'|'+r.symbol);
+      _pfLog('pfImpLogGd', '&nbsp;&nbsp;' + escHtml(r.kh_code) + ' · TK' + escHtml(r.sub_account) + ' · ' + escHtml(r.symbol) +
+        ' : KL ' + _pfFN(cu ? cu.quantity : 0) + ' → <b>' + _pfFN(r.quantity) + '</b>' +
+        ' · giá vốn ' + _pfFM(cu ? cu.avg_cost : 0) + ' → <b>' + _pfFM(r.avg_cost) + '</b>' + (r.moi ? '  (mã mới)' : ''));
+    });
+    _pfKe('pfImpLogGd', 'Bán nhiều hơn số đang có — KHÔNG ghi những dòng này', banQua,
+      it => 'dòng ' + it.lineNo + ': ' + escHtml(it.key) + ' đang có ' + _pfFN(it.dangCo) + ', bán ' + _pfFN(it.ban), '#B3261E');
+    _pfKe('pfImpLogGd', 'Mã chưa có trong danh mục — sẽ thêm mới', themMoi,
+      it => 'dòng ' + it.lineNo + ': ' + escHtml(it.key) + ' mua ' + _pfFN(it.kl) + ' @ ' + _pfFM(it.gia), '#9A6B00');
+    _pfKe('pfImpLogGd', 'Dòng bỏ qua', loi, it => 'dòng ' + it.lineNo + ': ' + it.ly + ' — ' + escHtml(it.v), '#B3261E');
+    _pfLog('pfImpLogGd', '—');
+    _pfLog('pfImpLogGd', 'Bấm <b>Ghi vào hệ thống</b> để áp dụng ' + apDung.length + ' giao dịch. Lần nạp này hoàn tác được.');
+    document.getElementById('pfImpBtnGd').style.display = 'inline-block';
+    _pfBar(0, apDung.length + ' giao dịch sẵn sàng');
+  }catch(e){
+    _pfLog('pfImpLogGd', '<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
+    _pfImpGd = null;
+  }
+}
+
+async function pfImpGhiGiaoDich(){
+  if(_pfImpRunning) return;
+  const p = _pfImpGd;
+  if(!p || !p.tr.length){ alert('Chưa có dữ liệu. Hãy chọn lại file.'); return; }
+  if(!confirm('Áp dụng ' + p.tr.length + ' giao dịch ngày ' + p.ngayList.join(', ') + '?\n\n'
+    + 'Sẽ cập nhật ' + p.rowsGhi.length + ' dòng danh mục. Lần nạp này hoàn tác được ở tab Lịch sử.')) return;
+
+  _pfImpRunning = true;
+  document.getElementById('pfImpBtnGd').disabled = true;
+  document.getElementById('pfImpLogGd').innerHTML = '';
+  const homNay = new Date().toISOString().slice(0,10);
+  let xong = 0, loi = 0;
+  try{
+    // 1) lưu bản chụp TRƯỚC khi đụng vào dữ liệu
+    _pfLog('pfImpLogGd', 'Đang lưu bản chụp để hoàn tác…');
+    const { error: eB } = await sb.from('portfolio_import_batches').insert({
+      batch_id: p.batchId, loai:'giao_dich', ngay_gd: p.ngayList[0], ten_file: p.tenFile,
+      so_dong: p.tr.length, so_kh: new Set(p.tr.map(t=>t.kh_code)).size,
+      snapshot: p.snapshot, created_by: currentUserEmail
+    });
+    if(eB) throw new Error('Không lưu được bản chụp, nên dừng lại chưa ghi gì: ' + eB.message);
+
+    // 2) ghi danh mục
+    _pfLog('pfImpLogGd', 'Đang cập nhật danh mục…');
+    const payload = p.rowsGhi.map(r=>({
+      kh_code:r.kh_code, sub_account:r.sub_account, symbol:r.symbol,
+      quantity:r.quantity, avg_cost:r.avg_cost, market_price:r.market_price || null,
+      updated_at: homNay
+    }));
+    for(let i = 0; i < payload.length; i += PF_WRITE_BATCH){
+      const lo = payload.slice(i, i + PF_WRITE_BATCH);
+      const { error } = await sb.from('portfolio').upsert(lo, {onConflict:'kh_code,sub_account,symbol'});
+      if(error){ loi += lo.length; _pfLog('pfImpLogGd', '&nbsp;&nbsp;lỗi lô: ' + escHtml(error.message), '#B3261E'); }
+      else xong += lo.length;
+      _pfBar((i/payload.length)*70, (xong+loi) + ' / ' + payload.length + ' dòng');
+    }
+
+    // 3) ghi nhật ký giao dịch
+    _pfLog('pfImpLogGd', 'Đang ghi nhật ký giao dịch…');
+    const tlog = p.tr.map(t=>({
+      ngay_gd:t.ngay, kh_code:t.kh_code, sub_account:t.sub_account, symbol:t.symbol,
+      gia_khop:t.gia, kl_mua:t.klm, kl_ban:t.klb, loai_ck:t.loai_ck, stt:t.stt,
+      batch_id:p.batchId, created_by: currentUserEmail
+    }));
+    for(let i = 0; i < tlog.length; i += PF_WRITE_BATCH){
+      const { error } = await sb.from('portfolio_trades').insert(tlog.slice(i, i + PF_WRITE_BATCH));
+      if(error) _pfLog('pfImpLogGd', '&nbsp;&nbsp;lỗi ghi nhật ký: ' + escHtml(error.message), '#B3261E');
+      _pfBar(70 + (i/tlog.length)*30, 'nhật ký ' + Math.min(i+PF_WRITE_BATCH, tlog.length) + '/' + tlog.length);
+    }
+
+    _pfBar(100, 'Xong');
+    if(loi) _pfLog('pfImpLogGd', '<b>Xong nhưng có lỗi.</b> Cập nhật được ' + xong + ', lỗi ' + loi + ' dòng.', '#B3261E');
+    else    _pfLog('pfImpLogGd', '<b>✓ Đã áp dụng ' + p.tr.length + ' giao dịch, cập nhật ' + xong + ' dòng danh mục.</b>', '#1E7F43');
+  }catch(e){
+    _pfLog('pfImpLogGd', '<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
+  }finally{
+    _pfImpRunning = false;
+    document.getElementById('pfImpBtnGd').disabled = false;
+    _pfImpGd = null;
+    document.getElementById('pfImpBtnGd').style.display = 'none';
+    const fi = document.getElementById('pfImpFileGd'); if(fi) fi.value = '';
+    await loadPortfolio(); if(typeof renderPortfolio === 'function') renderPortfolio();
+  }
+}
+
+/* ================= LỊCH SỬ & HOÀN TÁC ================= */
+async function pfImpLichSu(){
+  const tb = document.getElementById('pfImpHistBody');
+  if(!tb) return;
+  tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:16px;">Đang tải…</td></tr>';
+  try{
+    const { data, error } = await sb.from('portfolio_import_batches')
+      .select('batch_id,loai,ngay_gd,ten_file,so_dong,so_kh,da_hoan_tac,created_at,created_by')
+      .order('created_at', {ascending:false}).limit(60);
+    if(error) throw error;
+    if(!data || !data.length){
+      tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:16px;">Chưa có lần nạp nào.</td></tr>';
+      return;
+    }
+    tb.innerHTML = data.map(b=>{
+      const giaoDich = b.loai === 'giao_dich';
+      const nut = b.da_hoan_tac
+        ? '<span style="color:var(--text-muted);">đã hoàn tác</span>'
+        : (giaoDich && currentRole === 'owner'
+            ? `<button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:#F3C6C6;" onclick="pfImpHoanTac('${escJs(b.batch_id)}')">↩ Hoàn tác</button>`
+            : '<span style="color:var(--text-muted);">—</span>');
+      return `<tr>
+        <td>${esc(String(b.created_at||'').replace('T',' ').slice(0,16))}</td>
+        <td>${giaoDich ? 'Giao dịch' : 'Danh mục'}</td>
+        <td>${esc(b.ngay_gd || '—')}</td>
+        <td>${esc(b.ten_file || '—')}</td>
+        <td class="r">${_pfFN(b.so_dong||0)}</td>
+        <td class="r">${_pfFN(b.so_kh||0)}</td>
+        <td>${esc(b.created_by || '—')}</td>
+        <td>${nut}</td></tr>`;
+    }).join('');
+  }catch(e){
+    tb.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--red);padding:16px;">Lỗi: ${esc(e.message||'')}</td></tr>`;
+  }
+}
+
+async function pfImpHoanTac(batchId){
+  if(currentRole !== 'owner'){ alert('Chỉ Owner mới hoàn tác được.'); return; }
+  if(_pfImpRunning) return;
+  if(!confirm('Hoàn tác lần nạp này?\n\nDanh mục của những khách bị ảnh hưởng sẽ quay về đúng trạng thái trước lần nạp đó.')) return;
+  _pfImpRunning = true;
+  try{
+    const { data: b, error: e1 } = await sb.from('portfolio_import_batches')
+      .select('*').eq('batch_id', batchId).maybeSingle();
+    if(e1) throw e1;
+    if(!b) throw new Error('Không tìm thấy lần nạp này.');
+    if(b.da_hoan_tac) throw new Error('Lần nạp này đã được hoàn tác rồi.');
+    if(b.loai !== 'giao_dich') throw new Error('Lần nạp danh mục không hoàn tác được — hãy nạp lại file danh mục đúng.');
+
+    const snap = Array.isArray(b.snapshot) ? b.snapshot : [];
+    const phucHoi = snap.filter(s=>s.co);
+    const xoaDi   = snap.filter(s=>!s.co);
+
+    // trả lại số liệu cũ
+    for(const s of phucHoi){
+      const [kh, tk, sym] = s.k.split('|');
+      const { error } = await sb.from('portfolio')
+        .update({quantity:s.q, avg_cost:s.a, market_price:s.m})
+        .eq('kh_code', kh).eq('sub_account', tk).eq('symbol', sym);
+      if(error) throw error;
+    }
+    // xoá những dòng mà lần nạp đó mới tạo ra
+    for(const s of xoaDi){
+      const [kh, tk, sym] = s.k.split('|');
+      const { error } = await sb.from('portfolio')
+        .delete().eq('kh_code', kh).eq('sub_account', tk).eq('symbol', sym);
+      if(error) throw error;
+    }
+    // xoá nhật ký giao dịch của lô này
+    const { error: e2 } = await sb.from('portfolio_trades').delete().eq('batch_id', batchId);
+    if(e2) throw e2;
+
+    await sb.from('portfolio_import_batches').update({da_hoan_tac:true}).eq('batch_id', batchId);
+    showToast('Đã hoàn tác: trả lại ' + phucHoi.length + ' dòng, xoá ' + xoaDi.length + ' dòng mới tạo.', 'ok', 2600);
+    await pfImpLichSu();
+    await loadPortfolio(); if(typeof renderPortfolio === 'function') renderPortfolio();
+  }catch(e){
+    alert('Không hoàn tác được: ' + (e.message || e));
+  }finally{
+    _pfImpRunning = false;
+  }
+}
+
+/* ====== CÔNG CỤ TẠO TÊN TELEGRAM (TẠM — KHÔNG LƯU GÌ) ======
+   Gõ tên + STK + NAV + ID quản lý, ghép theo cấu trúc tên Telegram để copy.
+   Không ghi vào khách hàng nào, không gửi lên Supabase. Đóng là xoá hết. */
+function openTgTool(){
+  const sel = document.getElementById('tg_pronoun');
+  sel.innerHTML = pronounOptions.map(p=>`<option value="${escHtml(p)}">${escHtml(p)}</option>`).join('');
+  clearTgTool();
+  document.getElementById('tgToolOverlay').classList.add('active');
+  setTimeout(()=>{ const n = document.getElementById('tg_name'); if(n) n.focus(); }, 60);
+}
+function closeTgTool(){
+  document.getElementById('tgToolOverlay').classList.remove('active');
+  clearTgTool();   // không giữ lại gì sau khi đóng
+}
+function clearTgTool(){
+  ['tg_name','tg_stk','tg_nav','tg_managerid','tg_out'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  const h = document.getElementById('tg_head_hint'); if(h) h.textContent = '';
+}
+function buildTgToolName(){
+  const pronoun = (document.getElementById('tg_pronoun').value || 'Anh');
+  const name = document.getElementById('tg_name').value.trim();
+  const givenName = extractGivenName(name) || name;
+  const stk = document.getElementById('tg_stk').value.trim();
+  const nav = navToTyUoc(document.getElementById('tg_nav').value);
+  const managerId = document.getElementById('tg_managerid').value.trim();
+  const sp = findSpecialId(managerId);
+  const headName = sp && sp.head ? sp.head : '';
+  return (telegramNameTemplate || DEFAULT_TELEGRAM_TEMPLATE)
+    .replace(/\{truong_phong\}/g, headName)
+    .replace(/\{xung_ho\}/g, pronoun)
+    .replace(/\{ten_kh\}/g, name)
+    .replace(/\{ten_goi\}/g, givenName)
+    .replace(/\{stk\}/g, stk)
+    .replace(/\{nav\}/g, nav)
+    .replace(/\{id_ql\}/g, managerId)
+    .replace(/\s+-\s+-\s+/g, ' - ')
+    .replace(/[\s\-–]+$/, '')
+    .replace(/^[\s\-–]+/, '');
+}
+function renderTgTool(){
+  document.getElementById('tg_out').value = buildTgToolName();
+  const managerId = document.getElementById('tg_managerid').value.trim();
+  const sp = findSpecialId(managerId);
+  const h = document.getElementById('tg_head_hint');
+  if(!h) return;
+  if(managerId && sp && sp.head) h.textContent = 'Trưởng phòng của ' + managerId + ': ' + sp.head;
+  else if(managerId && !sp) h.textContent = managerId + ' không có trong Danh sách ID đặc biệt — phần trưởng phòng để trống.';
+  else h.textContent = '';
+}
+function copyTgTool(){
+  const text = document.getElementById('tg_out').value.trim();
+  if(!text){ showToast('Chưa có gì để copy.', 'warn', 1200); return; }
+  navigator.clipboard.writeText(text).then(()=>{
+    showToast('Đã sao chép: ' + text, 'ok', 1400);
+  }).catch(()=>{
+    alert('Không thể tự động sao chép trên trình duyệt này — vui lòng bôi đen và copy thủ công.');
+  });
+}
+
 /* ========== CHUYỂN ĐỔI DỮ LIỆU CŨ SANG DẠNG MÃ HOÁ (chỉ Owner) ========== */
+// LƯU Ý: KHÔNG có 'customers' ở đây. Danh sách khách hàng đã chuyển sang dùng mã KH của công ty
+// (lưu thẳng, không mã hoá) — nếu đưa customers vào đây thì công cụ sẽ mã hoá lại mã KH thành d1:…
 const ENC_PK = {
-  customers:'customer_id', loans:'loan_id', margin_calls:'margin_call_id', rights_offerings:'right_id',
+  loans:'loan_id', margin_calls:'margin_call_id', rights_offerings:'right_id',
   transfer_in_list:'id', transfer_out_list:'id', zalo_leads:'lead_id', contact_leads:'lead_id',
   loan_history:'id', margin_call_history:'id', change_log:'log_id'
 };
@@ -3144,6 +4604,7 @@ function renderViewIfDirty(name){
   else if(name==='loans') renderLoans();
   else if(name==='margincalls') renderMarginCalls();
   else if(name==='rights') renderRights();
+  else if(name==='portfolio') renderPortfolio();
 }
 function topAddAction(){ const v=document.querySelector('.nav-item.active'); if(v && v.dataset.view==='loans') openLoanModal(); else openAddModal(); }
 function setTopAddBtn(name){
@@ -3161,6 +4622,7 @@ function switchView(name){
   document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
   document.getElementById('view-'+name).classList.add('active');
   renderViewIfDirty(name);
+  if(name==='portfolio') renderPortfolio();
   const titles = {
     dashboard:["Dashboard","Tổng quan hoạt động quản lý khách hàng"],
     customers:["Danh sách khách hàng","Toàn bộ khách hàng đang được quản lý"],
@@ -3170,10 +4632,11 @@ function switchView(name){
     rights:["Quản lý quyền mua","Theo dõi quyền mua cổ phiếu phát hành thêm"],
     import:["Import dữ liệu Excel","Cập nhật NAV, phí hàng loạt từ file Excel"],
     accounts:["Quản lý tài khoản","Tài khoản đăng nhập, sao lưu và bảo mật dữ liệu — chỉ Owner"],
+    portfolio:["Danh mục khách hàng","Cổ phiếu đang nắm theo từng khách và từng mã"],
     specialids:["Quản lý ID đặc biệt","ID được ưu tiên khi import và trưởng phòng gắn vào Tên Telegram"],
     moves:["Biến động khách hàng","KH mới, chuyển đi, chuyển về theo từng ngày"],
   };
-  const icons = {dashboard:'📊',customers:'👥',rooms:'🏠',loans:'💰',margincalls:'⚠️',rights:'📈',import:'📥',accounts:'🔐',specialids:'⭐',moves:'🔄'};
+  const icons = {dashboard:'📊',customers:'👥',rooms:'🏠',loans:'💰',margincalls:'⚠️',rights:'📈',import:'📥',accounts:'🔐',portfolio:'🧺',specialids:'⭐',moves:'🔄'};
   const pi = document.getElementById('pageIcon'); if(pi) pi.textContent = icons[name] || '📄';
   document.title = titles[name][0] + ' — QLKH';
   setTopAddBtn(name);
@@ -3192,11 +4655,10 @@ function openImport(){ switchView('import'); goImportStep(1); }
 // ---------------- CỘT HIỂN THỊ (tuỳ chỉnh được) ----------------
 const FIXED_COLUMNS = [
   {key:'stt',  label:'STT'},
-  {key:'stk',  label:'STK'},
+  {key:'stk',  label:'Mã KH'},
 ];
 const CORE_COLUMNS = [
   {key:'name', label:'Họ và tên KH'},
-  {key:'telegram', label:'Tên Telegram'},
   {key:'gender',  label:'Giới tính'},
   {key:'room',    label:'Room'},
   {key:'nav_latest', label:'NAV ban đầu', sortable:true, num:true},
@@ -3329,10 +4791,7 @@ function cellValue(c, cust, idx){
     case 'name': return cust.name
       ? `<div class="cust-name" title="${esc(cust.name)}">${esc(cust.name)}</div>`
       : `<div class="cust-name" style="color:var(--text-muted);font-weight:400;" title="Chưa có Họ và tên KH">—</div>`;
-    case 'telegram': return cust.telegram
-      ? `<div class="cust-name" title="${esc(cust.telegram)}">${esc(cust.telegram)}</div>`
-      : `<span style="color:var(--text-muted);">—</span>`;
-    case 'stk': { const _cp = `<span class="cp-stt" title="Bấm để copy số tài khoản" onclick="event.stopPropagation();copyStk('${escJs(cust.stk)}')">${esc(cust.stk)}</span>`; return cust.stk.startsWith('TMP')
+    case 'stk': { const _cp = `<span class="cp-stt" title="Bấm để copy mã KH" onclick="event.stopPropagation();copyStk('${escJs(cust.stk)}')">${esc(cust.stk)}</span>`; return cust.stk.startsWith('TMP')
       ? `${_cp} <span class="tag-chip" title="Chưa có STK thật">chưa mở TK</span>`
       : `${_cp}${cust.linkedTo?` <span class="tag-chip" title="Tài khoản Phụ của STK ${esc(cust.linkedTo)}">🔗 Phụ</span>`:''}`; }
     case 'nav_latest': return `${fmt(cust.nav)} ${cust.mismatch?'<span title="NAV không phù hợp với Room hiện tại" class="warn-icon">⚠️</span>':''}`;
@@ -3506,7 +4965,7 @@ function getFilteredSortedList(){
   const statusF = document.getElementById('filterStatus').value;
   const ctypeF = document.getElementById('filterCtype').value;
   let list = customers.filter(c=>{
-    const matchQ = !q || c.code.toLowerCase().includes(q) || c.stk.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || (c.telegram||'').toLowerCase().includes(q);
+    const matchQ = !q || c.code.toLowerCase().includes(q) || c.stk.toLowerCase().includes(q) || c.name.toLowerCase().includes(q);
     const matchRoom = !roomF || String(c.room)===roomF;
     const matchStatus = !statusF || c.status===statusF;
     const matchCtype = !ctypeF || (c.ctype||'Tài khoản mới')===ctypeF;
@@ -3594,7 +5053,6 @@ function rawCellValue(c, cust, idx){
   switch(c.key){
     case 'stt': return idx+1;
     case 'name': return cust.name || '';
-    case 'telegram': return cust.telegram || '';
     case 'stk': return cust.stk;
     case 'nav_latest': return cust.nav;
     case 'fee_latest': return cust.fee;
@@ -3765,14 +5223,28 @@ function custByStk(stk){
   return k ? customers.find(c=>(c.stk||'').toLowerCase()===k) : null;
 }
 // STK chuẩn 6 ký tự: dài hơn thì bỏ ký tự cuối, ngắn hơn thì thêm số 0 vào đầu.
+// Chuẩn hoá mã khách hàng / số tài khoản. Nhận cả hai dạng:
+//   - STK cũ 6 chữ số: "91234" -> "091234" (thêm 0 ở đầu cho đủ 6)
+//   - Mã KH của công ty: "KH 0000002", "kh0000002" -> giữ nguyên, chỉ gọn khoảng trắng và in hoa
+// KHÔNG còn cắt về 6 ký tự nữa — trước đây cách đó làm hỏng mã dài như "KH 0000002".
 function norm6(v, strict){
-  let t = String(v==null?'':v).trim().toUpperCase(); if(!t) return '';
-  if(strict && !/^[A-Z]?\d+$/.test(t)) return t;
-  return t.length>6 ? t.slice(0,6) : t.padStart(6,'0');
+  let t = String(v==null?'':v).replace(/\s+/g,' ').trim().toUpperCase();
+  if(!t) return '';
+  if(/^\d{1,6}$/.test(t)) return t.padStart(6,'0');
+  return t;
+}
+// Khi đang khoá, app hiển thị mã che dạng "KH-A1B2C3" (xem maskRow). Tuyệt đối không được
+// lưu giá trị này xuống database, vì nó sẽ ghi đè mất số tài khoản / mã KH thật.
+function laMaChe(v){ return /^KH-[A-Za-z0-9]{1,6}$/.test(String(v==null?'':v).trim()); }
+// Mã KH hợp lệ: đủ dài và có chữ số — lọc được các dòng rác kiểu "Admin", "Tổng", "Cộng".
+function maKhHopLe(v){
+  const t = String(v==null?'':v).trim();
+  if(t.length < 3) return false;
+  return /\d/.test(t);
 }
 function copyStk(stk){
   stk = String(stk||'').trim();
-  if(!stk){ showToast('Dòng này chưa có số tài khoản để copy.', 'error', 1000); return; }
+  if(!stk){ showToast('Dòng này chưa có mã KH để copy.', 'error', 1000); return; }
   const ok = ()=>showToast('Đã copy: '+stk, 'ok', 1000);
   const fb = ()=>{ try{ const ta=document.createElement('textarea'); ta.value=stk; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }catch(e){ alert('Không tự copy được — STK: '+stk); } };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(stk).then(ok).catch(fb); else fb();
@@ -3960,7 +5432,7 @@ function renderTins(){
   const allRows = transferIns.slice().sort(byDateDesc); const rows = mvFilter(allRows,'tin');
   body.innerHTML = rows.length ? rows.map(t=>{
     const c = custByStk(t.stk); const lead = tinLead(t);
-    return `<tr data-tid="${t.id}"><td>${esc(t.date||'')}</td><td><b class="cp-stt" title="Bấm để copy số tài khoản" onclick="copyStk('${escJs(t.stk)}')">${escHtml(t.stk)}</b></td><td>${escHtml(t.name || (c?c.name:''))}</td><td class="num-col">${c ? fmt(c.nav||0) : '<span style="color:#9AA5B4;">—</span>'}</td><td>${escHtml(t.newId)}</td>
+    return `<tr data-tid="${t.id}"><td>${esc(t.date||'')}</td><td><b class="cp-stt" title="Bấm để copy mã KH" onclick="copyStk('${escJs(t.stk)}')">${escHtml(t.stk)}</b></td><td>${escHtml(t.name || (c?c.name:''))}</td><td class="num-col">${c ? fmt(c.nav||0) : '<span style="color:#9AA5B4;">—</span>'}</td><td>${escHtml(t.newId)}</td>
       <td>${lead ? `<b>${leadStt(lead.id)}</b>${lead.name?' · '+escHtml(lead.name):''}` : '<span style="color:#9AA5B4;">—</span>'}</td>
       <td>${c ? clickableBadge(t.stk, custStatusBadge(t.stk)) : `<span class="badge-click" style="cursor:pointer;" title="Bấm để thêm KH này vào danh sách" onclick="addCustFromTin(${t.id})"><span class="badge badge-gray">Chưa có trong DS</span> <span style="color:#2358E8;font-size:12px;font-weight:600;">＋ Thêm KH</span></span>`}</td>
       <td style="white-space:nowrap;"><button class="icon-btn" title="Sửa" onclick="openTinModal(${t.id})">${ICON_EDIT}</button>${delBtn('deleteTin',t.id)}</td></tr>`;
@@ -4048,7 +5520,7 @@ function renderTouts(){
   const allRows = transferOuts.slice().sort(byDateDesc); const rows = mvFilter(allRows,'tout');
   body.innerHTML = rows.length ? rows.map(t=>{
     const c = custByStk(t.stk);
-    return `<tr data-oid="${t.id}"><td>${esc(t.date||'')}</td><td><b class="cp-stt" title="Bấm để copy số tài khoản" onclick="copyStk('${escJs(t.stk)}')">${escHtml(t.stk)}</b></td><td>${escHtml(t.name || (c?c.name:''))}</td><td class="num-col">${c ? fmt(c.nav||0) : '<span style="color:#9AA5B4;">—</span>'}</td><td>${escHtml(t.newId)}</td><td>${clickableBadge(t.stk, toutStatusBadge(t))}</td>
+    return `<tr data-oid="${t.id}"><td>${esc(t.date||'')}</td><td><b class="cp-stt" title="Bấm để copy mã KH" onclick="copyStk('${escJs(t.stk)}')">${escHtml(t.stk)}</b></td><td>${escHtml(t.name || (c?c.name:''))}</td><td class="num-col">${c ? fmt(c.nav||0) : '<span style="color:#9AA5B4;">—</span>'}</td><td>${escHtml(t.newId)}</td><td>${clickableBadge(t.stk, toutStatusBadge(t))}</td>
       <td style="white-space:nowrap;"><button class="icon-btn" title="Sửa" onclick="openToutModal(${t.id})">${ICON_EDIT}</button>${delBtn('deleteTout',t.id)}</td></tr>`;
   }).join('') : '<tr><td colspan="7" class="lead-empty">'+(allRows.length?'Không tìm thấy KH nào khớp.':'Chưa có KH chuyển đi nào. Nhận mail xong bấm "+ Thêm KH chuyển đi".')+'</td></tr>';
 }
@@ -4552,8 +6024,6 @@ function openAddModal(prefillStk){
   document.getElementById('f_note').value = '';
   document.getElementById('f_removed_date_wrap').style.display = 'none';
   renderLinkedSelect(null);
-  document.getElementById('f_telegram_preview').value = '';
-  updateTelegramPreview();
 }
 
 function renderRoomSelect(){
@@ -4701,7 +6171,11 @@ async function removeSecondary(secStk){
 
 function openEditModal(stk){
   const c = customers.find(x=>x.stk===stk);
-  if(!c){ alert('Không tìm thấy khách hàng với STK ' + stk); return; }
+  if(!c){ alert('Không tìm thấy khách hàng với mã ' + stk); return; }
+  if(laMaChe(c.stk)){
+    alert('Dữ liệu đang khoá nên mã hiển thị chỉ là mã che. Mở khoá dữ liệu rồi hãy sửa khách hàng,\nnếu không bản lưu sẽ ghi đè mất số tài khoản thật.');
+    return;
+  }
   editingCustomerStk = stk;
   document.getElementById('modalOverlay').classList.add('active');
   document.getElementById('modalTitle').textContent = 'Sửa khách hàng — ' + c.name;
@@ -4726,8 +6200,6 @@ function openEditModal(stk){
   document.getElementById('f_pronoun').value = c.pronoun || computePronounFor(c.gender, c.birthYear);
   renderLinkedSelect(c.stk, c.linkedTo);
   const dateWrap = document.getElementById('f_removed_date_wrap');
-  document.getElementById('f_telegram_preview').value = c.telegram || '';
-  updateTelegramPreview();
   if(c.status === 'Đã chuyển đi'){
     dateWrap.style.display = 'block';
     document.getElementById('f_removed_date').value = c.mgmtEnd || new Date().toLocaleDateString('vi-VN');
@@ -4760,16 +6232,18 @@ async function saveCustomer(){
   document.getElementById('f_stk').value = stk;
   let name = document.getElementById('f_name').value.trim();
   const status = document.getElementById('f_status').value;
-  const telegramVal = document.getElementById('f_telegram_preview').value.trim();
 
-  // Họ và tên KH không bắt buộc (mọi trạng thái) — khi để trống, bắt buộc phải có Tên Telegram
-  // (gõ tay) để KH vẫn có tên hiển thị. LƯU Ý: Tên Telegram KHÔNG được copy vào Họ và tên KH —
-  // 2 trường này luôn tách biệt, "Họ và tên KH" để trống (null) nếu chưa biết.
-  if(!name && !telegramVal){ alert('Chưa nhập Họ và tên KH — vui lòng nhập Tên Telegram để thay thế.'); return; }
+  // Tên Telegram đã bỏ khỏi hệ thống (chứa số tài khoản). Khi để trống Họ và tên KH thì
+  // lấy chính mã KH làm tên hiển thị — đúng hướng "mọi thứ nối với mã KH".
+  if(!name) name = stk;
   // STK có thể để trống (KH chưa mở TK — hệ thống tự gán STK tạm). Nếu CÓ nhập thì bắt buộc đủ 6 ký tự.
-  if(stk && stk.length !== 6){ alert('Số tài khoản phải đúng 6 ký tự (hoặc để trống nếu KH chưa mở tài khoản).'); return; }
+  if(laMaChe(stk) || laMaChe(name)){
+    alert('Không lưu được: giá trị đang là mã che của chế độ khoá. Mở khoá dữ liệu rồi thao tác lại.');
+    return;
+  }
+  if(stk && !maKhHopLe(stk)){ alert('Mã KH chưa hợp lệ. Nhập mã của công ty (VD: KH 0000002) hoặc số tài khoản 6 chữ số.'); return; }
   if(!editingCustomerStk && !stk) stk = generateTempStk();
-  if(editingCustomerStk && !stk){ alert('Khi sửa khách hàng, Số tài khoản không được để trống.'); return; }
+  if(editingCustomerStk && !stk){ alert('Khi sửa khách hàng, Mã KH không được để trống.'); return; }
   const stkChanged = !!editingCustomerStk && stk !== editingCustomerStk;
   if(stkChanged){
     const dupStk = customers.find(x=>x.stk===stk);
@@ -4801,7 +6275,7 @@ async function saveCustomer(){
     customer_name: name || '',
     gender, birth_year: birthYear, birth_date: _bi.dbDate,
     manager_id: managerId,
-    telegram_name: telegramVal,
+    telegram_name: null,          // tên Telegram không còn lưu trên hệ thống
     current_room_id: isSpecialRoom ? null : parseInt(roomRaw),
     special_room: isSpecialRoom ? roomRaw : null,
     status,
@@ -4941,17 +6415,9 @@ function movedOutDateFor(){
   return todayDdMmYyyy();
 }
 const MOVED_OUT_RE = /\s*đã chuyển đi\s*\([^)]*\)\s*$/i;
-function applyMovedOutTelegram(on){
-  const inp = document.getElementById('f_telegram_preview');
-  let base = inp.value.trim().replace(MOVED_OUT_RE,'').trim();
-  if(on){
-    if(!base) base = (document.getElementById('f_name').value||'').trim();
-    if(!base) return;
-    inp.value = `${base} đã chuyển đi (${movedOutDateFor()})`;
-  } else {
-    inp.value = base;
-  }
-}
+// Trước đây hàm này gắn " đã chuyển đi (ngày)" vào ô Tên Telegram. Ô đó đã bỏ khỏi form,
+// nên giữ lại hàm rỗng để các chỗ gọi cũ không lỗi.
+function applyMovedOutTelegram(on){ /* không còn ô Tên Telegram trong form */ }
 function onRoomManualChange(){
   const room = document.getElementById('f_room').value;
   if(room === 'Remove'){
@@ -5153,27 +6619,9 @@ function buildTelegramSuggestion(){
     .replace(/\{id_ql\}/g, managerId)
     .replace(/[\s\-–]+$/,'').replace(/\s+-\s+-\s+/g,' - ');
 }
-// Tên Telegram là trường dữ liệu riêng (gõ tay, lưu thẳng) — hàm này CHỈ cập nhật placeholder
-// (chữ mờ gợi ý), không bao giờ ghi đè giá trị thật đang có trong ô.
-function updateTelegramPreview(){
-  const _sg = buildTelegramSuggestion();
-  document.getElementById('f_telegram_preview').placeholder = _sg;
-  const _full = document.getElementById('f_telegram_full');
-  if(_full) _full.textContent = 'Gợi ý đầy đủ: ' + _sg;
-}
-// Bấm nút ✓ để lấy gợi ý hiện tại điền thẳng vào ô — vẫn sửa lại được bình thường sau đó.
-function applyTelegramSuggestion(){
-  document.getElementById('f_telegram_preview').value = buildTelegramSuggestion();
-}
-function copyTelegramPreview(){
-  const input = document.getElementById('f_telegram_preview');
-  const text = input.value.trim() || input.placeholder;
-  navigator.clipboard.writeText(text).then(()=>{
-    showToast('Đã sao chép: ' + text, 'ok', 1000);
-  }).catch(()=>{
-    alert('Không thể tự động sao chép trên trình duyệt này — vui lòng bôi đen và copy thủ công.');
-  });
-}
+// Ô Tên Telegram đã bỏ khỏi form thêm/sửa khách hàng (vì tên Telegram chứa số tài khoản).
+// Giữ lại hàm rỗng để các chỗ gọi cũ không lỗi. Muốn ghép tên Telegram thì dùng openTgTool().
+function updateTelegramPreview(){ /* không còn ô Tên Telegram trong form */ }
 
 // ---------------- DETAIL SLIDEOVER ----------------
 let currentDetailStk = null;
@@ -5182,9 +6630,8 @@ async function openDetail(code){
   const c = customers.find(x=>x.code===code) || customers[0];
   currentDetailStk = c.stk;
   document.getElementById('soName').textContent = c.name || c.telegram || '(Chưa có họ tên)';
-  document.getElementById('soMeta').textContent = `STK ${c.stk || '(chưa mở TK)'}`;
+  document.getElementById('soMeta').textContent = `Mã KH ${c.stk || '(chưa có)'}`;
 
-  document.getElementById('so_telegram').textContent = c.telegram || '—';
   document.getElementById('so_room').textContent = roomLabel(c.room);
   document.getElementById('so_status').textContent = c.status;
   document.getElementById('so_mgmtstart').textContent = c.mgmtStart || '—';
@@ -5927,7 +7374,7 @@ function renderLoans(){
           rowsHtml += `<tr data-lid="${l.id}">
             ${bulkSelectMode ? `<td><input type="checkbox" class="bulk-checkbox" ${bulkSelectedLoanIds.has(l.id)?'checked':''} onchange="toggleBulkSelectLoan(${l.id})"></td>` : ''}
             <td>${stt}</td>
-            <td><span style="cursor:pointer;" title="Bấm để copy số tài khoản" onclick="copyToClipboard('${escJs(account)}', this)">${esc(account)} <span style="opacity:.45;">📋</span></span></td>
+            <td><span style="cursor:pointer;" title="Bấm để copy mã KH" onclick="copyToClipboard('${escJs(account)}', this)">${esc(account)} <span style="opacity:.45;">📋</span></span></td>
             <td>
               <input type="text" class="loan-note-input" style="width:104px;font-weight:700;color:${dueColor};" value="${dueIcon}${esc(l.dueDate)}"
                 onfocus="this.value='${escJs(l.dueDate)}'" onchange="updateLoanDueDate(${l.id}, this.value, '${escJs(account.slice(0,6))}')">
@@ -6504,7 +7951,7 @@ function renderMarginCalls(){
           rowsHtml += `<tr data-mid="${m.id}">
             ${mcBulkSelectMode ? `<td><input type="checkbox" class="bulk-checkbox" ${bulkSelectedMarginCallIds.has(m.id)?'checked':''} onchange="toggleBulkSelectMarginCall(${m.id})"></td>` : ''}
             <td>${stt}</td>
-            <td><span style="cursor:pointer;" title="Bấm để copy số tài khoản" onclick="copyToClipboard('${escJs(account)}', this)">${esc(account)} <span style="opacity:.45;">📋</span></span></td>
+            <td><span style="cursor:pointer;" title="Bấm để copy mã KH" onclick="copyToClipboard('${escJs(account)}', this)">${esc(account)} <span style="opacity:.45;">📋</span></span></td>
             <td>
               <input type="text" class="loan-note-input" style="width:104px;font-weight:700;color:${dueColor};" value="${dueIcon}${esc(m.dueDate)}"
                 onfocus="this.value='${escJs(m.dueDate)}'" onchange="updateMarginCallDueDate(${m.id}, this.value, '${escJs(account.slice(0,6))}')">
@@ -6657,9 +8104,9 @@ function renderRights(){
 
 const FIELD_SPECS = {
   update: [
-    {key:'stk', label:'STK (dùng để khớp KH)', required:true, guesses:['stk','so tk','sotk','so tai khoan','sotaikhoan']},
+    {key:'stk', label:'Mã KH (dùng để khớp KH)', required:true, guesses:['ma kh','makh','ma khach hang','stk','so tk','sotk','so tai khoan','sotaikhoan']},
     {key:'name', label:'Tên KH', guesses:['ten kh','ten khach hang','ho va ten','ho ten','ten tai khoan','ten chu tai khoan','ten tk','khach hang','ten']},
-    {key:'telegram', label:'Tên Telegram', guesses:['telegram','ten telegram']},
+    // Tên Telegram đã bỏ khỏi hệ thống — không cho map cột này nữa.
     {key:'nav', label:'NAV', guesses:['nav','tong']},
     {key:'fee', label:'Phí', guesses:['phi','phi giao dich']},
     {key:'managerId', label:'ID người quản lý', guesses:['mkt id','id ql','id quan ly','id']},
@@ -6673,9 +8120,9 @@ const FIELD_SPECS = {
     {key:'dataDate', label:'Ngày dữ liệu (NAV/Phí)', guesses:['ngay du lieu','ngay chot','ngay nav','ngay cap nhat','ngay']},
   ],
   customerlist: [
-    {key:'stk', label:'STK', required:true, guesses:['stk','so tk','sotk','so tai khoan','sotaikhoan']},
+    {key:'stk', label:'Mã KH', required:true, guesses:['ma kh','makh','ma khach hang','stk','so tk','sotk','so tai khoan','sotaikhoan']},
     {key:'name', label:'Tên KH', required:false, guesses:['ten kh','ten khach hang','ho ten','ten']},
-    {key:'telegram', label:'Tên Telegram', required:false, guesses:['telegram']},
+    // Tên Telegram đã bỏ khỏi hệ thống — không cho map cột này nữa.
     {key:'room', label:'Room', required:false, guesses:['room hien tai','room','nhom']},
     {key:'nav', label:'NAV', required:false, guesses:['nav','tong']},
     {key:'fee', label:'Phí', required:false, guesses:['phi']},
@@ -6688,13 +8135,13 @@ const FIELD_SPECS = {
     {key:'note', label:'Ghi chú', required:false, guesses:['ghi chu']},
   ],
   nav: [
-    {key:'stk', label:'STK', required:true, guesses:['stk','so tk','sotk','so tai khoan']},
+    {key:'stk', label:'Mã KH', required:true, guesses:['ma kh','makh','ma khach hang','stk','so tk','sotk','so tai khoan']},
     {key:'name', label:'Tên KH', required:false, guesses:['ten kh','ten khach hang','ho va ten','ho ten','ten tai khoan','ten chu tai khoan','ten tk','khach hang','ten']},
     {key:'nav', label:'NAV (Tổng)', required:true, guesses:['tong','nav']},
     {key:'managerId', label:'ID người quản lý', required:false, guesses:['mkt id','id']},
   ],
   bc12: [
-    {key:'stk', label:'Số tài khoản', required:true, guesses:['so tai khoan','stk','so tk','sotk']},
+    {key:'stk', label:'Mã KH', required:true, guesses:['ma kh','makh','ma khach hang','so tai khoan','stk','so tk','sotk']},
     {key:'name', label:'Tên chủ tài khoản', required:false, guesses:['ten chu tai khoan','ten']},
     {key:'fee', label:'Phí giao dịch', required:true, guesses:['phi giao dich','phi']},
     {key:'managerId', label:'ID', required:false, guesses:['id']},
@@ -7197,7 +8644,7 @@ function analyzeImportRows(type, rows, mapping){
       const raw = k => getMapped(row,mapping,k);
       const stk = norm6(String(raw('stk')).trim(), true);
       const nameIn = String(raw('name')||'').trim();
-      if(!stk || stk.length!==6){ plan.errors.push({line:lineNo, content:`STK: ${stk||'(trống)'}${nameIn?' — '+nameIn:''}`, error:'Thiếu hoặc sai định dạng STK (cần đúng 6 ký tự)'}); return; }
+      if(!stk || !maKhHopLe(stk)){ plan.errors.push({line:lineNo, content:`Mã KH: ${stk||'(trống)'}${nameIn?' — '+nameIn:''}`, error:'Thiếu hoặc sai định dạng Mã KH'}); return; }
       const existing = customers.find(c=>c.stk===stk);
       const rd = (mapping.dataDate && has(raw('dataDate'))) ? parseDateCell(raw('dataDate')) : '';
       const dataDate = /^\d{2}\/\d{2}\/\d{4}$/.test(rd) ? rd : dataDateSel;
@@ -7205,8 +8652,8 @@ function analyzeImportRows(type, rows, mapping){
         const mgr = String(raw('managerId')||'').trim();
         if(existing){ plan.unmatched.push({line:lineNo, stk, name:nameIn||existing.name||'', managerId:mgr}); plan.unmatchedCount++; return; }
         if(seenStks.has(stk)){ plan.valid.push({stk, name:nameIn, existing:null, isDupInFile:true, changes:[]}); plan.unchangedCount++; return; }
-        const tgIn = String(raw('telegram')||'').trim();
-        if(!nameIn && !tgIn){ plan.errors.push({line:lineNo, content:`STK ${stk}`, error:'Thiếu cả Tên KH và Tên Telegram — không thêm'}); return; }
+        const tgIn = '';   // tên Telegram không còn nhận từ file
+        // Thiếu Tên KH thì lấy chính mã KH làm tên hiển thị, không báo lỗi nữa.
         const ctRaw = String(raw('ctype')||'').trim(); const ctN = ctRaw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
         let ctype='Tài khoản mới'; if(ctRaw){ if(/chia\s*se/.test(ctN)) ctype='Tài khoản chia sẻ'; else if(/(^|\s)cu$/.test(ctN)) ctype='Tài khoản cũ'; else if(!/(thuong|(^|\s)moi$)/.test(ctN)){ plan.errors.push({line:lineNo, content:`STK ${stk} — Loại hình: ${ctRaw}`, error:'Loại hình không hợp lệ (chỉ nhận: Tài khoản mới / Tài khoản chia sẻ / Tài khoản cũ)'}); return; } }
         const byM = String(raw('birthYear')||'').match(/(19|20)\d{2}/);
@@ -7263,7 +8710,7 @@ function analyzeImportRows(type, rows, mapping){
       if(type==='nav') nav = parseNum(getMapped(row,mapping,'nav'));
       else fee = parseNum(getMapped(row,mapping,'fee'));
 
-      if(!stk || stk.length!==6){ plan.errors.push({line:lineNo, content:`STK: ${stk||'(trống)'}${name?' — '+name:''}`, error:'Thiếu hoặc sai định dạng STK (cần đúng 6 ký tự)'}); return; }
+      if(!stk || !maKhHopLe(stk)){ plan.errors.push({line:lineNo, content:`Mã KH: ${stk||'(trống)'}${name?' — '+name:''}`, error:'Thiếu hoặc sai định dạng Mã KH'}); return; }
 
       const existing = customers.find(c=>c.stk===stk);
       if(!existing){
@@ -7300,11 +8747,11 @@ function analyzeImportRows(type, rows, mapping){
       if(ctRaw){ if(/chia\s*se/.test(ctNorm)) ctype='Tài khoản chia sẻ'; else if(/(^|\s)cu$/.test(ctNorm)) ctype='Tài khoản cũ'; else if(/(thuong|(^|\s)moi$)/.test(ctNorm)) ctype='Tài khoản mới'; else ctypeBad = true; }
       const mgmtStart = String(getMapped(row,mapping,'mgmtStart')).trim();
       const note = String(getMapped(row,mapping,'note')).trim();
-      // LƯU Ý: "Tên KH" và "Tên Telegram" là 2 trường tách biệt — không copy Telegram vào Tên KH.
-      // Nếu thiếu Tên KH nhưng có Tên Telegram, vẫn cho qua: Tên KH để trống (—), Tên Telegram giữ riêng.
-      const stkInvalid = !stk || stk.length!==6;
-      if(ctypeBad){ plan.errors.push({line:lineNo, content:`STK ${stk||'(trống)'} — Loại hình: ${ctRaw}`, error:'Loại hình không hợp lệ (chỉ nhận: Tài khoản mới / Tài khoản chia sẻ / Tài khoản cũ)'}); return; }
-      if(!name && !telegram){ plan.errors.push({line:lineNo, content:`STK ${stk||'(trống)'}`, error:'Thiếu cả Tên KH và Tên Telegram — không có gì để hiển thị cho KH này'}); return; }
+      // Thiếu Tên KH thì lấy chính mã KH làm tên hiển thị (hệ thống đã nối theo mã KH).
+      const stkInvalid = !stk || !maKhHopLe(stk);
+      if(ctypeBad){ plan.errors.push({line:lineNo, content:`Mã KH ${stk||'(trống)'} — Loại hình: ${ctRaw}`, error:'Loại hình không hợp lệ (chỉ nhận: Tài khoản mới / Tài khoản chia sẻ / Tài khoản cũ)'}); return; }
+      if(!name && !stkInvalid) name = stk;
+      if(!name && stkInvalid){ plan.errors.push({line:lineNo, content:`dòng ${lineNo}`, error:'Thiếu cả Mã KH và Tên KH — không có gì để nhận dạng khách này'}); return; }
 
       // Dòng không có STK hợp lệ (VD: "Admin", ô trống, lỗi gõ) —
       // vẫn lưu lại theo tên, đánh dấu "KH ưu tiên" để bạn tự rà soát/xóa sau nếu không đúng.
@@ -8315,13 +9762,21 @@ async function exportFullBackup(){
   if(currentRole !== 'owner'){ alert('Chỉ Owner mới có quyền tải file sao lưu toàn bộ dữ liệu.'); return; }
   await loadAllData();
 
+  // Nếu đang khoá, dữ liệu trong bộ nhớ chỉ là mã che "KH-XXXXXX" — xuất ra sẽ được một file
+  // trông như đã sao lưu nhưng thực chất rỗng ruột. Chặn hẳn, bắt mở khoá rồi tải lại.
+  if(customers.some(c => laMaChe(c.stk))){
+    alert('Dữ liệu đang khoá nên file sao lưu sẽ chỉ chứa mã che, không dùng được.\n\nHãy mở khoá dữ liệu rồi bấm lại nút này.');
+    return;
+  }
+
   const wb = XLSX.utils.book_new();
 
   const custRows = customers.map(c=>({
     STK:c.stk, 'Tên KH':c.name, 'Giới tính':c.gender||'', 'Năm sinh':c.birthYear||'', 'Ngày sinh':c.birthDate||'',
     'ID quản lý':c.managerId||'', Room:roomLabel(c.room), 'Trạng thái':c.status,
     NAV:c.nav, Phí:c.fee, 'Ngày bắt đầu QL':c.mgmtStart||'', 'Ngày remove':c.mgmtEnd||'',
-    'Liên kết với STK':c.linkedTo||'', 'Cập nhật gần nhất':c.updated, 'Ghi chú':c.note||''
+    'Liên kết với STK':c.linkedTo||'', 'Tên Telegram':c.telegram||'',
+    'Cập nhật gần nhất':c.updated, 'Ghi chú':c.note||''
   }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(custRows), 'Khach_hang');
 
