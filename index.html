@@ -857,6 +857,10 @@ body{-webkit-text-size-adjust:100%;}
       Dashboard
     </div>
     <div class="nav-group-label">Nghiệp vụ</div>
+    <div class="nav-item" data-view="portfolio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      Danh mục KH
+    </div>
     <div class="nav-item" data-view="customers">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       Danh sách khách hàng
@@ -880,10 +884,6 @@ body{-webkit-text-size-adjust:100%;}
     <div class="nav-item" data-view="rights">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
       Quản lý quyền mua
-    </div>
-    <div class="nav-item" data-view="portfolio">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-      Danh mục KH
     </div>
     <div class="nav-item" data-view="specialids">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.5L5.8 21l1.3-7L2 9.4l7-.9z"/></svg>
@@ -3081,7 +3081,8 @@ function encGetRecovery(){ if(!encUnlocked) return null; return _b64(_dekRaw); }
    Bước 2: điền cột Mã KH ngoài Excel rồi tải lên lại.
    Khớp theo "ID hệ thống" (customer_id) nên NAV / phí / Room / lịch sử giữ nguyên.
    Bảng ánh xạ chỉ nằm trong bộ nhớ tab, không gửi lên Supabase. */
-const MAKH_BATCH = 120;
+const MAKH_BATCH = 25;        // 120 là quá nhiều, gây lỗi mạng "Failed to fetch"
+const MAKH_THU_LAI = 3;       // lỗi mạng thì tự thử lại, không bắt người dùng chạy lại tay
 let _makhRunning = false;
 let _makhPlan = null;
 
@@ -3182,7 +3183,7 @@ async function makhChonFile(input){
     const htRows = await fetchAllRows('customers', 'customer_id,account_number,customer_name', 'customer_id');
     const theoId = new Map(htRows.map(r=>[String(r.customer_id), r]));
 
-    const apply = [], thieuMa = [], khongThayId = [], trungTrongFile = [], saiDinhDang = [], idTrongFile = new Set();
+    const apply = [], thieuMa = [], khongThayId = [], trungTrongFile = [], saiDinhDang = [], daDoi = [], idTrongFile = new Set();
     const maDung = new Map();   // mã KH -> dòng đầu tiên dùng mã đó
 
     for(let i = 1; i < grid.length; i++){
@@ -3203,6 +3204,9 @@ async function makhChonFile(input){
         saiDinhDang.push({lineNo, ma, ten: ht.customer_name || ''});
         continue;
       }
+      // Đã đổi rồi thì bỏ qua, không ghi lại. Nhờ vậy chạy lại lần hai để vá
+      // những khách lỗi mạng lần trước chỉ mất vài giây.
+      if(ht.account_number === ma && ht.customer_name === ma){ daDoi.push(ma); continue; }
       if(maDung.has(ma)){
         trungTrongFile.push({lineNo, loai:'Mã KH', giaTri:ma, cungVoi:maDung.get(ma)});
         continue;
@@ -3221,7 +3225,7 @@ async function makhChonFile(input){
     }
     trungHeThong.reverse();
 
-    _makhPlan = {apply, thieuMa, khongThayId, trungTrongFile, trungHeThong, saiDinhDang};
+    _makhPlan = {apply, thieuMa, khongThayId, trungTrongFile, trungHeThong, saiDinhDang, daDoi};
     _makhXemTruoc();
   }catch(e){
     makhLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
@@ -3245,6 +3249,7 @@ function _makhXemTruoc(){
     makhLog('&nbsp;&nbsp;' + escHtml(a.stkCu) + ' · ' + escHtml(a.tenCu) + '  →  <b>' + escHtml(a.ma) + '</b>'));
   if(p.apply.length > 10) makhLog('&nbsp;&nbsp;… và ' + (p.apply.length - 10) + ' khách nữa');
 
+  if(p.daDoi.length) makhLog('<b>' + p.daDoi.length + ' khách đã đổi mã từ trước</b> — bỏ qua, không ghi lại.', '#1E7F43');
   _makhKeLoi('Chưa điền mã KH — sẽ giữ nguyên, không xoá gì', p.thieuMa,
     it => 'dòng ' + it.lineNo + ': ' + escHtml(it.stk) + ' · ' + escHtml(it.ten), '#9A6B00');
   _makhKeLoi('Sai định dạng mã KH — bỏ qua. Mã phải là KH kèm 6 chữ số, VD KH000001', p.saiDinhDang,
@@ -3291,21 +3296,31 @@ async function makhGhi(){
   for(let i = 0; i < p.apply.length; i += MAKH_BATCH){
     const lo = p.apply.slice(i, i + MAKH_BATCH);
     const kq = await Promise.all(lo.map(async a=>{
-      try{
-        const { error } = await sb.from('customers').update({
-          account_number: a.ma,
-          kh_code:        a.ma,
-          customer_name:  a.ma,
-          telegram_name:  null,
-          updated_at:     new Date().toISOString()
-        }).eq('customer_id', a.id);
-        if(error) throw error;
-        return null;
-      }catch(e){ return {ma:a.ma, msg:e.message || String(e)}; }
+      let loiCuoi = null;
+      for(let lan = 1; lan <= MAKH_THU_LAI; lan++){
+        try{
+          const { error } = await sb.from('customers').update({
+            account_number: a.ma,
+            kh_code:        a.ma,
+            customer_name:  a.ma,
+            telegram_name:  null,
+            updated_at:     new Date().toISOString()
+          }).eq('customer_id', a.id);
+          if(error) throw error;
+          return null;
+        }catch(e){
+          loiCuoi = {ma:a.ma, msg:e.message || String(e)};
+          // Lỗi mạng ("Failed to fetch") thì chờ một chút rồi thử lại.
+          // Lỗi do database từ chối thì thử lại cũng vô ích, dừng luôn.
+          if(!/fetch|network|timeout|aborted/i.test(loiCuoi.msg)) break;
+          await new Promise(r => setTimeout(r, 400 * lan));
+        }
+      }
+      return loiCuoi;
     }));
     kq.forEach(r=>{ if(r){ loi++; if(loiChiTiet.length < 20) loiChiTiet.push(r); } else xong++; });
     makhBar((xong + loi) / p.apply.length * 100, (xong + loi) + ' / ' + p.apply.length + ' khách');
-    await new Promise(r => setTimeout(r, 25));
+    await new Promise(r => setTimeout(r, 60));
   }
 
   _makhRunning = false;
@@ -3313,7 +3328,7 @@ async function makhGhi(){
   if(loi){
     makhLog('<b>Xong nhưng có lỗi.</b> Thành công ' + xong + ', lỗi ' + loi + ' khách.', '#B3261E');
     loiChiTiet.forEach(r => makhLog('&nbsp;&nbsp;' + escHtml(r.ma) + ': ' + escHtml(r.msg), '#B3261E'));
-    makhLog('Những khách lỗi vẫn giữ nguyên dữ liệu cũ. Chọn lại file để thử tiếp phần còn lại.', '#B3261E');
+    makhLog('<b>Những khách lỗi vẫn giữ nguyên số tài khoản và tên cũ, không mất gì.</b> Chọn lại đúng file đó rồi bấm Ghi lần nữa — lần này chỉ chạy phần còn thiếu nên rất nhanh.', '#B3261E');
   } else {
     makhLog('<b>✓ Hoàn tất. Đã đổi mã cho ' + xong + ' khách.</b>', '#1E7F43');
     if(p.thieuMa.length) makhLog(p.thieuMa.length + ' khách chưa điền mã vẫn giữ nguyên tên và số tài khoản cũ.', '#9A6B00');
