@@ -2283,10 +2283,9 @@ body{-webkit-text-size-adjust:100%;}
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-field full">
-          <label>Khách hàng *</label>
-          <input type="text" id="loan_stk_search" placeholder="🔍 Gõ tên hoặc số tài khoản để tìm…" oninput="filterLoanCustomers(this.value)" style="margin-bottom:6px;">
-          <select id="loan_stk"></select>
-          <div class="field-hint">1 khách hàng có thể có nhiều khoản vay cùng lúc, với ngày đến hạn khác nhau.</div>
+          <label>Số tài khoản *</label>
+          <input type="text" id="loan_stk" placeholder="VD: 123456" autocomplete="off">
+          <div class="field-hint">Gõ thẳng số tài khoản (6 ký tự), không cần có trong Danh sách KH. 1 tài khoản có thể có nhiều khoản vay với ngày đến hạn khác nhau.</div>
         </div>
         <div class="form-field">
           <label>Tiểu khoản vay *</label>
@@ -2294,12 +2293,12 @@ body{-webkit-text-size-adjust:100%;}
             <option value="6">Margin (TK6)</option>
             <option value="3">Margin đặc biệt (TK3)</option>
           </select>
-          <div class="field-hint">Số tài khoản đầy đủ = STK KH (6 ký tự) + số này.</div>
+          <div class="field-hint">Số tài khoản đầy đủ = số tài khoản (6 ký tự) + số này. Nếu ở trên đã gõ đủ 7 ký tự thì lấy theo số đã gõ.</div>
         </div>
         <div class="form-field"><label>Số tiền vay (VNĐ) *</label><input type="text" id="loan_amount" placeholder="200.000.000"></div>
         <div class="form-field"><label>Ngày đến hạn *</label><input type="text" id="loan_due" placeholder="dd/mm/yyyy"></div>
         <div class="form-field">
-          <label>ID quản lý <span style="font-weight:500;color:var(--text-muted);">(nếu chưa tìm thấy KH trong hệ thống)</span></label>
+          <label>ID quản lý</label>
           <input type="text" id="loan_manager_id" placeholder="VD: MG01">
         </div>
         <div class="form-field">
@@ -6930,15 +6929,9 @@ function customerOptionsHtml(q){
   const list = k ? customers.filter(c=>(String(c.name||'')+' '+c.stk).toLowerCase().includes(k)) : customers;
   return list.slice(0,300).map(c=>`<option value="${esc(c.stk)}">${escHtml(c.name)} — ${esc(c.stk)}</option>`).join('') || '<option value="">(Không tìm thấy KH)</option>';
 }
-function filterLoanCustomers(q){
-  const el = document.getElementById('loan_stk'); const keep = el.value;
-  el.innerHTML = customerOptionsHtml(q);
-  if(keep && [...el.options].some(o=>o.value===keep)) el.value = keep;
-}
 function openLoanModal(preselectStk){
-  const _se = document.getElementById('loan_stk_search'); if(_se){ _se.value = ''; _se.style.display = preselectStk ? 'none' : ''; }
-  document.getElementById('loan_stk').innerHTML = customerOptionsHtml(preselectStk ? preselectStk : '');
-  if(preselectStk) document.getElementById('loan_stk').value = preselectStk;
+  // Khoản vay dùng số tài khoản thật, KHÔNG liên kết với Danh sách KH (ở đó chỉ còn mã KH)
+  document.getElementById('loan_stk').value = preselectStk || '';
   document.getElementById('loan_tk').value = '6';
   document.getElementById('loan_amount').value = '';
   document.getElementById('loan_due').value = '';
@@ -6967,10 +6960,12 @@ function showToast(msg, type, ms){
 }
 
 async function saveLoan(){
-  const stk = document.getElementById('loan_stk').value;
-  if(!stk){ alert('Vui lòng chọn khách hàng.'); return; }
-  const tk = document.getElementById('loan_tk').value;
-  const account = stk + tk;
+  const go = document.getElementById('loan_stk').value.replace(/\s+/g,'').toUpperCase();
+  if(!go){ alert('Vui lòng nhập số tài khoản.'); return; }
+  if(/^KH\d{6,7}$/.test(go)){ alert('Ô này cần SỐ TÀI KHOẢN thật, không phải mã KH.\n\nKhoản vay không liên kết với Danh sách KH.'); return; }
+  if(!/^[A-Z0-9]{6,7}$/.test(go)){ alert('Số tài khoản phải gồm 6 ký tự (hoặc 7 ký tự nếu gõ kèm tiểu khoản).'); return; }
+  const stk = go.slice(0,6);
+  const account = go.length === 7 ? go : go + document.getElementById('loan_tk').value;
   const amount = parseFloat(document.getElementById('loan_amount').value.replace(/[^\d]/g,'')) || 0;
   const due = document.getElementById('loan_due').value.trim();
   if(!due){ alert('Vui lòng nhập ngày đến hạn (dd/mm/yyyy).'); return; }
