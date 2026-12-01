@@ -125,6 +125,11 @@ thead th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:
 .pf-pane{display:none;} .pf-pane.on{display:block;}
 #view-portfolio .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
 .pf-imp-log{max-height:340px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:9px;line-height:1.55;}
+/* Ẩn số liệu: chỉ làm mờ trên màn hình của người đang xem, không đổi gì trong dữ liệu */
+body.an-so td.num-col, body.an-so td.num, body.an-so td.r, body.an-so .stat-value, body.an-so .tsi-value,
+body.an-so .nav-rong-value, body.an-so .v.num, body.an-so .col-nav, body.an-so .an-so-x,
+body.an-so #transferInNav, body.an-so #transferOutNav, body.an-so #pfTopValue .v, body.an-so text.an-so-y{filter:blur(7px);user-select:none;}
+body.an-so #anSoBtn{background:#FDF0F0;border-color:#F3C6C6;}
 #view-portfolio thead th{position:sticky;top:var(--topbar-h,60px);z-index:12;background:#FAFBFC;box-shadow:inset 0 -1px 0 var(--border);}
 #view-portfolio .mini-table thead th{position:static;top:auto;z-index:auto;}
 #view-portfolio tbody tr.pf-click{cursor:pointer;}
@@ -926,6 +931,7 @@ body{-webkit-text-size-adjust:100%;}
         </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
+        <button class="icon-btn" id="anSoBtn" onclick="toggleAnSo()" title="Làm mờ số liệu trên màn hình (NAV, phí, dư nợ…). Bấm lần nữa để hiện lại." style="width:34px;height:34px;">👁</button>
         <button id="encLockBtn" onclick="openEncUnlock()">🔒<span class="hide-sm"> Đang khoá</span></button>
         <div style="position:relative;">
           <button class="icon-btn" id="notifBellBtn" title="Cảnh báo cần xử lý" onclick="toggleNotifPanel()" style="width:34px;height:34px;">
@@ -1653,18 +1659,21 @@ body{-webkit-text-size-adjust:100%;}
             </div>
             <div style="border-top:1px solid var(--border);"></div>
             <div>
-              <div class="loan-col-value">🔐 Mã hoá dữ liệu khoản vay, RRUB, quyền mua, lead</div>
-              <div class="field-hint" style="margin-bottom:10px;">Mã hoá số tài khoản và ghi chú của các bảng <b>ngoài</b> Danh sách khách hàng. Danh sách khách hàng không còn dùng công cụ này — dùng mục "Đổi sang mã KH" bên dưới. Phải mở khoá dữ liệu trước. Chạy lúc không có ai dùng app.</div>
+              <div class="loan-col-value">🔓 Gỡ mã hoá toàn bộ và tắt khoá</div>
+              <div class="field-hint" style="margin-bottom:10px;">Danh sách khách hàng đã dùng mã KH nên không còn gì cần che. Công cụ này đưa số tài khoản khoản vay và các ghi chú còn mã hoá về chữ thường, rồi <b>tắt hẳn cơ chế khoá</b>: từ đó không tài khoản nào phải nhập mật khẩu mở khoá nữa. Chạy một lần, cần mở khoá lần cuối.</div>
+              <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-bottom:10px;cursor:pointer;">
+                <input type="checkbox" id="gomaAnTen" checked style="margin-top:2px;">
+                <span>Dòng Biến động KH <b>chưa có mã KH</b>: xuất tên thật ra file Excel cho mình giữ, trên hệ thống thay bằng nhãn "Chưa có mã". <span style="color:var(--text-muted);">Bỏ tích thì tên thật của các dòng đó lưu ở dạng chữ thường.</span></span>
+              </label>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <button class="btn btn-secondary btn-sm" onclick="migCheck()">Kiểm tra</button>
-                <button class="btn btn-secondary btn-sm" id="migRunBtn" style="display:none;color:var(--red);border-color:#F3C6C6;" onclick="migRun()">Bắt đầu mã hoá</button>
-                <button class="btn btn-secondary btn-sm" id="migStopBtn" style="display:none;" onclick="migStop()">Dừng</button>
+                <button class="btn btn-secondary btn-sm" onclick="gomaKiemTra()">Kiểm tra</button>
+                <button class="btn btn-secondary btn-sm" id="gomaRunBtn" style="color:var(--red);border-color:#F3C6C6;" onclick="gomaChay()">Gỡ mã hoá toàn bộ</button>
               </div>
               <div style="margin-top:10px;height:8px;background:#EEF1F5;border-radius:5px;overflow:hidden;">
-                <div id="migBarFill" style="height:100%;width:0;background:#1E7F43;transition:width .2s;"></div>
+                <div id="gomaBarFill" style="height:100%;width:0;background:#1E7F43;transition:width .2s;"></div>
               </div>
-              <div id="migBarText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
-              <div id="migLog" style="margin-top:8px;max-height:220px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:8px;"></div>
+              <div id="gomaBarText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
+              <div id="gomaLog" style="margin-top:8px;max-height:240px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:8px;"></div>
             </div>
             <div style="border-top:1px solid var(--border);"></div>
             <div>
@@ -2921,25 +2930,24 @@ const ENC_PBKDF2_ITER = 310000;
 
 // bảng -> cột nào mã hoá kiểu nào
 const ENC_FIELDS = {
-  // Danh sách KH dùng mã KH của công ty, lưu THẲNG không mã hoá (mã KH không phải dữ liệu nhạy cảm).
-  // decOnly = chỉ giải mã khi ĐỌC, không mã hoá khi GHI — để các dòng chưa đổi mã (còn d1:/e1:)
-  // vẫn đọc được bình thường, mà ghi mã KH mới thì không bị mã hoá lại thành d1:…
-  customers:           { det:[], rnd:['note'], decOnly:['account_number','customer_name','telegram_name'] },
-  loans:               { det:['account_number'], rnd:['note'] },
-  margin_calls:        { det:['account_number'], rnd:['note'] },
-  rights_offerings:    { det:['account_number'], rnd:[] },
-  // Biến động KH: tên và số tài khoản chuyển sang mã KH, lưu thẳng. decOnly để các dòng
-  // chưa đổi (còn d1:/e1:) vẫn đọc được. Ghi chú vẫn mã hoá như cũ.
-  transfer_in_list:    { det:[], rnd:['note'], decOnly:['account_number','customer_name'] },
-  transfer_out_list:   { det:[], rnd:['note'], decOnly:['account_number','customer_name'] },
-  zalo_leads:          { det:[], rnd:['note'], decOnly:['account_number','lead_name','contact_person'] },
-  contact_leads:       { det:['account_number'], rnd:['lead_name','phone','note'] },
-  loan_history:        { det:[], rnd:['note'] },
-  margin_call_history: { det:[], rnd:['note'] },
-  change_log:          { det:[], rnd:['old_value','new_value'] }
+  // Từ bản này KHÔNG mã hoá gì khi ghi nữa (det và rnd đều rỗng). Danh sách KH đã dùng mã KH
+  // nên không còn gì cần che. decOnly = các cột có thể còn giá trị cũ dạng d1:/e1: -> vẫn giải mã
+  // được khi đọc, cho tới khi Owner chạy "Gỡ mã hoá toàn bộ".
+  customers:           { det:[], rnd:[], decOnly:['account_number','customer_name','telegram_name','note'] },
+  loans:               { det:[], rnd:[], decOnly:['account_number','note'] },
+  margin_calls:        { det:[], rnd:[], decOnly:['account_number','note'] },
+  rights_offerings:    { det:[], rnd:[], decOnly:['account_number'] },
+  transfer_in_list:    { det:[], rnd:[], decOnly:['account_number','customer_name','note'] },
+  transfer_out_list:   { det:[], rnd:[], decOnly:['account_number','customer_name','note'] },
+  zalo_leads:          { det:[], rnd:[], decOnly:['account_number','lead_name','contact_person','note'] },
+  contact_leads:       { det:[], rnd:[], decOnly:['account_number','lead_name','phone','note'] },
+  loan_history:        { det:[], rnd:[], decOnly:['note'] },
+  margin_call_history: { det:[], rnd:[], decOnly:['note'] },
+  change_log:          { det:[], rnd:[], decOnly:['old_value','new_value'] }
 };
 
 let _dek = null, _dekRaw = null, _detKey = null, encUnlocked = false, _encIdleTimer = null;
+let encOff = false;   // true = đã gỡ mã hoá toàn bộ, cơ chế khoá tắt hẳn, không ai phải nhập mật khẩu mở khoá
 const _te = new TextEncoder(), _td = new TextDecoder();
 
 function _b64(buf){ const b = new Uint8Array(buf); let s = ''; for(let i=0;i<b.length;i++) s += String.fromCharCode(b[i]); return btoa(s); }
@@ -2962,7 +2970,7 @@ function encLock(){
   if(typeof loadAllData === 'function') loadAllData().then(()=>renderCurrentView()).catch(e=>console.error(e));
 }
 function encTouch(){
-  if(!encUnlocked) return;
+  if(!encUnlocked || encOff) return;
   if(_encIdleTimer) clearTimeout(_encIdleTimer);
   _encIdleTimer = setTimeout(()=>{ encLock(); showToast('Đã tự khoá dữ liệu sau 15 phút không dùng'); }, ENC_IDLE_MS);
 }
@@ -3028,7 +3036,7 @@ async function decRows(table, rows){
   return rows;
 }
 // mã hoá một giá trị để lọc (vd .eq('account_number', await encFilter(stk)))
-async function encFilter(v){ return encUnlocked ? await encVal(v, true) : v; }
+async function encFilter(v){ return (encUnlocked && !encOff) ? await encVal(v, true) : v; }
 
 /* ---------- mã hiển thị khi đang khoá ---------- */
 function maskRow(r){
@@ -3131,7 +3139,7 @@ function makhBar(pct, text){
 }
 function makhGuard(){
   if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return false; }
-  if(!encUnlocked){ alert('Phải mở khoá dữ liệu trước, vì cần đọc số tài khoản và tên thật.'); return false; }
+  if(!encUnlocked && !encOff){ alert('Phải mở khoá dữ liệu trước, vì cần đọc số tài khoản và tên thật.'); return false; }
   return true;
 }
 // Chuẩn hoá mã KH: bỏ khoảng trắng đầu/cuối, gộp khoảng trắng giữa. Giữ nguyên chữ bạn gõ.
@@ -3369,6 +3377,202 @@ async function makhGhi(){
   await loadAllData(); renderCurrentView();
 }
 
+/* ====== ẨN SỐ LIỆU TRÊN MÀN HÌNH ======
+   Làm mờ các con số tiền để người đứng cạnh hoặc người xem chung màn hình không đọc được.
+   Chỉ là hiển thị trên máy này: không mật khẩu, không đổi dữ liệu, không ảnh hưởng tài khoản khác. */
+function applyAnSo(on){
+  document.body.classList.toggle('an-so', !!on);
+  const b = document.getElementById('anSoBtn');
+  if(b){ b.textContent = on ? '🙈' : '👁'; }
+}
+function toggleAnSo(){
+  const on = !document.body.classList.contains('an-so');
+  applyAnSo(on);
+  try{ localStorage.setItem('qlkh_an_so', on ? '1' : '0'); }catch(e){}
+  showToast(on ? 'Đã làm mờ số liệu. Bấm 🙈 để hiện lại.' : 'Đã hiện số liệu.', 'ok', 1400);
+}
+(function(){ let on = false; try{ on = localStorage.getItem('qlkh_an_so') === '1'; }catch(e){} if(on) applyAnSo(true); })();
+
+/* ====== GỠ MÃ HOÁ TOÀN BỘ (chỉ Owner, chạy một lần) ======
+   Danh sách KH đã chuyển sang mã KH nên không còn gì cần che. Công cụ này đưa mọi giá trị
+   còn ở dạng d1:/e1: về chữ thường, rồi tắt hẳn cơ chế khoá: từ đó không ai phải nhập
+   mật khẩu mở khoá nữa.
+   Riêng các dòng Biến động KH chưa đổi sang mã KH: tên thật được xuất ra Excel cho Owner giữ,
+   trên hệ thống thay bằng nhãn "Chưa có mã" (trừ khi Owner bỏ dấu tích). */
+const GOMA_PK = {
+  customers:'customer_id', loans:'loan_id', margin_calls:'margin_call_id', rights_offerings:'right_id',
+  transfer_in_list:'id', transfer_out_list:'id', zalo_leads:'lead_id', contact_leads:'lead_id',
+  loan_history:'id', margin_call_history:'id', change_log:'log_id'
+};
+const GOMA_BDKH = {
+  transfer_in_list:  {loai:'Chuyển về', ten:'customer_name', ngay:'transfer_date', stkNull:false},
+  transfer_out_list: {loai:'Chuyển đi', ten:'customer_name', ngay:'transfer_date', stkNull:false},
+  zalo_leads:        {loai:'Lead Zalo', ten:'lead_name',     ngay:'received_date', stkNull:true},
+};
+const GOMA_NHAN = 'Chưa có mã';
+const GOMA_PAR = 25, GOMA_THU_LAI = 3;
+let _gomaRunning = false;
+
+function gomaLog(html, color){
+  const el = document.getElementById('gomaLog');
+  if(!el) return;
+  const d = document.createElement('div');
+  d.style.cssText = 'padding:2px 0;' + (color ? 'color:' + color + ';' : '');
+  d.innerHTML = html;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function gomaBar(pct, text){
+  const b = document.getElementById('gomaBarFill'), t = document.getElementById('gomaBarText');
+  if(b) b.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if(t) t.textContent = text || '';
+}
+function _gomaCols(table){
+  const f = ENC_FIELDS[table] || {det:[], rnd:[]};
+  return f.det.concat(f.rnd).concat(f.decOnly || []);
+}
+// Gom các dòng còn giá trị mã hoá của mọi bảng. Trả về [{table, pk, rows:[raw…]}]
+async function _gomaQuet(){
+  const jobs = [];
+  for(const table of Object.keys(GOMA_PK)){
+    const cols = _gomaCols(table);
+    if(!cols.length) continue;
+    const raw = await _fetchAllRowsRaw(table, '*', GOMA_PK[table]);
+    const rows = raw.filter(r => cols.some(c => isEnc(r[c])));
+    jobs.push({table, pk:GOMA_PK[table], cols, rows, tong:raw.length});
+  }
+  return jobs;
+}
+
+async function gomaKiemTra(){
+  if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return; }
+  document.getElementById('gomaLog').innerHTML = '';
+  gomaLog('Đang kiểm tra…');
+  try{
+    const jobs = await _gomaQuet();
+    let tong = 0;
+    jobs.forEach(j=>{ tong += j.rows.length;
+      if(j.rows.length) gomaLog(j.table + ': <b>' + j.rows.length + '</b> / ' + j.tong + ' dòng còn mã hoá', '#9A6B00'); });
+    if(!tong){
+      gomaLog('<b>✓ Không còn dòng nào mã hoá.</b>', '#1E7F43');
+      await _gomaTatKhoa();
+    } else {
+      gomaLog('<b>Tổng ' + tong + ' dòng cần gỡ.</b> Mở khoá dữ liệu rồi bấm "Gỡ mã hoá toàn bộ".');
+    }
+    gomaBar(tong ? 0 : 100, tong ? '' : 'Đã gỡ xong');
+  }catch(e){ gomaLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E'); }
+}
+
+async function _gomaTatKhoa(){
+  const { error } = await sb.from('app_settings').upsert({ key:'enc_off', value:'1', updated_at:new Date().toISOString() });
+  if(error){ gomaLog('Không lưu được trạng thái tắt khoá: ' + escHtml(error.message), '#B3261E'); return false; }
+  encOff = true;
+  if(_encIdleTimer){ clearTimeout(_encIdleTimer); _encIdleTimer = null; }
+  renderEncBar();
+  gomaLog('<b>✓ Đã tắt cơ chế khoá.</b> Từ giờ không tài khoản nào phải nhập mật khẩu mở khoá nữa.', '#1E7F43');
+  return true;
+}
+
+async function gomaChay(){
+  if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return; }
+  if(!encUnlocked){ alert('Mở khoá dữ liệu lần cuối đã, vì cần mật khẩu để giải mã.'); return; }
+  if(_gomaRunning) return;
+  const anTen = document.getElementById('gomaAnTen').checked;
+  if(!confirm('Gỡ mã hoá toàn bộ dữ liệu còn lại?\n\n'
+    + 'Số tài khoản khoản vay và các ghi chú sẽ lưu ở dạng chữ thường.\n'
+    + (anTen ? 'Dòng Biến động KH chưa có mã: tên thật được xuất ra Excel rồi thay bằng "' + GOMA_NHAN + '".\n'
+             : 'Dòng Biến động KH chưa có mã: TÊN THẬT sẽ lưu ở dạng chữ thường.\n')
+    + '\nXong thì cơ chế khoá được tắt hẳn.')) return;
+
+  _gomaRunning = true;
+  const btn = document.getElementById('gomaRunBtn');
+  if(btn) btn.disabled = true;
+  document.getElementById('gomaLog').innerHTML = '';
+  try{
+    gomaLog('Đang đọc dữ liệu…');
+    const jobs = await _gomaQuet();
+    const viec = [];        // {table, pk, id, payload}
+    const xuat = [];        // dòng Biến động KH bị thay nhãn -> xuất Excel
+    for(const j of jobs){
+      for(const raw of j.rows){
+        const ro = Object.assign({}, raw);
+        const [dec] = await decRows(j.table, [ro]);
+        const payload = {};
+        j.cols.forEach(c=>{ if(isEnc(raw[c])){
+          if(isEnc(dec[c])) throw new Error('Không giải mã được ' + j.table + '.' + c + ' — kiểm tra lại đã mở khoá chưa.');
+          payload[c] = dec[c];
+        }});
+        const b = GOMA_BDKH[j.table];
+        if(b && anTen && (isEnc(raw[b.ten]) || isEnc(raw.account_number))){
+          xuat.push([b.loai, raw[j.pk], raw[b.ngay] || '', dec.account_number || '', dec[b.ten] || '',
+                     dec.contact_person || '', dec.note || '']);
+          payload[b.ten] = GOMA_NHAN;
+          payload.account_number = b.stkNull ? null : GOMA_NHAN;
+        }
+        viec.push({table:j.table, pk:j.pk, id:raw[j.pk], payload});
+      }
+    }
+    if(!viec.length){
+      gomaLog('<b>✓ Không còn dòng nào mã hoá.</b>', '#1E7F43');
+      await _gomaTatKhoa();
+      return;
+    }
+    // 1) xuất file TRƯỚC khi ghi, để tên thật không mất
+    if(xuat.length){
+      const ws = XLSX.utils.aoa_to_sheet([['Loại','ID hệ thống','Ngày','Số tài khoản','Tên','Người liên hệ','Ghi chú']].concat(xuat));
+      ws['!cols'] = [{wch:11},{wch:38},{wch:12},{wch:14},{wch:28},{wch:20},{wch:30}];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Chua co ma');
+      const dateStr = new Date().toISOString().slice(0,10);
+      XLSX.writeFile(wb, `Bien_dong_KH_chua_co_ma_${dateStr}.xlsx`);
+      gomaLog('Đã tải <b>Bien_dong_KH_chua_co_ma_' + dateStr + '.xlsx</b> gồm ' + xuat.length + ' dòng có tên thật. Cất file này cùng chỗ với bảng tra cứu.', '#1E7F43');
+    }
+    // 2) ghi
+    gomaLog('Bắt đầu gỡ <b>' + viec.length + '</b> dòng…');
+    let xong = 0, loi = 0; const loiChiTiet = [];
+    for(let i = 0; i < viec.length; i += GOMA_PAR){
+      const lo = viec.slice(i, i + GOMA_PAR);
+      const kq = await Promise.all(lo.map(async v=>{
+        let loiCuoi = null;
+        for(let lan = 1; lan <= GOMA_THU_LAI; lan++){
+          try{
+            const { error } = await sb.from(v.table).update(v.payload).eq(v.pk, v.id);
+            if(error) throw error;
+            return null;
+          }catch(e){
+            loiCuoi = {table:v.table, msg:e.message || String(e)};
+            if(!/fetch|network|timeout|aborted/i.test(loiCuoi.msg)) break;
+            await new Promise(r => setTimeout(r, 400 * lan));
+          }
+        }
+        return loiCuoi;
+      }));
+      kq.forEach(r=>{ if(r){ loi++; if(loiChiTiet.length < 15) loiChiTiet.push(r); } else xong++; });
+      gomaBar((xong + loi) / viec.length * 100, (xong + loi) + ' / ' + viec.length + ' dòng');
+      await new Promise(r => setTimeout(r, 40));
+    }
+    if(loi){
+      gomaLog('<b>Xong nhưng có lỗi.</b> Gỡ được ' + xong + ', lỗi ' + loi + ' dòng. Khoá CHƯA tắt.', '#B3261E');
+      loiChiTiet.forEach(r=> gomaLog('&nbsp;&nbsp;' + escHtml(r.table) + ': ' + escHtml(r.msg), '#B3261E'));
+      gomaLog('Dòng lỗi vẫn giữ nguyên dạng mã hoá, không mất. Bấm "Gỡ mã hoá toàn bộ" lần nữa để chạy phần còn lại.', '#B3261E');
+      return;
+    }
+    gomaLog('<b>✓ Đã gỡ ' + xong + ' dòng.</b> Đang kiểm tra lại…', '#1E7F43');
+    // 3) kiểm tra lại trên hệ thống rồi mới tắt khoá
+    const con = (await _gomaQuet()).reduce((s,j)=> s + j.rows.length, 0);
+    if(con){
+      gomaLog('Vẫn còn ' + con + ' dòng mã hoá (có thể ai đó vừa nhập thêm). Bấm chạy lại lần nữa.', '#9A6B00');
+      return;
+    }
+    await _gomaTatKhoa();
+    await loadAllData(); renderCurrentView();
+  }catch(e){
+    gomaLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b> — chưa tắt khoá, dữ liệu chưa gỡ vẫn nguyên.', '#B3261E');
+  }finally{
+    _gomaRunning = false;
+    if(btn) btn.disabled = false;
+  }
+}
+
 /* ====== ĐỔI MÃ CHO BIẾN ĐỘNG KH (chỉ Owner) ======
    Ba danh sách Chuyển về / Chuyển đi / Lead Zalo đang lưu tên thật + số tài khoản.
    Bước 1 tải xuống, bạn điền cột Mã KH, Bước 2 nạp lại.
@@ -3399,7 +3603,7 @@ function bdkhBar(pct, text){
 }
 function bdkhGuard(){
   if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return false; }
-  if(!encUnlocked){ alert('Phải mở khoá dữ liệu trước, vì cần đọc tên và số tài khoản thật.'); return false; }
+  if(!encUnlocked && !encOff){ alert('Phải mở khoá dữ liệu trước, vì cần đọc tên và số tài khoản thật.'); return false; }
   return true;
 }
 
@@ -4311,7 +4515,7 @@ function migSetBar(pct, text){
 }
 
 // Đếm xem còn bao nhiêu dòng chưa mã hoá
-async function migCheck(){
+async function migCheck(){ return;   /* công cụ mã hoá đã bỏ */
   if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return; }
   document.getElementById('migLog').innerHTML = '';
   migLog('<b>Đang kiểm tra…</b>');
@@ -4329,7 +4533,7 @@ async function migCheck(){
   migSetBar(tong ? 0 : 100, tong ? '' : 'Đã mã hoá xong toàn bộ');
 }
 
-async function migRun(){
+async function migRun(){ return;   /* công cụ mã hoá đã bỏ */
   if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return; }
   if(!encUnlocked){ alert('Phải mở khoá dữ liệu trước khi chuyển đổi.'); return; }
   if(_migRunning) return;
@@ -4406,6 +4610,7 @@ function migStop(){ _migStop = true; migLog('Đang dừng sau lô hiện tại�
 function renderEncBar(){
   const b = document.getElementById('encLockBtn');
   if(!b) return;
+  if(encOff){ b.style.display = 'none'; return; }
   if(encUnlocked){
     b.innerHTML = '🔓<span class="hide-sm"> Đã mở khoá</span>';
     b.title = 'Dữ liệu đang hiện tên thật. Bấm để khoá lại.';
@@ -4580,7 +4785,13 @@ async function checkAuthAndInit(){
   document.querySelector('.uname').textContent = roleRow.display_name || currentUserEmail;
   applyRoleVisibility();
   renderEncBar();
-  encSystemReady().then(ready=>{ if(ready && !encUnlocked) setTimeout(openEncUnlock, 600); }).catch(e=>console.error(e));
+  // Đã gỡ mã hoá toàn bộ thì không hỏi mật khẩu mở khoá nữa.
+  sb.from('app_settings').select('value').eq('key','enc_off').maybeSingle().then(({data})=>{
+    encOff = !!(data && data.value === '1');
+    renderEncBar();
+    if(encOff) return;
+    return encSystemReady().then(ready=>{ if(ready && !encUnlocked) setTimeout(openEncUnlock, 600); });
+  }).catch(e=>console.error(e));
 
   renderDashboard();
   markViewsDirty('dashboard');   // các màn khác chỉ vẽ khi mở lần đầu → vào app nhanh hơn
@@ -6137,7 +6348,7 @@ function renderTransferPanel(){
   yTicks.forEach(t=>{
     const y = midY - (t*maxAbs*1.15)*scale;
     const label = t===0 ? '0' : navToTyUoc(Math.round(Math.abs(t*maxAbs*1.15))) + (t<0?' (đi)':'');
-    yLabels += `<text x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#9AA5B4">${label}</text>`;
+    yLabels += `<text x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#9AA5B4" class="an-so-y">${label}</text>`;
     yLabels += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#F0F2F5" stroke-width="1"/>`;
   });
 
