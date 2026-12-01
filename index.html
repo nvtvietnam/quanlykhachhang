@@ -1476,12 +1476,13 @@ body{-webkit-text-size-adjust:100%;}
           <div class="panel-header">
             <div class="panel-title">KH CHUYỂN ĐI</div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <div class="mv-search"><input type="search" id="toutSearch" placeholder="🔍 Tìm theo STK hoặc tên KH…" oninput="renderMoveSearch('tout')"><span class="mv-search-count" id="toutSearchCount"></span></div>
+              <div class="mv-search"><input type="search" id="toutSearch" placeholder="🔍 Tìm mã KH, ID, phòng…" oninput="renderMoveSearch('tout')"><span class="mv-search-count" id="toutSearchCount"></span></div>
+              <button class="btn btn-secondary btn-sm" onclick="openToutDan()" title="Copy nhiều dòng từ Excel rồi dán vào một lần">📋 Dán nhiều KH</button>
               <button class="btn btn-primary btn-sm" onclick="openToutModal()">+ Thêm KH chuyển đi</button></div>
           </div>
           <div class="panel-body">
             <div class="lead-scroll"><table class="lead-table">
-              <thead><tr><th>Ngày chuyển</th><th>STK</th><th>Tên KH</th><th class="num-col">NAV</th><th>ID chuyển đi</th><th>Tình trạng (đã Remove chưa)</th><th></th></tr></thead>
+              <thead><tr><th>Ngày</th><th>Mã KH</th><th class="num-col">NAV</th><th>ID người quản lý</th><th>ID người nhận</th><th>Phòng nhận</th><th>Tình trạng (đã Remove chưa)</th><th></th></tr></thead>
               <tbody id="toutBody"></tbody>
             </table></div>
           </div>
@@ -1656,50 +1657,6 @@ body{-webkit-text-size-adjust:100%;}
                 <div class="field-hint">Xóa vĩnh viễn toàn bộ Khách hàng, Khoản vay, RRUB/Call Margin, Quyền mua đang lưu — dùng khi cần đảm bảo dữ liệu không bị lộ ra ngoài. <b>Không thể hoàn tác.</b> Nên tải file sao lưu trước khi xóa.</div>
               </div>
               <button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:#F3C6C6;" onclick="openWipeConfirm()">🗑 Xóa toàn bộ dữ liệu</button>
-            </div>
-            <div style="border-top:1px solid var(--border);"></div>
-            <div>
-              <div class="loan-col-value">🔓 Gỡ mã hoá toàn bộ và tắt khoá</div>
-              <div class="field-hint" style="margin-bottom:10px;">Danh sách khách hàng đã dùng mã KH nên không còn gì cần che. Công cụ này đưa số tài khoản khoản vay và các ghi chú còn mã hoá về chữ thường, rồi <b>tắt hẳn cơ chế khoá</b>: từ đó không tài khoản nào phải nhập mật khẩu mở khoá nữa. Chạy một lần, cần mở khoá lần cuối.</div>
-              <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-bottom:10px;cursor:pointer;">
-                <input type="checkbox" id="gomaAnTen" checked style="margin-top:2px;">
-                <span>Dòng Biến động KH <b>chưa có mã KH</b>: xuất tên thật ra file Excel cho mình giữ, trên hệ thống thay bằng nhãn "Chưa có mã". <span style="color:var(--text-muted);">Bỏ tích thì tên thật của các dòng đó lưu ở dạng chữ thường.</span></span>
-              </label>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <button class="btn btn-secondary btn-sm" onclick="gomaKiemTra()">Kiểm tra</button>
-                <button class="btn btn-secondary btn-sm" id="gomaRunBtn" style="color:var(--red);border-color:#F3C6C6;" onclick="gomaChay()">Gỡ mã hoá toàn bộ</button>
-              </div>
-              <div style="margin-top:10px;height:8px;background:#EEF1F5;border-radius:5px;overflow:hidden;">
-                <div id="gomaBarFill" style="height:100%;width:0;background:#1E7F43;transition:width .2s;"></div>
-              </div>
-              <div id="gomaBarText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
-              <div id="gomaLog" style="margin-top:8px;max-height:240px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:8px;"></div>
-            </div>
-            <div style="border-top:1px solid var(--border);"></div>
-            <div>
-              <div class="loan-col-value">🔁 Đổi sang mã KH của công ty</div>
-              <div class="field-hint" style="margin-bottom:10px;">Đổi số tài khoản và tên khách hàng thành mã KH (VD <b>KH000001</b> — KH kèm 6 chữ số). Bảng ánh xạ do bạn giữ trên máy, <b>không bao giờ gửi lên hệ thống</b>. Khớp theo <b>ID hệ thống</b> nên NAV, phí, Room và toàn bộ lịch sử được giữ nguyên. Phải mở khoá dữ liệu trước.</div>
-
-              <div style="background:#F7F9FC;border:1px solid var(--border);border-radius:9px;padding:11px 13px;margin-bottom:10px;">
-                <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Bước 1 — Tải dữ liệu xuống</div>
-                <div class="field-hint" style="margin-bottom:8px;">File gồm: ID hệ thống · Số tài khoản · Tên KH · Tên Telegram · Trạng thái · <b>Mã KH</b> (cột trống để bạn điền). Sắp theo tên để bạn thấy ngay các tên trùng nhau. <b>Đừng sửa cột ID hệ thống</b> — đó là chìa khoá giữ lại dữ liệu cũ.</div>
-                <button class="btn btn-secondary btn-sm" id="makhDownBtn" onclick="makhTaiXuong()">⬇ Tải file Excel</button>
-              </div>
-
-              <div style="background:#F7F9FC;border:1px solid var(--border);border-radius:9px;padding:11px 13px;">
-                <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Bước 2 — Tải lên mã KH đã điền</div>
-                <div class="field-hint" style="margin-bottom:8px;">Chọn lại chính file đó sau khi bạn đã điền cột <b>Mã KH</b>. Mình sẽ xem trước, báo các dòng thiếu mã / mã trùng, rồi mới ghi khi bạn bấm xác nhận.</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                  <input type="file" id="makhFile" accept=".xlsx,.xls" onchange="makhChonFile(this)" style="font-size:12.5px;">
-                  <button class="btn btn-secondary btn-sm" id="makhWriteBtn" style="display:none;color:var(--red);border-color:#F3C6C6;" onclick="makhGhi()">Ghi vào hệ thống</button>
-                </div>
-              </div>
-
-              <div style="margin-top:10px;height:8px;background:#EEF1F5;border-radius:5px;overflow:hidden;">
-                <div id="makhBarFill" style="height:100%;width:0;background:#1E7F43;transition:width .2s;"></div>
-              </div>
-              <div id="makhBarText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
-              <div id="makhLog" style="margin-top:8px;max-height:280px;overflow:auto;font-size:12.5px;background:#FAFBFC;border:1px solid var(--border);border-radius:7px;padding:8px;"></div>
             </div>
             <div style="border-top:1px solid var(--border);"></div>
             <div>
@@ -1950,10 +1907,34 @@ body{-webkit-text-size-adjust:100%;}
       <div class="form-field"><label>Ngày chuyển</label><input type="text" id="tout_date" placeholder="dd/mm/yyyy — để trống = hôm nay"></div>
       <div class="form-field"><label>Mã KH *</label><input type="text" id="tout_stk" placeholder="VD: KH000001" onblur="this.value=norm6(this.value)"></div>
       <div class="form-field"><label>Tên hiển thị</label><input type="text" id="tout_name" placeholder="Để trống = dùng mã KH"></div>
-      <div class="form-field"><label>ID chuyển đi (ID nơi KH chuyển sang)</label><input type="text" id="tout_newid" placeholder="ID môi giới nhận KH"></div>
+      <div class="form-field"><label>NAV lúc chuyển</label><input type="text" id="tout_nav" inputmode="numeric" placeholder="Để trống = lấy theo Danh sách KH"></div>
+      <div class="form-field"><label>ID người quản lý</label><input type="text" id="tout_mgr" placeholder="ID đang quản lý KH"></div>
+      <div class="form-field"><label>ID người nhận</label><input type="text" id="tout_newid" placeholder="ID nhận KH"></div>
+      <div class="form-field"><label>Phòng nhận</label><input type="text" id="tout_room" placeholder="VD: 31 HO"></div>
       <div class="form-field full"><label>Ghi chú</label><input type="text" id="tout_note" placeholder="Không bắt buộc"></div>
     </div></div>
     <div class="modal-footer"><button class="btn btn-secondary" onclick="closeToutModal()">Hủy</button><button class="btn btn-primary" onclick="saveTout()">Lưu</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="toutDanOverlay">
+  <div class="modal" style="max-width:980px;width:min(980px,94vw);">
+    <div class="modal-header"><div class="modal-title">📋 Dán nhiều KH chuyển đi</div><button class="close-x" onclick="closeToutDan()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field"><label>Ngày chuyển</label><input type="text" id="toutDanDate" placeholder="dd/mm/yyyy" oninput="renderToutDan()">
+          <div class="field-hint">Dùng cho những dòng không có cột ngày.</div></div>
+        <div class="form-field full"><label>Dán dữ liệu từ Excel</label>
+          <textarea id="toutDanText" rows="7" oninput="renderToutDan()" placeholder="Ngày	Mã KH	NAV	ID người quản lý	ID người nhận	Phòng nhận&#10;01/12/2026	KH001706	1.000.000.000	BT1P	B967	31 HO" style="width:100%;font-size:13px;padding:9px 11px;border:1px solid var(--border);border-radius:7px;font-family:inherit;resize:vertical;"></textarea>
+          <div class="field-hint">Bôi đen cả <b>dòng tiêu đề</b> lẫn các dòng dữ liệu trong Excel, copy rồi dán vào đây. Hệ thống đọc theo tên cột: <b>Ngày · Mã KH · NAV · ID người quản lý · ID người nhận · Phòng nhận</b> (thứ tự cột nào cũng được). Dòng không có ngày thì dùng ngày chọn ở trên.</div></div>
+      </div>
+      <div class="lead-scroll" style="max-height:260px;margin-top:6px;"><table class="lead-table">
+        <thead><tr><th>Ngày</th><th>Mã KH</th><th class="num-col">NAV</th><th>ID người quản lý</th><th>ID người nhận</th><th>Phòng nhận</th><th>Kiểm tra</th></tr></thead>
+        <tbody id="toutDanBody"></tbody>
+      </table></div>
+    </div>
+    <div class="modal-footer"><span class="field-hint" id="toutDanSum" style="margin-right:auto;"></span>
+      <button class="btn btn-secondary" onclick="closeToutDan()">Hủy</button><button class="btn btn-primary" id="toutDanSave" onclick="saveToutDan()" disabled>Nhập</button></div>
   </div>
 </div>
 
@@ -3114,269 +3095,6 @@ async function encChangePassword(newPassword){
 // hiện lại mã khôi phục khi đang mở khoá (Owner cất giữ)
 function encGetRecovery(){ if(!encUnlocked) return null; return _b64(_dekRaw); }
 
-/* ====== ĐỔI SANG MÃ KH CỦA CÔNG TY (chỉ Owner) ======
-   Bước 1: tải dữ liệu xuống, có cột "Mã KH" để trống.
-   Bước 2: điền cột Mã KH ngoài Excel rồi tải lên lại.
-   Khớp theo "ID hệ thống" (customer_id) nên NAV / phí / Room / lịch sử giữ nguyên.
-   Bảng ánh xạ chỉ nằm trong bộ nhớ tab, không gửi lên Supabase. */
-const MAKH_BATCH = 25;        // 120 là quá nhiều, gây lỗi mạng "Failed to fetch"
-const MAKH_THU_LAI = 3;       // lỗi mạng thì tự thử lại, không bắt người dùng chạy lại tay
-let _makhRunning = false;
-let _makhPlan = null;
-
-function makhLog(html, color){
-  const el = document.getElementById('makhLog');
-  if(!el) return;
-  const d = document.createElement('div');
-  d.style.cssText = 'padding:2px 0;' + (color ? 'color:' + color + ';' : '');
-  d.innerHTML = html;
-  el.appendChild(d); el.scrollTop = el.scrollHeight;
-}
-function makhBar(pct, text){
-  const b = document.getElementById('makhBarFill'), t = document.getElementById('makhBarText');
-  if(b) b.style.width = Math.max(0, Math.min(100, pct)) + '%';
-  if(t) t.textContent = text || '';
-}
-function makhGuard(){
-  if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return false; }
-  if(!encUnlocked && !encOff){ alert('Phải mở khoá dữ liệu trước, vì cần đọc số tài khoản và tên thật.'); return false; }
-  return true;
-}
-// Chuẩn hoá mã KH: bỏ khoảng trắng đầu/cuối, gộp khoảng trắng giữa. Giữ nguyên chữ bạn gõ.
-function makhNorm(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim(); }
-
-/* ---------------- BƯỚC 1: TẢI DỮ LIỆU XUỐNG ---------------- */
-async function makhTaiXuong(){
-  if(!makhGuard()) return;
-  const btn = document.getElementById('makhDownBtn');
-  if(btn) btn.disabled = true;
-  document.getElementById('makhLog').innerHTML = '';
-  try{
-    makhLog('Đang đọc danh sách khách hàng…');
-    const rows = await fetchAllRows('customers',
-      'customer_id,account_number,customer_name,telegram_name,status', 'customer_id');
-    makhLog('Đọc được <b>' + rows.length + '</b> khách hàng.');
-
-    const coll = new Intl.Collator('vi', {sensitivity:'base'});
-    rows.sort((a,b)=> coll.compare(String(a.customer_name||''), String(b.customer_name||''))
-                   || String(a.account_number||'').localeCompare(String(b.account_number||'')));
-
-    const aoa = [['ID hệ thống','Số tài khoản','Tên KH','Tên Telegram','Trạng thái','Mã KH']];
-    rows.forEach(r=> aoa.push([
-      r.customer_id, r.account_number || '', r.customer_name || '',
-      r.telegram_name || '', r.status || '', ''
-    ]));
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{wch:38},{wch:14},{wch:30},{wch:34},{wch:15},{wch:16}];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Doi ma KH');
-    const dateStr = new Date().toISOString().slice(0,10);
-    XLSX.writeFile(wb, `Doi_ma_KH_${dateStr}.xlsx`);
-
-    makhBar(100, 'Đã tải file');
-    makhLog('<b>✓ Đã tải Doi_ma_KH_' + dateStr + '.xlsx</b>', '#1E7F43');
-    makhLog('Điền cột <b>Mã KH</b> rồi quay lại Bước 2. Nhớ cất thêm một bản sao file này ở nơi an toàn.', '#1E7F43');
-  }catch(e){
-    makhLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
-  }finally{
-    if(btn) btn.disabled = false;
-  }
-}
-
-/* ---------------- BƯỚC 2: ĐỌC FILE VÀ XEM TRƯỚC ---------------- */
-function _makhTimCot(header){
-  const norm = s => String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'')
-                      .replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
-  const idx = {id:-1, ma:-1, stk:-1, ten:-1};
-  header.forEach((h,i)=>{
-    const n = norm(h);
-    if(idx.id  < 0 && n.includes('id he thong')) idx.id = i;
-    if(idx.ma  < 0 && n === 'ma kh')             idx.ma = i;
-    if(idx.stk < 0 && n.includes('so tai khoan')) idx.stk = i;
-    if(idx.ten < 0 && n.includes('ten kh'))      idx.ten = i;
-  });
-  return idx;
-}
-async function makhChonFile(input){
-  if(!makhGuard()){ input.value = ''; return; }
-  const file = input.files && input.files[0];
-  if(!file) return;
-  _makhPlan = null;
-  document.getElementById('makhWriteBtn').style.display = 'none';
-  document.getElementById('makhLog').innerHTML = '';
-  makhBar(0, '');
-  try{
-    makhLog('Đang đọc file <b>' + escHtml(file.name) + '</b>…');
-    const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, {type:'array'});
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    const grid = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:''});
-    if(!grid.length) throw new Error('File không có dòng nào.');
-
-    const idx = _makhTimCot(grid[0]);
-    if(idx.id < 0) throw new Error('Không thấy cột "ID hệ thống" ở dòng đầu. Hãy dùng đúng file đã tải ở Bước 1.');
-    if(idx.ma < 0) throw new Error('Không thấy cột "Mã KH" ở dòng đầu.');
-
-    // danh sách khách hiện có trên hệ thống
-    const htRows = await fetchAllRows('customers', 'customer_id,account_number,customer_name', 'customer_id');
-    const theoId = new Map(htRows.map(r=>[String(r.customer_id), r]));
-
-    const apply = [], thieuMa = [], khongThayId = [], trungTrongFile = [], saiDinhDang = [], daDoi = [], idTrongFile = new Set();
-    const maDung = new Map();   // mã KH -> dòng đầu tiên dùng mã đó
-
-    for(let i = 1; i < grid.length; i++){
-      const row = grid[i] || [];
-      const lineNo = i + 1;
-      const id = String(row[idx.id] == null ? '' : row[idx.id]).trim();
-      const ma = makhNorm(row[idx.ma]);
-      if(!id) continue;                                  // dòng rỗng
-      if(idTrongFile.has(id)){
-        trungTrongFile.push({lineNo, loai:'ID', giaTri:id});
-        continue;
-      }
-      idTrongFile.add(id);
-      const ht = theoId.get(id);
-      if(!ht){ khongThayId.push({lineNo, id}); continue; }
-      if(!ma){ thieuMa.push({lineNo, stk: ht.account_number || '', ten: ht.customer_name || ''}); continue; }
-      if(!/^KH\d{6}$/.test(ma)){
-        saiDinhDang.push({lineNo, ma, ten: ht.customer_name || ''});
-        continue;
-      }
-      // Đã đổi rồi thì bỏ qua, không ghi lại. Nhờ vậy chạy lại lần hai để vá
-      // những khách lỗi mạng lần trước chỉ mất vài giây.
-      if(ht.account_number === ma && ht.customer_name === ma){ daDoi.push(ma); continue; }
-      if(maDung.has(ma)){
-        trungTrongFile.push({lineNo, loai:'Mã KH', giaTri:ma, cungVoi:maDung.get(ma)});
-        continue;
-      }
-      maDung.set(ma, lineNo);
-      apply.push({id, ma, stkCu: ht.account_number || '', tenCu: ht.customer_name || ''});
-    }
-
-    // mã KH đã thuộc về khách KHÁC trên hệ thống (ràng buộc UNIQUE sẽ chặn)
-    const idSeDoi = new Set(apply.map(a=>a.id));
-    const maCuaKhacHt = new Map();
-    htRows.forEach(r=>{ if(!idSeDoi.has(String(r.customer_id)) && r.account_number) maCuaKhacHt.set(makhNorm(r.account_number), r); });
-    const trungHeThong = [];
-    for(let k = apply.length - 1; k >= 0; k--){
-      if(maCuaKhacHt.has(apply[k].ma)){ trungHeThong.push(apply[k]); apply.splice(k, 1); }
-    }
-    trungHeThong.reverse();
-
-    _makhPlan = {apply, thieuMa, khongThayId, trungTrongFile, trungHeThong, saiDinhDang, daDoi};
-    _makhXemTruoc();
-  }catch(e){
-    makhLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
-    _makhPlan = null;
-  }
-}
-
-function _makhKeLoi(tieuDe, items, veDong, mau){
-  if(!items.length) return;
-  makhLog('<b>' + tieuDe + ': ' + items.length + ' dòng</b>', mau);
-  items.slice(0, 20).forEach(it => makhLog('&nbsp;&nbsp;' + veDong(it), mau));
-  if(items.length > 20) makhLog('&nbsp;&nbsp;… và ' + (items.length - 20) + ' dòng nữa', mau);
-}
-
-function _makhXemTruoc(){
-  const p = _makhPlan;
-  if(!p) return;
-  makhLog('—');
-  makhLog('<b>Sẽ đổi mã cho ' + p.apply.length + ' khách hàng.</b>', p.apply.length ? '#1E7F43' : '#B3261E');
-  p.apply.slice(0, 10).forEach(a=>
-    makhLog('&nbsp;&nbsp;' + escHtml(a.stkCu) + ' · ' + escHtml(a.tenCu) + '  →  <b>' + escHtml(a.ma) + '</b>'));
-  if(p.apply.length > 10) makhLog('&nbsp;&nbsp;… và ' + (p.apply.length - 10) + ' khách nữa');
-
-  if(p.daDoi.length) makhLog('<b>' + p.daDoi.length + ' khách đã đổi mã từ trước</b> — bỏ qua, không ghi lại.', '#1E7F43');
-  _makhKeLoi('Chưa điền mã KH — sẽ giữ nguyên, không xoá gì', p.thieuMa,
-    it => 'dòng ' + it.lineNo + ': ' + escHtml(it.stk) + ' · ' + escHtml(it.ten), '#9A6B00');
-  _makhKeLoi('Sai định dạng mã KH — bỏ qua. Mã phải là KH kèm 6 chữ số, VD KH000001', p.saiDinhDang,
-    it => 'dòng ' + it.lineNo + ': "' + escHtml(it.ma) + '"' + (it.ten ? ' — ' + escHtml(it.ten) : ''), '#B3261E');
-  _makhKeLoi('Trùng trong file — bỏ qua', p.trungTrongFile,
-    it => 'dòng ' + it.lineNo + ': ' + it.loai + ' "' + escHtml(it.giaTri) + '"'
-          + (it.cungVoi ? ' trùng với dòng ' + it.cungVoi : ''), '#B3261E');
-  _makhKeLoi('Mã KH đã thuộc về khách khác trên hệ thống — bỏ qua', p.trungHeThong,
-    it => escHtml(it.stkCu) + ' · ' + escHtml(it.tenCu) + ' → "' + escHtml(it.ma) + '"', '#B3261E');
-  _makhKeLoi('ID hệ thống không có trong hệ thống — bỏ qua', p.khongThayId,
-    it => 'dòng ' + it.lineNo + ': ' + escHtml(it.id), '#B3261E');
-
-  makhLog('—');
-  if(p.apply.length){
-    makhLog('Bấm <b>Ghi vào hệ thống</b> để thực hiện. Mỗi khách được ghi bằng một lệnh: điền mã KH và xoá số tài khoản, tên, tên Telegram cùng lúc.');
-    document.getElementById('makhWriteBtn').style.display = 'inline-block';
-  } else {
-    makhLog('<b>Không có dòng nào đủ điều kiện để ghi.</b>', '#B3261E');
-  }
-  makhBar(0, p.apply.length + ' khách sẵn sàng');
-}
-
-/* ---------------- GHI VÀO HỆ THỐNG ---------------- */
-async function makhGhi(){
-  if(!makhGuard()) return;
-  if(_makhRunning) return;
-  const p = _makhPlan;
-  if(!p || !p.apply.length){ alert('Chưa có dữ liệu để ghi. Hãy chọn lại file ở Bước 2.'); return; }
-  if(!confirm('Đổi mã cho ' + p.apply.length + ' khách hàng?\n\n'
-    + 'Số tài khoản, tên KH và tên Telegram cũ sẽ bị XOÁ khỏi hệ thống, thay bằng mã KH.\n'
-    + 'NAV, phí, Room và lịch sử được giữ nguyên.\n\n'
-    + 'Hãy chắc chắn bạn đã cất file Excel ở Bước 1 — sau bước này hệ thống không còn tên và số tài khoản nữa.')) return;
-  const typed = prompt('Gõ DOI MA để xác nhận:');
-  if(typed === null || typed.trim().toUpperCase() !== 'DOI MA'){ alert('Đã huỷ.'); return; }
-
-  _makhRunning = true;
-  const btn = document.getElementById('makhWriteBtn');
-  if(btn) btn.disabled = true;
-  document.getElementById('makhLog').innerHTML = '';
-  makhLog('Bắt đầu ghi <b>' + p.apply.length + '</b> khách…');
-
-  let xong = 0, loi = 0;
-  const loiChiTiet = [];
-  for(let i = 0; i < p.apply.length; i += MAKH_BATCH){
-    const lo = p.apply.slice(i, i + MAKH_BATCH);
-    const kq = await Promise.all(lo.map(async a=>{
-      let loiCuoi = null;
-      for(let lan = 1; lan <= MAKH_THU_LAI; lan++){
-        try{
-          const { error } = await sb.from('customers').update({
-            account_number: a.ma,
-            kh_code:        a.ma,
-            customer_name:  a.ma,
-            telegram_name:  null,
-            updated_at:     new Date().toISOString()
-          }).eq('customer_id', a.id);
-          if(error) throw error;
-          return null;
-        }catch(e){
-          loiCuoi = {ma:a.ma, msg:e.message || String(e)};
-          // Lỗi mạng ("Failed to fetch") thì chờ một chút rồi thử lại.
-          // Lỗi do database từ chối thì thử lại cũng vô ích, dừng luôn.
-          if(!/fetch|network|timeout|aborted/i.test(loiCuoi.msg)) break;
-          await new Promise(r => setTimeout(r, 400 * lan));
-        }
-      }
-      return loiCuoi;
-    }));
-    kq.forEach(r=>{ if(r){ loi++; if(loiChiTiet.length < 20) loiChiTiet.push(r); } else xong++; });
-    makhBar((xong + loi) / p.apply.length * 100, (xong + loi) + ' / ' + p.apply.length + ' khách');
-    await new Promise(r => setTimeout(r, 60));
-  }
-
-  _makhRunning = false;
-  if(btn) btn.disabled = false;
-  if(loi){
-    makhLog('<b>Xong nhưng có lỗi.</b> Thành công ' + xong + ', lỗi ' + loi + ' khách.', '#B3261E');
-    loiChiTiet.forEach(r => makhLog('&nbsp;&nbsp;' + escHtml(r.ma) + ': ' + escHtml(r.msg), '#B3261E'));
-    makhLog('<b>Những khách lỗi vẫn giữ nguyên số tài khoản và tên cũ, không mất gì.</b> Chọn lại đúng file đó rồi bấm Ghi lần nữa — lần này chỉ chạy phần còn thiếu nên rất nhanh.', '#B3261E');
-  } else {
-    makhLog('<b>✓ Hoàn tất. Đã đổi mã cho ' + xong + ' khách.</b>', '#1E7F43');
-    if(p.thieuMa.length) makhLog(p.thieuMa.length + ' khách chưa điền mã vẫn giữ nguyên tên và số tài khoản cũ.', '#9A6B00');
-  }
-  _makhPlan = null;
-  document.getElementById('makhWriteBtn').style.display = 'none';
-  const fi = document.getElementById('makhFile'); if(fi) fi.value = '';
-  await loadAllData(); renderCurrentView();
-}
-
 /* ====== ẨN SỐ LIỆU TRÊN MÀN HÌNH ======
    Làm mờ các con số tiền để người đứng cạnh hoặc người xem chung màn hình không đọc được.
    Chỉ là hiển thị trên máy này: không mật khẩu, không đổi dữ liệu, không ảnh hưởng tài khoản khác. */
@@ -3392,186 +3110,6 @@ function toggleAnSo(){
   showToast(on ? 'Đã làm mờ số liệu. Bấm 🙈 để hiện lại.' : 'Đã hiện số liệu.', 'ok', 1400);
 }
 (function(){ let on = false; try{ on = localStorage.getItem('qlkh_an_so') === '1'; }catch(e){} if(on) applyAnSo(true); })();
-
-/* ====== GỠ MÃ HOÁ TOÀN BỘ (chỉ Owner, chạy một lần) ======
-   Danh sách KH đã chuyển sang mã KH nên không còn gì cần che. Công cụ này đưa mọi giá trị
-   còn ở dạng d1:/e1: về chữ thường, rồi tắt hẳn cơ chế khoá: từ đó không ai phải nhập
-   mật khẩu mở khoá nữa.
-   Riêng các dòng Biến động KH chưa đổi sang mã KH: tên thật được xuất ra Excel cho Owner giữ,
-   trên hệ thống thay bằng nhãn "Chưa có mã" (trừ khi Owner bỏ dấu tích). */
-const GOMA_PK = {
-  customers:'customer_id', loans:'loan_id', margin_calls:'margin_call_id', rights_offerings:'right_id',
-  transfer_in_list:'id', transfer_out_list:'id', zalo_leads:'lead_id', contact_leads:'lead_id',
-  loan_history:'id', margin_call_history:'id', change_log:'log_id'
-};
-const GOMA_BDKH = {
-  transfer_in_list:  {loai:'Chuyển về', ten:'customer_name', ngay:'transfer_date', stkNull:false},
-  transfer_out_list: {loai:'Chuyển đi', ten:'customer_name', ngay:'transfer_date', stkNull:false},
-  zalo_leads:        {loai:'Lead Zalo', ten:'lead_name',     ngay:'received_date', stkNull:true},
-};
-const GOMA_NHAN = 'Chưa có mã';
-const GOMA_PAR = 25, GOMA_THU_LAI = 3;
-let _gomaRunning = false;
-
-function gomaLog(html, color){
-  const el = document.getElementById('gomaLog');
-  if(!el) return;
-  const d = document.createElement('div');
-  d.style.cssText = 'padding:2px 0;' + (color ? 'color:' + color + ';' : '');
-  d.innerHTML = html;
-  el.appendChild(d); el.scrollTop = el.scrollHeight;
-}
-function gomaBar(pct, text){
-  const b = document.getElementById('gomaBarFill'), t = document.getElementById('gomaBarText');
-  if(b) b.style.width = Math.max(0, Math.min(100, pct)) + '%';
-  if(t) t.textContent = text || '';
-}
-function _gomaCols(table){
-  const f = ENC_FIELDS[table] || {det:[], rnd:[]};
-  return f.det.concat(f.rnd).concat(f.decOnly || []);
-}
-// Gom các dòng còn giá trị mã hoá của mọi bảng. Trả về [{table, pk, rows:[raw…]}]
-async function _gomaQuet(){
-  const jobs = [];
-  for(const table of Object.keys(GOMA_PK)){
-    const cols = _gomaCols(table);
-    if(!cols.length) continue;
-    const raw = await _fetchAllRowsRaw(table, '*', GOMA_PK[table]);
-    const rows = raw.filter(r => cols.some(c => isEnc(r[c])));
-    jobs.push({table, pk:GOMA_PK[table], cols, rows, tong:raw.length});
-  }
-  return jobs;
-}
-
-async function gomaKiemTra(){
-  if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return; }
-  document.getElementById('gomaLog').innerHTML = '';
-  gomaLog('Đang kiểm tra…');
-  try{
-    const jobs = await _gomaQuet();
-    let tong = 0;
-    jobs.forEach(j=>{ tong += j.rows.length;
-      if(j.rows.length) gomaLog(j.table + ': <b>' + j.rows.length + '</b> / ' + j.tong + ' dòng còn mã hoá', '#9A6B00'); });
-    if(!tong){
-      gomaLog('<b>✓ Không còn dòng nào mã hoá.</b>', '#1E7F43');
-      await _gomaTatKhoa();
-    } else {
-      gomaLog('<b>Tổng ' + tong + ' dòng cần gỡ.</b> Mở khoá dữ liệu rồi bấm "Gỡ mã hoá toàn bộ".');
-    }
-    gomaBar(tong ? 0 : 100, tong ? '' : 'Đã gỡ xong');
-  }catch(e){ gomaLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E'); }
-}
-
-async function _gomaTatKhoa(){
-  const { error } = await sb.from('app_settings').upsert({ key:'enc_off', value:'1', updated_at:new Date().toISOString() });
-  if(error){ gomaLog('Không lưu được trạng thái tắt khoá: ' + escHtml(error.message), '#B3261E'); return false; }
-  encOff = true;
-  if(_encIdleTimer){ clearTimeout(_encIdleTimer); _encIdleTimer = null; }
-  renderEncBar();
-  gomaLog('<b>✓ Đã tắt cơ chế khoá.</b> Từ giờ không tài khoản nào phải nhập mật khẩu mở khoá nữa.', '#1E7F43');
-  return true;
-}
-
-async function gomaChay(){
-  if(currentRole !== 'owner'){ alert('Chỉ Owner mới dùng được công cụ này.'); return; }
-  if(!encUnlocked){ alert('Mở khoá dữ liệu lần cuối đã, vì cần mật khẩu để giải mã.'); return; }
-  if(_gomaRunning) return;
-  const anTen = document.getElementById('gomaAnTen').checked;
-  if(!confirm('Gỡ mã hoá toàn bộ dữ liệu còn lại?\n\n'
-    + 'Số tài khoản khoản vay và các ghi chú sẽ lưu ở dạng chữ thường.\n'
-    + (anTen ? 'Dòng Biến động KH chưa có mã: tên thật được xuất ra Excel rồi thay bằng "' + GOMA_NHAN + '".\n'
-             : 'Dòng Biến động KH chưa có mã: TÊN THẬT sẽ lưu ở dạng chữ thường.\n')
-    + '\nXong thì cơ chế khoá được tắt hẳn.')) return;
-
-  _gomaRunning = true;
-  const btn = document.getElementById('gomaRunBtn');
-  if(btn) btn.disabled = true;
-  document.getElementById('gomaLog').innerHTML = '';
-  try{
-    gomaLog('Đang đọc dữ liệu…');
-    const jobs = await _gomaQuet();
-    const viec = [];        // {table, pk, id, payload}
-    const xuat = [];        // dòng Biến động KH bị thay nhãn -> xuất Excel
-    for(const j of jobs){
-      for(const raw of j.rows){
-        const ro = Object.assign({}, raw);
-        const [dec] = await decRows(j.table, [ro]);
-        const payload = {};
-        j.cols.forEach(c=>{ if(isEnc(raw[c])){
-          if(isEnc(dec[c])) throw new Error('Không giải mã được ' + j.table + '.' + c + ' — kiểm tra lại đã mở khoá chưa.');
-          payload[c] = dec[c];
-        }});
-        const b = GOMA_BDKH[j.table];
-        if(b && anTen && (isEnc(raw[b.ten]) || isEnc(raw.account_number))){
-          xuat.push([b.loai, raw[j.pk], raw[b.ngay] || '', dec.account_number || '', dec[b.ten] || '',
-                     dec.contact_person || '', dec.note || '']);
-          payload[b.ten] = GOMA_NHAN;
-          payload.account_number = b.stkNull ? null : GOMA_NHAN;
-        }
-        viec.push({table:j.table, pk:j.pk, id:raw[j.pk], payload});
-      }
-    }
-    if(!viec.length){
-      gomaLog('<b>✓ Không còn dòng nào mã hoá.</b>', '#1E7F43');
-      await _gomaTatKhoa();
-      return;
-    }
-    // 1) xuất file TRƯỚC khi ghi, để tên thật không mất
-    if(xuat.length){
-      const ws = XLSX.utils.aoa_to_sheet([['Loại','ID hệ thống','Ngày','Số tài khoản','Tên','Người liên hệ','Ghi chú']].concat(xuat));
-      ws['!cols'] = [{wch:11},{wch:38},{wch:12},{wch:14},{wch:28},{wch:20},{wch:30}];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Chua co ma');
-      const dateStr = new Date().toISOString().slice(0,10);
-      XLSX.writeFile(wb, `Bien_dong_KH_chua_co_ma_${dateStr}.xlsx`);
-      gomaLog('Đã tải <b>Bien_dong_KH_chua_co_ma_' + dateStr + '.xlsx</b> gồm ' + xuat.length + ' dòng có tên thật. Cất file này cùng chỗ với bảng tra cứu.', '#1E7F43');
-    }
-    // 2) ghi
-    gomaLog('Bắt đầu gỡ <b>' + viec.length + '</b> dòng…');
-    let xong = 0, loi = 0; const loiChiTiet = [];
-    for(let i = 0; i < viec.length; i += GOMA_PAR){
-      const lo = viec.slice(i, i + GOMA_PAR);
-      const kq = await Promise.all(lo.map(async v=>{
-        let loiCuoi = null;
-        for(let lan = 1; lan <= GOMA_THU_LAI; lan++){
-          try{
-            const { error } = await sb.from(v.table).update(v.payload).eq(v.pk, v.id);
-            if(error) throw error;
-            return null;
-          }catch(e){
-            loiCuoi = {table:v.table, msg:e.message || String(e)};
-            if(!/fetch|network|timeout|aborted/i.test(loiCuoi.msg)) break;
-            await new Promise(r => setTimeout(r, 400 * lan));
-          }
-        }
-        return loiCuoi;
-      }));
-      kq.forEach(r=>{ if(r){ loi++; if(loiChiTiet.length < 15) loiChiTiet.push(r); } else xong++; });
-      gomaBar((xong + loi) / viec.length * 100, (xong + loi) + ' / ' + viec.length + ' dòng');
-      await new Promise(r => setTimeout(r, 40));
-    }
-    if(loi){
-      gomaLog('<b>Xong nhưng có lỗi.</b> Gỡ được ' + xong + ', lỗi ' + loi + ' dòng. Khoá CHƯA tắt.', '#B3261E');
-      loiChiTiet.forEach(r=> gomaLog('&nbsp;&nbsp;' + escHtml(r.table) + ': ' + escHtml(r.msg), '#B3261E'));
-      gomaLog('Dòng lỗi vẫn giữ nguyên dạng mã hoá, không mất. Bấm "Gỡ mã hoá toàn bộ" lần nữa để chạy phần còn lại.', '#B3261E');
-      return;
-    }
-    gomaLog('<b>✓ Đã gỡ ' + xong + ' dòng.</b> Đang kiểm tra lại…', '#1E7F43');
-    // 3) kiểm tra lại trên hệ thống rồi mới tắt khoá
-    const con = (await _gomaQuet()).reduce((s,j)=> s + j.rows.length, 0);
-    if(con){
-      gomaLog('Vẫn còn ' + con + ' dòng mã hoá (có thể ai đó vừa nhập thêm). Bấm chạy lại lần nữa.', '#9A6B00');
-      return;
-    }
-    await _gomaTatKhoa();
-    await loadAllData(); renderCurrentView();
-  }catch(e){
-    gomaLog('<b>Lỗi: ' + escHtml(e.message || '') + '</b> — chưa tắt khoá, dữ liệu chưa gỡ vẫn nguyên.', '#B3261E');
-  }finally{
-    _gomaRunning = false;
-    if(btn) btn.disabled = false;
-  }
-}
 
 /* ====== ĐỔI MÃ CHO BIẾN ĐỘNG KH (chỉ Owner) ======
    Ba danh sách Chuyển về / Chuyển đi / Lead Zalo đang lưu tên thật + số tài khoản.
@@ -5620,7 +5158,7 @@ function buildMoveEvents(){
   // KH chuyển về / chuyển đi: CHỈ lấy từ 2 danh sách nhập tay (không tính theo Danh sách KH)
   // Danh sách KH chuyển về / chuyển đi (nhập tay từ mail) là nguồn chính: hiện cả KH chưa có trong DS
     const stub = (t, mgr)=> custByStk(t.stk) || { id:'stk:'+t.stk, stk:t.stk, name:t.name||'', telegram:'', nav:0, room:'', managerId:mgr||'', ctype:'Tài khoản mới' };
-  transferOuts.forEach(t=>{ if(t.date) add('out', t.date, stub(t, t.newId)); });
+  transferOuts.forEach(t=>{ if(!t.date) return; const c0 = stub(t, t.newId); add('out', t.date, t.nav!=null ? Object.assign({}, c0, {nav:t.nav}) : c0); });
   transferIns.forEach(t=>{ if(t.date){ const c = stub(t, t.newId); add('in', t.date, c); } });
   return ev;
 }
@@ -5660,8 +5198,8 @@ function exportMovesExcel(){
       zaloLeads.map(l=>[l.id, l.date||'', l.name, l.person, l.contact, l.outcome, l.stk, l.stk ? custStatusText(l.stk) : '', l.note]), [6,14,26,18,18,16,12,18,30]);
     add('KH chuyển về', ['Ngày chuyển','STK','Tên KH','NAV','ID chuyển về','STT KH (Zalo)','Tên KH (Zalo)','Tình trạng trong DS KH','Ghi chú'],
       transferIns.slice().sort(byDateDesc).map(t=>{ const c = custByStk(t.stk), l = tinLead(t); return [t.date||'', t.stk, t.name||(c?c.name:''), c?(c.nav||0):'', t.newId, l?leadStt(l.id):'', l?l.name:'', custStatusText(t.stk), t.note]; }), [12,12,26,16,14,14,26,22,30]);
-    add('KH chuyển đi', ['Ngày chuyển','STK','Tên KH','NAV','ID chuyển đi','Tình trạng','Ghi chú'],
-      transferOuts.slice().sort(byDateDesc).map(t=>{ const c = custByStk(t.stk); return [t.date||'', t.stk, t.name || (c?c.name:''), c?(c.nav||0):'', t.newId, !c ? 'Chưa có trong DS' : (c.status==='Đã chuyển đi' ? 'Đã Remove & cập nhật' : 'Chưa Remove'), t.note]; }), [12,12,26,16,14,24,30]);
+    add('KH chuyển đi', ['Ngày','Mã KH','NAV','ID người quản lý','ID người nhận','Phòng nhận','Tình trạng','Ghi chú'],
+      transferOuts.slice().sort(byDateDesc).map(t=>{ const c = custByStk(t.stk); return [t.date||'', t.stk, toutNav(t, c), t.managerId, t.newId, t.newRoom, !c ? 'Chưa có trong DS' : (c.status==='Đã chuyển đi' ? 'Đã Remove & cập nhật' : 'Chưa Remove'), t.note]; }), [12,12,16,16,14,14,24,30]);
     XLSX.writeFile(wb, `Bien_dong_KH_${todayDdMmYyyy().replace(/\//g,'-')}.xlsx`);
     showToast('Đã xuất file Excel Biến động KH.');
   } catch(err){ alert('Lỗi khi xuất Excel: ' + err.message); }
@@ -5723,7 +5261,7 @@ async function loadMoveLists(){
   const [_zl,_ti,_to] = await Promise.all([ld('zalo_leads','lead_id'), ld('transfer_in_list','id'), ld('transfer_out_list','id')]);
   zaloLeads = _zl.map(r=>({ id:r.lead_id, date:fromDbDate(r.received_date), name:r.lead_name||'', person:r.contact_person||'', contact:r.contact_status, outcome:r.outcome, stk:r.account_number||'', note:r.note||'' }));
   transferIns = _ti.map(r=>({ id:r.id, date:fromDbDate(r.transfer_date), stk:r.account_number||'', newId:r.new_id||'', name:r.customer_name||'', leadId:r.lead_id, note:r.note||'' }));
-  transferOuts = _to.map(r=>({ id:r.id, date:fromDbDate(r.transfer_date), stk:r.account_number||'', name:r.customer_name||'', newId:r.new_id||'', note:r.note||'' }));
+  transferOuts = _to.map(r=>({ id:r.id, date:fromDbDate(r.transfer_date), stk:r.account_number||'', name:r.customer_name||'', newId:r.new_id||'', note:r.note||'', nav:(r.nav==null||r.nav===''?null:Number(r.nav)), managerId:r.manager_id||'', newRoom:r.new_room||'' }));
 }
 function custByStk(stk){
   // So theo MÃ ĐẦY ĐỦ. Trước đây cắt về 6 ký tự nên mã KH 8 ký tự (KH000001) không bao giờ khớp.
@@ -5940,7 +5478,7 @@ function mvFilter(rows, key){
   const el = document.getElementById(key+'Search'); const q = mvNorm(el?el.value:'');
   const cnt = document.getElementById(key+'SearchCount');
   let out = rows;
-  if(q){ out = rows.filter(t=>{ const c = custByStk(t.stk); return mvNorm(t.stk).includes(q) || mvNorm(t.name || (c?c.name:'')).includes(q) || (c && mvNorm(c.name).includes(q)); }); }
+  if(q){ out = rows.filter(t=>{ const c = custByStk(t.stk); return mvNorm(t.stk).includes(q) || mvNorm(t.name || (c?c.name:'')).includes(q) || (c && mvNorm(c.name).includes(q)) || mvNorm((t.newId||'')+' '+(t.managerId||'')+' '+(t.newRoom||'')).includes(q); }); }
   if(cnt) cnt.textContent = q ? `${out.length}/${rows.length} KH` : '';
   return out;
 }
@@ -6033,14 +5571,17 @@ function toutStatusBadge(t){
   if(c.status==='Đã chuyển đi') return '<span class="badge badge-green">✅ Đã Remove &amp; cập nhật</span>';
   return `<span class="badge badge-red">⚠️ Chưa Remove (đang ${escHtml(c.status==='Chờ xác nhận'?'chờ':'quản lý')})</span>`;
 }
+// NAV của dòng chuyển đi: ưu tiên NAV ghi lúc chuyển, không có thì lấy NAV hiện tại trong Danh sách KH
+function toutNav(t, c){ return t.nav!=null ? t.nav : (c ? (c.nav||0) : ''); }
 function renderTouts(){
   const body = document.getElementById('toutBody'); if(!body) return;
   const allRows = transferOuts.slice().sort(byDateDesc); const rows = mvFilter(allRows,'tout');
   body.innerHTML = rows.length ? rows.map(t=>{
-    const c = custByStk(t.stk);
-    return `<tr data-oid="${t.id}"><td>${esc(t.date||'')}</td><td><b class="cp-stt" title="Bấm để copy mã KH" onclick="copyStk('${escJs(t.stk)}')">${escHtml(t.stk)}</b></td><td>${escHtml(t.name || (c?c.name:''))}</td><td class="num-col">${c ? fmt(c.nav||0) : '<span style="color:#9AA5B4;">—</span>'}</td><td>${escHtml(t.newId)}</td><td>${clickableBadge(t.stk, toutStatusBadge(t))}</td>
+    const c = custByStk(t.stk); const nv = toutNav(t, c);
+    const ten = (t.name && t.name !== t.stk) ? `<div style="font-size:11.5px;color:var(--text-muted);">${escHtml(t.name)}</div>` : '';
+    return `<tr data-oid="${t.id}"><td>${esc(t.date||'')}</td><td><b class="cp-stt" title="Bấm để copy mã KH" onclick="copyStk('${escJs(t.stk)}')">${escHtml(t.stk)}</b>${ten}</td><td class="num-col">${nv==='' ? '<span style="color:#9AA5B4;">—</span>' : fmt(nv)}</td><td>${escHtml(t.managerId || (c?c.managerId||'':''))}</td><td>${escHtml(t.newId)}</td><td>${escHtml(t.newRoom)}</td><td>${clickableBadge(t.stk, toutStatusBadge(t))}</td>
       <td style="white-space:nowrap;"><button class="icon-btn" title="Sửa" onclick="openToutModal(${t.id})">${ICON_EDIT}</button>${delBtn('deleteTout',t.id)}</td></tr>`;
-  }).join('') : '<tr><td colspan="7" class="lead-empty">'+(allRows.length?'Không tìm thấy KH nào khớp.':'Chưa có KH chuyển đi nào. Nhận mail xong bấm "+ Thêm KH chuyển đi".')+'</td></tr>';
+  }).join('') : '<tr><td colspan="8" class="lead-empty">'+(allRows.length?'Không tìm thấy KH nào khớp.':'Chưa có KH chuyển đi nào. Bấm "📋 Dán nhiều KH" để dán từ Excel.')+'</td></tr>';
 }
 function openToutModal(id){
   editingToutId = id||null; const t = id ? transferOuts.find(x=>x.id===id) : null;
@@ -6049,6 +5590,9 @@ function openToutModal(id){
   document.getElementById('tout_stk').value = t ? t.stk : '';
   document.getElementById('tout_name').value = t ? t.name : '';
   document.getElementById('tout_newid').value = t ? t.newId : '';
+  document.getElementById('tout_nav').value = (t && t.nav!=null) ? fmt(t.nav) : '';
+  document.getElementById('tout_mgr').value = t ? t.managerId : '';
+  document.getElementById('tout_room').value = t ? t.newRoom : '';
   document.getElementById('tout_note').value = t ? t.note : '';
   document.getElementById('toutModalOverlay').classList.add('active');
 }
@@ -6058,8 +5602,8 @@ async function saveTout(){
   if(!stk){ alert('Vui lòng nhập Mã KH.'); return; }
   const dateStr = document.getElementById('tout_date').value.trim() || todayDdMmYyyy();
   if(!parseDdMmYyyy(dateStr)){ alert('Ngày chuyển không hợp lệ (dd/mm/yyyy).'); return; }
-  if(transferOuts.some(x=>x.id!==editingToutId && x.stk.toLowerCase()===stk.toLowerCase() && x.date===dateStr)){ alert(`STK ${stk} đã có trong danh sách chuyển đi ngày ${dateStr}.`); return; }
-  const row = { transfer_date: toDbDate(dateStr), account_number: stk, customer_name: (document.getElementById('tout_name').value.trim() || stk), new_id: document.getElementById('tout_newid').value.trim().toUpperCase(), note: document.getElementById('tout_note').value.trim(), updated_at: new Date().toISOString() };
+  if(transferOuts.some(x=>x.id!==editingToutId && x.stk.toLowerCase()===stk.toLowerCase() && x.date===dateStr)){ alert(`Mã KH ${stk} đã có trong danh sách chuyển đi ngày ${dateStr}.`); return; }
+  const row = { transfer_date: toDbDate(dateStr), account_number: stk, customer_name: (document.getElementById('tout_name').value.trim() || stk), new_id: document.getElementById('tout_newid').value.trim().toUpperCase(), nav: _toutDanSo(document.getElementById('tout_nav').value), manager_id: document.getElementById('tout_mgr').value.trim().toUpperCase() || null, new_room: document.getElementById('tout_room').value.trim() || null, note: document.getElementById('tout_note').value.trim(), updated_at: new Date().toISOString() };
   try {
     let error;
     if(editingToutId) ({ error } = await sb.from('transfer_out_list').update(await encRow('transfer_out_list', row)).eq('id', editingToutId));
@@ -6070,6 +5614,147 @@ async function saveTout(){
     showToast(wasEdit ? 'Đã cập nhật KH chuyển đi thành công.' : 'Đã thêm KH chuyển đi thành công.');
   } catch(err){ alert('Lỗi khi lưu KH chuyển đi: ' + err.message); }
 }
+/* ====== DÁN NHIỀU KH CHUYỂN ĐI CÙNG LÚC ======
+   Copy các dòng từ Excel rồi dán vào một ô. Mỗi dòng một khách.
+   Tự nhận ra ô nào là mã KH (KH + 6 số) và ô nào là ngày (dd/mm/yyyy); dòng không có ngày thì
+   dùng "Ngày chuyển" chọn ở trên. Các ô còn lại: ô đầu là ID chuyển đi, phần sau là ghi chú. */
+let _toutDan = null;
+function openToutDan(){
+  document.getElementById('toutDanDate').value = todayDdMmYyyy();
+  document.getElementById('toutDanText').value = '';
+  _toutDan = null;
+  renderToutDan();
+  document.getElementById('toutDanOverlay').classList.add('active');
+  setTimeout(()=>{ const t = document.getElementById('toutDanText'); if(t) t.focus(); }, 60);
+}
+function closeToutDan(){ document.getElementById('toutDanOverlay').classList.remove('active'); _toutDan = null; }
+function _toutDanNgay(s){
+  const m = String(s||'').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if(!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  if(d < 1 || d > 31 || mo < 1 || mo > 12) return null;
+  return String(d).padStart(2,'0') + '/' + String(mo).padStart(2,'0') + '/' + y;
+}
+// "1.000.000.000" / "1,000,000,000" / "1000000000" -> 1000000000 ; không phải số thì null
+function _toutDanSo(s){
+  const g = String(s==null?'':s).replace(/\s+/g,'').replace(/(đ|vnd|vnđ)$/i,'');
+  if(!g || !/^\d[\d.,]*$/.test(g)) return null;
+  const n = Number(g.replace(/[.,]/g,''));
+  return isFinite(n) ? n : null;
+}
+// Nhận cột theo tên trong dòng tiêu đề
+function _toutDanCot(h){
+  const k = mvNorm(h).replace(/\s+/g,' ').trim();
+  if(!k) return null;
+  if(/^(stt|tt|so tt|so thu tu)$/.test(k)) return 'stt';
+  if(/ma ?kh|ma khach|ma ql|ma quan ly/.test(k)) return 'ma';
+  if(/^ngay/.test(k)) return 'ngay';
+  if(/nav|tai san/.test(k)) return 'nav';
+  if(/phong/.test(k)) return 'room';
+  if(/quan ly|qlkh|id cu|chuyen tu/.test(k)) return 'mgr';
+  if(/nhan|chuyen di|id moi|chuyen sang/.test(k)) return 'newId';
+  if(/ghi chu|note/.test(k)) return 'note';
+  return null;
+}
+function parseToutDan(text, ngayMacDinh){
+  const rows = [];
+  const lines = String(text||'').split(/\r?\n/);
+  const daThay = new Set();
+  let map = null;                                         // có dòng tiêu đề thì đọc đúng theo tên cột
+  lines.forEach((line, i)=>{
+    if(!line.trim()) return;
+    let cells = line.includes('\t') ? line.split('\t') : line.split(/\s{2,}|;/);
+    cells = cells.map(c=>c.trim());
+    const coMa = cells.some(c=>/^KH\d{6}$/.test(c.replace(/\s+/g,'').toUpperCase()));
+    if(!coMa){
+      const m = cells.map(_toutDanCot);
+      if(m.includes('ma')){ map = m; return; }            // dòng tiêu đề
+      if(!/\d/.test(line)) return;                        // dòng chữ không liên quan
+    }
+    let ma = '', ngay = '', nav = null, mgr = '', newId = '', room = '', note = '';
+    if(map){
+      const ghi = [];
+      cells.forEach((c, k)=>{
+        if(!c) return;
+        const loai = map[k];
+        if(loai === 'ma') ma = c.replace(/\s+/g,'').toUpperCase();
+        else if(loai === 'ngay') ngay = _toutDanNgay(c) || '';
+        else if(loai === 'nav') nav = _toutDanSo(c);
+        else if(loai === 'mgr') mgr = c.toUpperCase();
+        else if(loai === 'newId') newId = c.toUpperCase();
+        else if(loai === 'room') room = c;
+        else if(loai === 'stt') return;
+        else ghi.push(c);
+      });
+      note = ghi.join(' · ');
+      if(ma && !/^KH\d{6}$/.test(ma)) ma = '';
+    } else {
+      // không có tiêu đề: đoán theo thứ tự chuẩn  Ngày | Mã KH | NAV | ID quản lý | ID nhận | Phòng nhận | ghi chú
+      const con = [];
+      cells.forEach((c, k)=>{
+        if(!c) return;
+        const gon = c.replace(/\s+/g,'').toUpperCase();
+        if(!ma && /^KH\d{6}$/.test(gon)){ ma = gon; return; }
+        const ng = _toutDanNgay(c);
+        if(!ngay && ng){ ngay = ng; return; }
+        if(k === 0 && /^\d{1,4}$/.test(c)) return;        // cột STT
+        const so = _toutDanSo(c);
+        if(nav == null && so != null && (so >= 100000 || /[.,]/.test(c))){ nav = so; return; }
+        con.push(c);
+      });
+      if(con.length === 1) newId = con[0].toUpperCase();
+      else if(con.length >= 2){ mgr = con[0].toUpperCase(); newId = con[1].toUpperCase(); room = con[2] || ''; note = con.slice(3).join(' · '); }
+    }
+    const r = {dong:i+1, ma, ngay: ngay || ngayMacDinh, nav, mgr, newId, room, note, loi:'', canhBao:''};
+    if(!ma) r.loi = 'Không thấy mã KH (dạng KH000001)';
+    else if(!r.ngay) r.loi = 'Thiếu ngày chuyển';
+    else {
+      const key = ma + '|' + r.ngay;
+      if(daThay.has(key)) r.loi = 'Trùng với dòng phía trên';
+      else if(transferOuts.some(x=>String(x.stk).toUpperCase()===ma && x.date===r.ngay)) r.loi = 'Đã có trong danh sách chuyển đi ngày này';
+      else { daThay.add(key); if(!custByStk(ma)) r.canhBao = 'Mã chưa có trong Danh sách KH'; }
+    }
+    rows.push(r);
+  });
+  return rows;
+}
+function renderToutDan(){
+  const ngay = _toutDanNgay(document.getElementById('toutDanDate').value) || '';
+  const rows = parseToutDan(document.getElementById('toutDanText').value, ngay);
+  _toutDan = rows;
+  const okRows = rows.filter(r=>!r.loi);
+  const body = document.getElementById('toutDanBody');
+  body.innerHTML = rows.length ? rows.map(r=>`<tr>
+      <td>${esc(r.ngay)}</td><td><b>${esc(r.ma || '—')}</b></td><td class="num-col">${r.nav==null ? '—' : fmt(r.nav)}</td><td>${esc(r.mgr)}</td><td>${esc(r.newId)}</td><td>${esc(r.room)}</td>
+      <td>${r.loi ? '<span style="color:var(--red);font-weight:600;">✗ Dòng ' + r.dong + ': ' + esc(r.loi) + '</span>'
+                  : (r.canhBao ? '<span style="color:var(--amber);font-weight:600;">⚠ ' + esc(r.canhBao) + '</span>' : '<span style="color:var(--green);font-weight:600;">✓</span>')}</td></tr>`).join('')
+    : '<tr><td colspan="7" class="lead-empty">Chưa có dòng nào. Copy từ Excel rồi dán vào ô phía trên.</td></tr>';
+  const btn = document.getElementById('toutDanSave');
+  btn.textContent = okRows.length ? 'Nhập ' + okRows.length + ' khách' : 'Nhập';
+  btn.disabled = !okRows.length;
+  const boQua = rows.length - okRows.length;
+  const tongNav = okRows.reduce((s,r)=> s + (r.nav||0), 0);
+  document.getElementById('toutDanSum').textContent = rows.length
+    ? okRows.length + ' dòng hợp lệ' + (tongNav ? ' · tổng NAV ' + fmt(tongNav) : '') + (boQua ? ' · ' + boQua + ' dòng lỗi sẽ bỏ qua' : '') : '';
+}
+async function saveToutDan(){
+  const okRows = (_toutDan || []).filter(r=>!r.loi);
+  if(!okRows.length) return;
+  const btn = document.getElementById('toutDanSave');
+  btn.disabled = true;
+  try{
+    const payload = okRows.map(r=>({ transfer_date: toDbDate(r.ngay), account_number: r.ma, customer_name: r.ma,
+      nav: r.nav, manager_id: r.mgr || null, new_id: r.newId, new_room: r.room || null, note: r.note, created_by: currentUserEmail }));
+    const { error } = await sb.from('transfer_out_list').insert(payload);
+    if(error) throw error;
+    await loadMoveLists(); closeToutDan(); renderMoveLists();
+    showToast('Đã thêm ' + okRows.length + ' KH chuyển đi.');
+  }catch(err){
+    alert('Lỗi khi lưu, chưa dòng nào được thêm: ' + (err.message || err));
+    btn.disabled = false;
+  }
+}
+
 async function deleteTout(id){
   if(currentRole !== 'owner'){ alert('Chỉ tài khoản Owner mới có quyền xóa. Tài khoản Editor chỉ được sửa, không xóa được.'); return; }
   const t = transferOuts.find(x=>x.id===id); if(!t) return;
