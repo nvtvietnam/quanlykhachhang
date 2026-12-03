@@ -130,7 +130,15 @@ body.an-so td.num-col, body.an-so td.num, body.an-so td.r, body.an-so .stat-valu
 body.an-so .nav-rong-value, body.an-so .v.num, body.an-so .col-nav, body.an-so .an-so-x,
 body.an-so #transferInNav, body.an-so #transferOutNav, body.an-so #pfTopValue .v, body.an-so text.an-so-y{filter:blur(7px);user-select:none;}
 body.an-so #anSoBtn{background:#FDF0F0;border-color:#F3C6C6;}
-#view-portfolio thead th{position:sticky;top:var(--topbar-h,60px);z-index:12;background:#FAFBFC;box-shadow:inset 0 -1px 0 var(--border);}
+/* Cố định phần trên (thẻ số, tab, thanh công cụ) + hàng tiêu đề: chỉ các dòng dữ liệu cuộn trong khung bảng */
+#view-portfolio .pf-pane > .panel > .table-wrap{overflow:auto !important;max-height:max(320px, calc(100vh - var(--pf-top,340px) - 18px));}
+#view-portfolio thead th{background:#FAFBFC;box-shadow:inset 0 -1px 0 var(--border);white-space:nowrap;}
+#view-portfolio .pf-pane > .panel > .table-wrap > table > thead th{position:sticky !important;top:0 !important;z-index:12;}
+@media (max-width:768px){ #view-portfolio .pf-pane > .panel > .table-wrap{max-height:max(72vh, calc(100vh - var(--pf-top,340px) - 18px));} }
+#view-portfolio .pf-sort .sort-ind{opacity:.4;font-size:11px;margin-left:4px;}
+#view-portfolio .pf-sort .sort-ind.on{opacity:1;color:var(--accent);}
+#view-portfolio td.num{white-space:nowrap;}
+#pfTotalVal{font-size:clamp(14px,1.3vw,22px);}
 #view-portfolio .mini-table thead th{position:static;top:auto;z-index:auto;}
 #view-portfolio tbody tr.pf-click{cursor:pointer;}
 #view-portfolio tbody tr.pf-click:hover{background:#F7F9FC;}
@@ -149,14 +157,14 @@ body.an-so #anSoBtn{background:#FDF0F0;border-color:#F3C6C6;}
 .pf-minibar{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
 .pf-minibar .mb{display:block;width:60px;height:7px;background:#EEF1F5;border-radius:4px;overflow:hidden;}
 .pf-minibar .mb > i{display:block;height:100%;background:var(--accent);}
-.pf-minibar b{font-size:12px;width:38px;text-align:right;}
+.pf-minibar b{font-size:12px;width:52px;text-align:right;}
 .pf-topgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 @media(max-width:980px){.pf-topgrid{grid-template-columns:1fr;}}
 .pf-hbar{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
 .pf-hbar > .t{width:52px;font-weight:700;color:var(--accent-dark);font-size:13px;}
 .pf-hbar > .b{flex:1;height:18px;background:#EEF1F5;border-radius:4px;overflow:hidden;}
 .pf-hbar > .b > i{display:block;height:100%;background:linear-gradient(90deg,#2358E8,#5B8DEF);}
-.pf-hbar > .v{width:92px;text-align:right;font-size:12.5px;font-weight:600;}
+.pf-hbar > .v{min-width:128px;text-align:right;font-size:12.5px;font-weight:600;white-space:nowrap;}
 .pf-distrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #F0F2F5;font-size:13px;}
 .pf-distrow .lbl{width:170px;}
 .pf-distrow .b{flex:1;height:16px;background:#EEF1F5;border-radius:4px;overflow:hidden;}
@@ -1461,6 +1469,7 @@ body{-webkit-text-size-adjust:100%;}
             <div class="panel-title">KH CHUYỂN VỀ</div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <div class="mv-search"><input type="search" id="tinSearch" placeholder="🔍 Tìm theo STK hoặc tên KH…" oninput="renderMoveSearch('tin')"><span class="mv-search-count" id="tinSearchCount"></span></div>
+              <button class="btn btn-secondary btn-sm" onclick="openTinDan()" title="Dán một loạt mã KH, ngày chuyển về tự lấy là hôm nay">📋 Dán nhiều KH</button>
               <button class="btn btn-primary btn-sm" onclick="openTinModal()">+ Thêm KH chuyển về</button></div>
           </div>
           <div class="panel-body">
@@ -1531,15 +1540,7 @@ body{-webkit-text-size-adjust:100%;}
           <button class="btn btn-secondary btn-sm" onclick="pfExportCustomers()">⬇ Xuất Excel</button>
         </div>
         <div class="panel"><div class="table-wrap"><table>
-          <thead id="pfCustHead"><tr>
-            <th class="pf-sort" onclick="pfSort('code')">Mã KH</th>
-            <th>Room</th><th>ID QL</th>
-            <th class="r pf-sort" onclick="pfSort('nav')">NAV ròng</th>
-            <th class="r pf-sort" onclick="pfSort('val')">Giá trị CP</th>
-            <th class="r pf-sort" onclick="pfSort('lev')">CP / NAV</th>
-            <th class="c">Số mã</th><th>Mã nặng nhất</th>
-            <th class="r pf-sort" onclick="pfSort('pnl')">Lãi/lỗ</th>
-          </tr></thead>
+          <thead id="pfCustHead"></thead>
           <tbody id="pfCustBody"></tbody>
         </table></div></div>
       </div>
@@ -1553,10 +1554,7 @@ body{-webkit-text-size-adjust:100%;}
           <button class="btn btn-secondary btn-sm" onclick="pfExportSymbols()">⬇ Xuất Excel</button>
         </div>
         <div class="panel"><div class="table-wrap"><table>
-          <thead id="pfSymHead"><tr>
-            <th>Mã CK</th><th class="r">Số KH cầm</th><th class="r">Tổng khối lượng</th><th class="r">Tổng giá trị</th>
-            <th class="r">TK 1</th><th class="r">TK 3</th><th class="r">TK 6</th><th class="r">% nằm ở margin</th>
-          </tr></thead>
+          <thead id="pfSymHead"></thead>
           <tbody id="pfSymBody"></tbody>
         </table></div></div>
       </div>
@@ -1917,6 +1915,24 @@ body{-webkit-text-size-adjust:100%;}
   </div>
 </div>
 
+<div class="overlay" id="tinDanOverlay">
+  <div class="modal" style="max-width:640px;width:min(640px,94vw);">
+    <div class="modal-header"><div class="modal-title">📋 Dán nhiều KH chuyển về</div><button class="close-x" onclick="closeTinDan()">✕</button></div>
+    <div class="modal-body">
+      <div class="notice" style="margin-bottom:10px;"><div>Ngày chuyển về tự lấy là <b>hôm nay <span id="tinDanNgay"></span></b>. Dán ngày nào thì ghi ngày đó.</div></div>
+      <div class="form-field full"><label>Dán mã KH</label>
+        <textarea id="tinDanText" rows="6" oninput="renderTinDan()" placeholder="KH000123&#10;KH000456&#10;KH000789" style="width:100%;font-size:13px;padding:9px 11px;border:1px solid var(--border);border-radius:7px;font-family:inherit;resize:vertical;"></textarea>
+        <div class="field-hint">Chỉ cần mã KH, mỗi mã một dòng (hoặc cách nhau bằng dấu cách, dấu phẩy). Các thông tin khác để trống, bổ sung sau bằng nút Sửa nếu cần.</div></div>
+      <div class="lead-scroll" style="max-height:240px;margin-top:6px;"><table class="lead-table">
+        <thead><tr><th>Mã KH</th><th>Kiểm tra</th></tr></thead>
+        <tbody id="tinDanBody"></tbody>
+      </table></div>
+    </div>
+    <div class="modal-footer"><span class="field-hint" id="tinDanSum" style="margin-right:auto;"></span>
+      <button class="btn btn-secondary" onclick="closeTinDan()">Hủy</button><button class="btn btn-primary" id="tinDanSave" onclick="saveTinDan()" disabled>Nhập</button></div>
+  </div>
+</div>
+
 <div class="overlay" id="toutDanOverlay">
   <div class="modal" style="max-width:980px;width:min(980px,94vw);">
     <div class="modal-header"><div class="modal-title">📋 Dán nhiều KH chuyển đi</div><button class="close-x" onclick="closeToutDan()">✕</button></div>
@@ -2144,9 +2160,12 @@ body{-webkit-text-size-adjust:100%;}
         <div class="notice" style="margin-bottom:12px;">
           <div>File danh mục của công ty. Mã KH dạng <b>KH0000016</b> — 8 ký tự đầu là mã khách, ký tự thứ 9 là tiểu khoản, nên dòng này vào khách <b>KH000001</b>, tiểu khoản <b>6</b>. Mã sai định dạng sẽ bị báo lỗi chứ không đoán bừa.
           File có nhiều khối, mỗi khách một khối và dòng tiêu đề lặp lại — mình đọc theo dòng tiêu đề gần nhất phía trên nên không sợ lệch cột.
-          <b>Nạp lại sẽ thay toàn bộ danh mục của những khách có trong file</b>; khách không có trong file giữ nguyên.</div>
+          <b>Nạp lại sẽ thay toàn bộ danh mục của những khách có trong file</b>; khách không có trong file giữ nguyên.
+          Hệ thống ghi nhớ <b>ngày chốt</b> của từng khách: giao dịch của ngày chốt trở về trước sẽ không cộng trừ nữa, vì đã nằm sẵn trong danh mục.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <label style="font-size:13px;font-weight:600;">Danh mục chốt ngày</label>
+          <input type="text" id="pfImpNgayDm" placeholder="dd/mm/yyyy" style="width:120px;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;">
           <input type="file" id="pfImpFileDm" accept=".xlsx,.xls" onchange="pfImpChonDanhMuc(this)" style="font-size:12.5px;">
           <button class="btn btn-primary btn-sm" id="pfImpBtnDm" style="display:none;" onclick="pfImpGhiDanhMuc()">Ghi vào hệ thống</button>
         </div>
@@ -2158,6 +2177,7 @@ body{-webkit-text-size-adjust:100%;}
         <div class="notice" style="margin-bottom:12px;">
           <div>File mua bán trong ngày. Mỗi dòng một lệnh khớp. Mua thì cộng khối lượng và tính lại giá vốn bình quân; bán thì trừ khối lượng, giá vốn giữ nguyên.
           Mã chưa có trong danh mục mà mua thì thêm mới với giá vốn bằng giá khớp. Bán nhiều hơn số đang có thì mình <b>không ghi dòng đó</b> và liệt kê ra cho bạn xem.
+          Giao dịch có ngày <b>bằng hoặc trước ngày chốt danh mục</b> của khách đó thì <b>không cộng trừ</b>, vì danh mục đã tính sẵn. Chỉ giao dịch sau ngày chốt mới được cộng trừ.
           Nạp trùng ngày sẽ bị chặn, và mỗi lần nạp đều <b>hoàn tác được</b>.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
@@ -2173,7 +2193,11 @@ body{-webkit-text-size-adjust:100%;}
           Hoàn tác đưa danh mục về đúng trạng thái trước lần nạp đó. Chỉ Owner hoàn tác được.
           Lần nạp <b>danh mục</b> không hoàn tác được vì bản chụp quá lớn — muốn quay lại thì nạp lại file danh mục đúng.
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="pfImpLichSu()" style="margin-bottom:10px;">↻ Tải lại danh sách</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <button class="btn btn-secondary btn-sm" onclick="pfImpLichSu()">↻ Tải lại danh sách</button>
+          <span style="flex:1"></span>
+          <button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:#F3C6C6;" onclick="pfXoaHet()">🗑 Xoá toàn bộ dữ liệu danh mục</button>
+        </div>
         <div class="table-wrap"><table>
           <thead><tr><th>Thời điểm</th><th>Loại</th><th>Ngày GD</th><th>File</th><th class="r">Dòng</th><th class="r">Khách</th><th>Người nạp</th><th></th></tr></thead>
           <tbody id="pfImpHistBody"><tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:16px;">Bấm "Tải lại danh sách"</td></tr></tbody>
@@ -2284,7 +2308,7 @@ body{-webkit-text-size-adjust:100%;}
       <div class="form-grid">
         <div class="form-field full">
           <label>Số tài khoản *</label>
-          <input type="text" id="loan_stk" placeholder="VD: 123456" autocomplete="off">
+          <input type="text" id="loan_stk" placeholder="VD: 123456" autocomplete="off" oninput="goiYTieuKhoan('loan')">
           <div class="field-hint">Gõ thẳng số tài khoản (6 ký tự), không cần có trong Danh sách KH. 1 tài khoản có thể có nhiều khoản vay với ngày đến hạn khác nhau.</div>
         </div>
         <div class="form-field">
@@ -2294,6 +2318,7 @@ body{-webkit-text-size-adjust:100%;}
             <option value="3">Margin đặc biệt (TK3)</option>
           </select>
           <div class="field-hint">Số tài khoản đầy đủ = số tài khoản (6 ký tự) + số này. Nếu ở trên đã gõ đủ 7 ký tự thì lấy theo số đã gõ.</div>
+          <div class="field-hint" id="loan_tk_hint" style="color:var(--accent-dark);font-weight:600;"></div>
         </div>
         <div class="form-field"><label>Số tiền vay (VNĐ) *</label><input type="text" id="loan_amount" placeholder="200.000.000"></div>
         <div class="form-field"><label>Ngày đến hạn *</label><input type="text" id="loan_due" placeholder="dd/mm/yyyy"></div>
@@ -2328,9 +2353,9 @@ body{-webkit-text-size-adjust:100%;}
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-field full">
-          <label>Khách hàng *</label>
-          <select id="mc_stk"></select>
-          <div class="field-hint">1 khách hàng có thể có nhiều khoản RRUB/Call Margin cùng lúc, với hạn xử lý khác nhau.</div>
+          <label>Số tài khoản *</label>
+          <input type="text" id="mc_stk" placeholder="VD: 123456" autocomplete="off" oninput="goiYTieuKhoan('mc')">
+          <div class="field-hint">Gõ thẳng số tài khoản (6 ký tự), không cần có trong Danh sách KH. 1 tài khoản có thể có nhiều khoản RRUB/Call Margin với hạn xử lý khác nhau.</div>
         </div>
         <div class="form-field">
           <label>Tiểu khoản *</label>
@@ -2338,7 +2363,8 @@ body{-webkit-text-size-adjust:100%;}
             <option value="6">Margin (TK6)</option>
             <option value="3">Margin đặc biệt (TK3)</option>
           </select>
-          <div class="field-hint">Số tài khoản đầy đủ = STK KH (6 ký tự) + số này.</div>
+          <div class="field-hint">Số tài khoản đầy đủ = số tài khoản (6 ký tự) + số này. Nếu ở trên đã gõ đủ 7 ký tự thì lấy theo số đã gõ.</div>
+          <div class="field-hint" id="mc_tk_hint" style="color:var(--accent-dark);font-weight:600;"></div>
         </div>
         <div class="form-field"><label>Số tiền cần nộp bổ sung (VNĐ)</label><input type="text" id="mc_amount" placeholder="50.000.000"></div>
         <div class="form-field"><label>Hạn xử lý *</label><input type="text" id="mc_due" placeholder="dd/mm/yyyy"></div>
@@ -2373,9 +2399,9 @@ body{-webkit-text-size-adjust:100%;}
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-field full">
-          <label>Khách hàng *</label>
-          <select id="right_stk"></select>
-          <div class="field-hint">1 khách hàng có thể có nhiều quyền mua cùng lúc (nhiều mã cổ phiếu khác nhau).</div>
+          <label>Số tài khoản *</label>
+          <input type="text" id="right_stk" placeholder="VD: 123456" autocomplete="off">
+          <div class="field-hint">Gõ thẳng số tài khoản (6 ký tự, hoặc 7 ký tự nếu kèm tiểu khoản), không cần có trong Danh sách KH. 1 tài khoản có thể có nhiều quyền mua.</div>
         </div>
         <div class="form-field"><label>Mã cổ phiếu *</label><input type="text" id="right_symbol" placeholder="VD: HPG" style="text-transform:uppercase;"></div>
         <div class="form-field"><label>Giá quyền mua (VNĐ/CP) *</label><input type="text" id="right_price" placeholder="12.000"></div>
@@ -2626,6 +2652,39 @@ let pfLoaded = false;
 function pfLevClass(p){ return p > 150 ? 'lev-hi' : p > 100 ? 'lev-mid' : p >= 40 ? 'lev-lo' : 'lev-cash'; }
 function pfTy(n){ if(!n) return '0'; const t = n/1e9; return (Math.abs(t) >= 1 ? t.toFixed(1) : (n/1e6).toFixed(0)).replace('.', ',') + (Math.abs(t) >= 1 ? ' tỷ' : ' tr'); }
 function pfNum(n){ return Math.round(n||0).toLocaleString('vi-VN'); }
+// Số đầy đủ, không rút gọn thành tỷ / triệu
+function pfGia(n){ return (Number(n)||0).toLocaleString('vi-VN', {maximumFractionDigits:2}); }          // giá: giữ phần lẻ nếu có
+function pfDau(n){ const v = Math.round(n||0); return (v>0?'+':'') + v.toLocaleString('vi-VN'); }        // lãi/lỗ có dấu
+function pfPct(p){ return (Number(p)||0).toLocaleString('vi-VN', {maximumFractionDigits:1}) + '%'; }
+function pfInd(on, dir){ return `<span class="sort-ind ${on?'on':''}">${on ? (dir===1?'↑':'↓') : '↕'}</span>`; }
+// Chiều cao phần phía trên bảng, để khung bảng vừa khít màn hình và phần trên luôn đứng yên
+function pfSyncTop(){
+  try{
+    const w = document.querySelector('#view-portfolio .pf-pane.on > .panel > .table-wrap');
+    if(!w || !w.offsetParent) return;
+    const top = w.getBoundingClientRect().top + (window.scrollY || 0);
+    document.documentElement.style.setProperty('--pf-top', Math.round(top) + 'px');
+  }catch(e){}
+}
+window.addEventListener('resize', pfSyncTop);
+// Sắp xếp bảng con (chi tiết từng khách / từng mã) ngay trên màn hình
+function pfMiniSort(th){
+  const table = th.closest('table'); if(!table) return;
+  const idx = Array.prototype.indexOf.call(th.parentNode.children, th);
+  const dir = (table.dataset.si === String(idx)) ? -Number(table.dataset.sd || -1) : (th.dataset.t === 's' ? 1 : -1);
+  table.dataset.si = idx; table.dataset.sd = dir;
+  const tb = table.tBodies[0];
+  const rows = Array.from(tb.rows);
+  const val = r => { const c = r.cells[idx]; return c ? (c.dataset.v !== undefined ? c.dataset.v : c.textContent.trim()) : ''; };
+  rows.sort((a,b)=>{
+    const x = val(a), y = val(b);
+    if(th.dataset.t === 's') return dir * String(x).localeCompare(String(y), 'vi');
+    return dir * ((Number(x)||0) - (Number(y)||0));
+  });
+  rows.forEach(r => tb.appendChild(r));
+  Array.from(th.parentNode.children).forEach((h,k)=>{ const sp = h.querySelector('.sort-ind'); if(sp){ sp.className = 'sort-ind' + (k===idx?' on':''); sp.textContent = k===idx ? (dir===1?'↑':'↓') : '↕'; } });
+}
+function pfMiniTh(label, cls, kieu){ return `<th class="${(cls||'')} pf-sort" data-t="${kieu||'n'}" onclick="pfMiniSort(this)">${label}<span class="sort-ind">↕</span></th>`; }
 function pfTriệu(n){ return (n>=0?'+':'') + Math.round(n/1e6).toLocaleString('vi-VN') + ' tr'; }
 
 function pfTab(i, el){
@@ -2633,7 +2692,7 @@ function pfTab(i, el){
   document.querySelectorAll('#view-portfolio .pf-tabbtn').forEach(b=>b.classList.remove('on'));
   el.classList.add('on');
   if(i===2) renderPfOverview();
-  setTimeout(()=>{ try{ syncStickyOffsets(); }catch(e){} }, 0);
+  setTimeout(()=>{ try{ syncStickyOffsets(); pfSyncTop(); }catch(e){} }, 0);
 }
 
 async function loadPortfolio(force){
@@ -2669,6 +2728,7 @@ async function loadPortfolio(force){
       topVal: Number(r.gia_tri_ma_nang) || 0
     };
   });
+  pfRows.forEach(r => { r.topPct = r.nav ? r.topVal / r.nav * 100 : 0; });
   pfSyms = (sRes.data||[]).map(r => ({
     s: r.symbol,
     soKh: Number(r.so_kh)||0,
@@ -2687,10 +2747,10 @@ async function renderPortfolio(){
   // thẻ số
   const tong = pfRows.reduce((t,r)=>t+r.val, 0);
   const hasData = pfRows.length > 0;
-  document.getElementById('pfTotalVal').textContent = hasData ? pfTy(tong) : '—';
+  document.getElementById('pfTotalVal').textContent = hasData ? pfNum(tong) : '—';
   document.getElementById('pfSymCount').textContent = hasData ? pfSyms.length : '—';
   const levs = pfRows.filter(r=>r.nav>0).map(r=>r.lev);
-  document.getElementById('pfAvgLev').textContent = levs.length ? Math.round(levs.reduce((a,b)=>a+b,0)/levs.length) + '%' : '—';
+  document.getElementById('pfAvgLev').textContent = levs.length ? pfPct(levs.reduce((a,b)=>a+b,0)/levs.length) : '—';
   document.getElementById('pfHiLev').textContent = hasData ? pfRows.filter(r=>r.lev>150).length : '—';
   document.getElementById('pfCash').textContent  = hasData ? pfRows.filter(r=>r.lev<40).length : '—';
   const ngay = pfRows.map(r=>r.capNhat).filter(Boolean).sort().pop();
@@ -2704,10 +2764,21 @@ async function renderPortfolio(){
   }
   renderPfCustomers();
   renderPfSymbols();
+  setTimeout(pfSyncTop, 0);
 }
 
+const PF_CUST_COLS = [
+  ['code','Mã KH','','s'], ['room','Room','','s'], ['mg','ID QL','','s'],
+  ['nav','NAV ròng','r','n'], ['val','Giá trị CP','r','n'], ['lev','CP / NAV','r','n'],
+  ['soMa','Số mã','c','n'], ['topSym','Mã nặng nhất','','s'], ['pnl','Lãi/lỗ','r','n']
+];
+function renderPfCustHead(){
+  const h = document.getElementById('pfCustHead'); if(!h) return;
+  h.innerHTML = '<tr>' + PF_CUST_COLS.map(c=>`<th class="${c[2]} pf-sort" onclick="pfSort('${c[0]}')">${c[1]}${pfInd(pfSortKey===c[0], pfSortDir)}</th>`).join('') + '</tr>';
+}
 function pfSort(k){
-  if(pfSortKey === k) pfSortDir = -pfSortDir; else { pfSortKey = k; pfSortDir = -1; }
+  if(pfSortKey === k) pfSortDir = -pfSortDir;
+  else { pfSortKey = k; pfSortDir = (PF_CUST_COLS.find(c=>c[0]===k)||[])[3] === 's' ? 1 : -1; }
   renderPfCustomers();
 }
 function pfFilteredCustomers(){
@@ -2721,11 +2792,12 @@ function pfFilteredCustomers(){
     (!lv || pfLevClass(r.lev) === 'lev-' + lv)
   ).sort((a,b)=>{
     const x = a[pfSortKey], y = b[pfSortKey];
-    if(typeof x === 'string') return pfSortDir * String(x).localeCompare(String(y));
+    if(typeof x === 'string') return pfSortDir * String(x).localeCompare(String(y), 'vi');
     return pfSortDir * ((x||0) - (y||0));
   });
 }
 function renderPfCustomers(){
+  renderPfCustHead();
   const list = pfFilteredCustomers();
   document.getElementById('pfCustCount').textContent = list.length ? (list.length + ' khách') : '';
   const tb = document.getElementById('pfCustBody');
@@ -2737,12 +2809,12 @@ function renderPfCustomers(){
   if(!list.length){ tb.innerHTML = `<tr><td colspan="9" style="padding:30px;text-align:center;color:var(--text-muted);">Không có khách nào khớp bộ lọc.</td></tr>`; return; }
   tb.innerHTML = list.map(r=>`
     <tr class="pf-click" onclick="pfToggleCust('${escJs(r.key)}')">
-      <td class="code">${esc(r.code)}${r.chuaKhop ? ' <span title="Mã KH này chưa có trong Danh sách khách hàng, nên không có NAV và Room" style="color:var(--amber);font-weight:700;">⚠</span>' : ''}</td><td>${esc(r.room)}</td><td>${esc(r.mg)}</td>
-      <td class="r num">${pfTy(r.nav)}</td><td class="r num">${pfTy(r.val)}</td>
-      <td class="r"><span class="lev ${pfLevClass(r.lev)}">${Math.round(r.lev)}%</span></td>
+      <td class="code"><span class="cp-stt" title="Bấm để copy mã KH" onclick="event.stopPropagation();copyStk('${escJs(r.code)}')">${esc(r.code)}</span>${r.chuaKhop ? ' <span title="Mã KH này chưa có trong Danh sách khách hàng, nên không có NAV và Room" style="color:var(--amber);font-weight:700;">⚠</span>' : ''}</td><td>${esc(r.room)}</td><td>${esc(r.mg)}</td>
+      <td class="r num">${pfNum(r.nav)}</td><td class="r num">${pfNum(r.val)}</td>
+      <td class="r"><span class="lev ${pfLevClass(r.lev)}">${pfPct(r.lev)}</span></td>
       <td class="c">${r.soMa}</td>
-      <td id="pfTop_${esc(r.key)}">${r.topSym ? `<span class="pf-sym">${esc(r.topSym)}</span> <span style="color:var(--text-muted);">${r.nav?Math.round(r.topVal/r.nav*100):0}%</span>` : '<span style="color:var(--text-muted);">—</span>'}</td>
-      <td class="r num" style="color:${r.pnl>=0?'var(--green)':'var(--red)'};">${pfTriệu(r.pnl)}</td>
+      <td id="pfTop_${esc(r.key)}">${r.topSym ? `<span class="pf-sym">${esc(r.topSym)}</span> <span style="color:var(--text-muted);">${pfPct(r.topPct)}</span>` : '<span style="color:var(--text-muted);">—</span>'}</td>
+      <td class="r num" style="color:${r.pnl>=0?'var(--green)':'var(--red)'};">${pfDau(r.pnl)}</td>
     </tr>
     <tr id="pfSub_${esc(r.key)}" style="display:none;"><td colspan="9" class="pf-subrow"><div class="pf-subwrap" id="pfSubBody_${esc(r.key)}">Đang tải…</div></td></tr>`).join('');
 }
@@ -2763,12 +2835,12 @@ async function pfToggleCust(id){
     if(error){ box.innerHTML = '<span style="color:var(--red);">Lỗi: ' + escHtml(error.message) + '</span>'; return; }
     pfDetail[id] = data || [];
   }
-  const cust = pfRows.find(r=>r.id===id) || {nav:0};
+  const cust = pfRows.find(r=>r.key===id) || {nav:0};   // tìm theo mã KH (dòng nạp từ file không có customer_id)
   const holds = pfDetail[id].slice().sort((a,b)=>(b.quantity*b.market_price)-(a.quantity*a.market_price));
   if(holds.length){
     const top = holds[0];
     const cell = document.getElementById('pfTop_' + id);
-    if(cell) cell.innerHTML = `<span class="pf-sym">${esc(top.symbol)}</span> <span style="color:var(--text-muted);">${cust.nav?Math.round(top.quantity*top.market_price/cust.nav*100):0}%</span>`;
+    if(cell) cell.innerHTML = `<span class="pf-sym">${esc(top.symbol)}</span> <span style="color:var(--text-muted);">${pfPct(cust.nav ? top.quantity*top.market_price/cust.nav*100 : 0)}</span>`;
   }
   const byTk = {};
   holds.forEach(h => { (byTk[h.sub_account] = byTk[h.sub_account] || []).push(h); });
@@ -2776,29 +2848,48 @@ async function pfToggleCust(id){
   box.innerHTML = Object.keys(byTk).sort().map(tk => `
     <div class="pf-tk">${nhan[tk] || ('Tiểu khoản ' + esc(tk))}</div>
     <table class="mini-table"><thead><tr>
-      <th>Mã</th><th class="r">Khối lượng</th><th class="r">Giá vốn</th><th class="r">Giá hiện tại</th>
-      <th class="r">Giá trị</th><th class="r">Lãi/lỗ</th><th class="r">% trên NAV</th>
+      ${pfMiniTh('Mã','','s')}${pfMiniTh('Khối lượng','r')}${pfMiniTh('Giá vốn','r')}${pfMiniTh('Giá hiện tại','r')}
+      ${pfMiniTh('Giá trị','r')}${pfMiniTh('Lãi/lỗ','r')}${pfMiniTh('% trên NAV','r')}
     </tr></thead><tbody>
     ${byTk[tk].map(h=>{
       const val = h.quantity * (h.market_price||0);
       const pnl = h.quantity * ((h.market_price||0) - (h.avg_cost||0));
       const pct = cust.nav ? val / cust.nav * 100 : 0;
       return `<tr>
-        <td><span class="pf-sym">${esc(h.symbol)}</span></td>
-        <td class="r num">${pfNum(h.quantity)}</td>
-        <td class="r num">${pfNum(h.avg_cost)}</td>
-        <td class="r num">${pfNum(h.market_price)}</td>
-        <td class="r num">${pfTy(val)}</td>
-        <td class="r num" style="color:${pnl>=0?'var(--green)':'var(--red)'};">${pfTriệu(pnl)}</td>
-        <td class="r"><div class="pf-minibar"><span class="mb"><i style="width:${Math.min(100,pct)}%"></i></span><b>${Math.round(pct)}%</b></div></td>
+        <td data-v="${esc(h.symbol)}"><span class="pf-sym">${esc(h.symbol)}</span></td>
+        <td class="r num" data-v="${h.quantity||0}">${pfNum(h.quantity)}</td>
+        <td class="r num" data-v="${h.avg_cost||0}">${pfGia(h.avg_cost)}</td>
+        <td class="r num" data-v="${h.market_price||0}">${pfGia(h.market_price)}</td>
+        <td class="r num" data-v="${val}">${pfNum(val)}</td>
+        <td class="r num" data-v="${pnl}" style="color:${pnl>=0?'var(--green)':'var(--red)'};">${pfDau(pnl)}</td>
+        <td class="r" data-v="${pct}"><div class="pf-minibar"><span class="mb"><i style="width:${Math.min(100,pct)}%"></i></span><b>${pfPct(pct)}</b></div></td>
       </tr>`;
     }).join('')}
     </tbody></table>`).join('') || '<span style="color:var(--text-muted);">Khách này chưa có danh mục.</span>';
 }
 
-function renderPfSymbols(){
+const PF_SYM_COLS = [
+  ['s','Mã CK','','s'], ['soKh','Số KH cầm','r','n'], ['kl','Tổng khối lượng','r','n'], ['val','Tổng giá trị','r','n'],
+  ['tk1','TK 1','r','n'], ['tk3','TK 3','r','n'], ['tk6','TK 6','r','n'], ['mg','% nằm ở margin','r','n']
+];
+let pfSymSortKey = 'val', pfSymSortDir = -1;
+function pfSymSort(k){
+  if(pfSymSortKey === k) pfSymSortDir = -pfSymSortDir;
+  else { pfSymSortKey = k; pfSymSortDir = k === 's' ? 1 : -1; }
+  renderPfSymbols();
+}
+function pfSymList(){
   const q = (document.getElementById('pfSymSearch').value||'').trim().toUpperCase();
-  const list = pfSyms.filter(x => !q || x.s.toUpperCase().includes(q));
+  return pfSyms.filter(x => !q || x.s.toUpperCase().includes(q)).sort((a,b)=>{
+    const x = a[pfSymSortKey], y = b[pfSymSortKey];
+    if(typeof x === 'string') return pfSymSortDir * x.localeCompare(String(y), 'vi');
+    return pfSymSortDir * ((x||0) - (y||0));
+  });
+}
+function renderPfSymbols(){
+  const h = document.getElementById('pfSymHead');
+  if(h) h.innerHTML = '<tr>' + PF_SYM_COLS.map(c=>`<th class="${c[2]} pf-sort" onclick="pfSymSort('${c[0]}')">${c[1]}${pfInd(pfSymSortKey===c[0], pfSymSortDir)}</th>`).join('') + '</tr>';
+  const list = pfSymList();
   document.getElementById('pfSymCount2').textContent = list.length ? (list.length + ' mã') : '';
   const tb = document.getElementById('pfSymBody');
   if(!pfSyms.length){
@@ -2808,9 +2899,9 @@ function renderPfSymbols(){
   tb.innerHTML = list.map(x=>`
     <tr class="pf-click" onclick="pfToggleSym('${escJs(x.s)}')">
       <td><span class="pf-sym">${esc(x.s)}</span></td>
-      <td class="r num">${x.soKh}</td><td class="r num">${pfNum(x.kl)}</td><td class="r num">${pfTy(x.val)}</td>
+      <td class="r num">${x.soKh}</td><td class="r num">${pfNum(x.kl)}</td><td class="r num">${pfNum(x.val)}</td>
       <td class="r num">${pfNum(x.tk1)}</td><td class="r num">${pfNum(x.tk3)}</td><td class="r num">${pfNum(x.tk6)}</td>
-      <td class="r"><span class="lev ${x.mg>70?'lev-hi':x.mg>45?'lev-mid':'lev-lo'}">${Math.round(x.mg)}%</span></td>
+      <td class="r"><span class="lev ${x.mg>70?'lev-hi':x.mg>45?'lev-mid':'lev-lo'}">${pfPct(x.mg)}</span></td>
     </tr>
     <tr id="pfSymSub_${esc(x.s)}" style="display:none;"><td colspan="8" class="pf-subrow"><div class="pf-subwrap" id="pfSymBody_${esc(x.s)}">Đang tải…</div></td></tr>`).join('');
 }
@@ -2824,9 +2915,9 @@ async function pfToggleSym(sym){
   const box = document.getElementById('pfSymBody_' + sym);
   const { data, error } = await sb.from('portfolio').select('*').eq('symbol', sym).gt('quantity', 0);
   if(error){ box.innerHTML = '<span style="color:var(--red);">Lỗi: ' + escHtml(error.message) + '</span>'; return; }
-  const byId = {}; pfRows.forEach(r => byId[r.id] = r);
+  const byId = {}, byKh = {}; pfRows.forEach(r => { if(r.id) byId[r.id] = r; if(r.kh) byKh[r.kh] = r; });
   const list = (data||[]).map(h=>{
-    const c = byId[h.customer_id] || {code:'—',room:'—',nav:0,lev:0};
+    const c = byKh[h.kh_code] || byId[h.customer_id] || {code:h.kh_code||'—',room:'—',nav:0,lev:0};
     const val = h.quantity * (h.market_price||0);
     return { c, tk:h.sub_account, qty:h.quantity, val, pct: c.nav ? val/c.nav*100 : 0 };
   }).sort((a,b)=>b.val-a.val);
@@ -2837,13 +2928,13 @@ async function pfToggleSym(sym){
       <button class="btn btn-secondary btn-sm" onclick="pfCopyList('${escJs(sym)}')">📋 Copy ${list.length} mã KH</button>
     </div>
     <table class="mini-table"><thead><tr>
-      <th>Mã KH</th><th>Room</th><th class="c">TK</th><th class="r">Khối lượng</th><th class="r">Giá trị</th><th class="r">% trên NAV</th><th class="r">Đòn bẩy</th>
+      ${pfMiniTh('Mã KH','','s')}${pfMiniTh('Room','','s')}${pfMiniTh('TK','c')}${pfMiniTh('Khối lượng','r')}${pfMiniTh('Giá trị','r')}${pfMiniTh('% trên NAV','r')}${pfMiniTh('Đòn bẩy','r')}
     </tr></thead><tbody>
     ${list.slice(0,200).map(x=>`<tr>
-      <td class="code">${esc(x.c.code)}</td><td>${esc(x.c.room)}</td><td class="c">${esc(x.tk)}</td>
-      <td class="r num">${pfNum(x.qty)}</td><td class="r num">${pfTy(x.val)}</td>
-      <td class="r num">${Math.round(x.pct)}%</td>
-      <td class="r"><span class="lev ${pfLevClass(x.c.lev)}">${Math.round(x.c.lev)}%</span></td>
+      <td class="code"><span class="cp-stt" title="Bấm để copy mã KH" onclick="copyStk('${escJs(x.c.code)}')">${esc(x.c.code)}</span></td><td>${esc(x.c.room)}</td><td class="c" data-v="${esc(x.tk)}">${esc(x.tk)}</td>
+      <td class="r num" data-v="${x.qty||0}">${pfNum(x.qty)}</td><td class="r num" data-v="${x.val}">${pfNum(x.val)}</td>
+      <td class="r num" data-v="${x.pct}">${pfPct(x.pct)}</td>
+      <td class="r" data-v="${x.c.lev||0}"><span class="lev ${pfLevClass(x.c.lev)}">${pfPct(x.c.lev)}</span></td>
     </tr>`).join('')}
     </tbody></table>
     ${list.length>200?'<div class="field-hint" style="margin-top:6px;">Hiện 200 khách nắm nhiều nhất. Bấm Copy để lấy đủ '+list.length+' mã.</div>':''}`;
@@ -2857,9 +2948,9 @@ function pfCopyCodes(){
 }
 
 function renderPfOverview(){
-  const byVal = pfSyms.slice(0,10), mx = byVal.length ? byVal[0].val : 1;
+  const byVal = pfSyms.slice().sort((a,b)=>b.val-a.val).slice(0,10), mx = byVal.length ? (byVal[0].val || 1) : 1;
   document.getElementById('pfTopValue').innerHTML = byVal.length ? byVal.map(x=>`
-    <div class="pf-hbar"><div class="t">${esc(x.s)}</div><div class="b"><i style="width:${x.val/mx*100}%"></i></div><div class="v">${pfTy(x.val)}</div></div>`).join('')
+    <div class="pf-hbar"><div class="t">${esc(x.s)}</div><div class="b"><i style="width:${x.val/mx*100}%"></i></div><div class="v">${pfNum(x.val)}</div></div>`).join('')
     : '<div class="field-hint">Chưa có dữ liệu.</div>';
   const byCount = pfSyms.slice().sort((a,b)=>b.soKh-a.soKh).slice(0,10), mc = byCount.length ? byCount[0].soKh : 1;
   document.getElementById('pfTopCount').innerHTML = byCount.length ? byCount.map(x=>`
@@ -2877,22 +2968,22 @@ function renderPfOverview(){
     <div class="b"><i style="width:${d[1]/dmx*100}%;background:${d[2]}"></i></div>
     <div style="width:70px;text-align:right;font-weight:600;">${d[1]} KH</div></div>`).join('');
   document.getElementById('pfTopCust').innerHTML = pfRows.slice().sort((a,b)=>b.val-a.val).slice(0,10).map(r=>`
-    <tr><td class="code">${esc(r.code)}</td><td>${esc(r.room)}</td><td class="r num">${pfTy(r.nav)}</td>
-    <td class="r num">${pfTy(r.val)}</td><td class="r"><span class="lev ${pfLevClass(r.lev)}">${Math.round(r.lev)}%</span></td>
-    <td>${r.topSym ? `<span class="pf-sym">${esc(r.topSym)}</span> <span style="color:var(--text-muted);">${r.nav?Math.round(r.topVal/r.nav*100):0}%</span>` : (r.soMa+' mã')}</td></tr>`).join('') || '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--text-muted);">Chưa có dữ liệu.</td></tr>';
+    <tr><td class="code"><span class="cp-stt" title="Bấm để copy mã KH" onclick="copyStk('${escJs(r.code)}')">${esc(r.code)}</span></td><td>${esc(r.room)}</td><td class="r num">${pfNum(r.nav)}</td>
+    <td class="r num">${pfNum(r.val)}</td><td class="r"><span class="lev ${pfLevClass(r.lev)}">${pfPct(r.lev)}</span></td>
+    <td>${r.topSym ? `<span class="pf-sym">${esc(r.topSym)}</span> <span style="color:var(--text-muted);">${pfPct(r.topPct)}</span>` : (r.soMa+' mã')}</td></tr>`).join('') || '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--text-muted);">Chưa có dữ liệu.</td></tr>';
 }
 
 function pfExportCustomers(){
   const list = pfFilteredCustomers();
   if(!list.length){ showToast('Không có dữ liệu để xuất'); return; }
-  const rows = list.map(r=>[r.code, r.room, r.mg, r.nav, r.val, Math.round(r.lev), r.soMa, Math.round(r.pnl)]);
+  const rows = list.map(r=>[r.code, r.room, r.mg, r.nav, r.val, Math.round(r.lev*10)/10, r.soMa, Math.round(r.pnl)]);
   const ws = XLSX.utils.aoa_to_sheet([['Mã KH','Room','ID QL','NAV ròng','Giá trị CP','CP/NAV (%)','Số mã','Lãi/lỗ'], ...rows]);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Danh muc theo KH');
   XLSX.writeFile(wb, `Danh_muc_theo_KH_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 function pfExportSymbols(){
   if(!pfSyms.length){ showToast('Không có dữ liệu để xuất'); return; }
-  const rows = pfSyms.map(x=>[x.s, x.soKh, x.kl, x.val, x.tk1, x.tk3, x.tk6, Math.round(x.mg)]);
+  const rows = pfSymList().map(x=>[x.s, x.soKh, x.kl, x.val, x.tk1, x.tk3, x.tk6, Math.round(x.mg*10)/10]);
   const ws = XLSX.utils.aoa_to_sheet([['Mã CK','Số KH cầm','Tổng KL','Tổng giá trị','TK 1','TK 3','TK 6','% margin'], ...rows]);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Danh muc theo ma');
   XLSX.writeFile(wb, `Danh_muc_theo_ma_${new Date().toISOString().slice(0,10)}.xlsx`);
@@ -3453,6 +3544,7 @@ async function _pfDocFile(file){
 /* ---------- mở / đóng ---------- */
 function openPfImport(){
   document.getElementById('pfImpOverlay').classList.add('active');
+  const _nd = document.getElementById('pfImpNgayDm'); if(_nd && !_nd.value) _nd.value = todayDdMmYyyy();
   pfImpTab(0);
 }
 function closePfImport(){
@@ -3598,8 +3690,27 @@ async function pfImpGhiDanhMuc(){
   if(_pfImpRunning) return;
   const p = _pfImpDm;
   if(!p || !p.data.length){ alert('Chưa có dữ liệu. Hãy chọn lại file.'); return; }
+  const ngayStr = (document.getElementById('pfImpNgayDm').value || '').trim();
+  const ngayD = parseDdMmYyyy(ngayStr);
+  if(!ngayD){ alert('Hãy điền "Danh mục chốt ngày" dạng dd/mm/yyyy.\n\nĐây là ngày của số liệu trong file, để hệ thống biết giao dịch ngày nào đã nằm sẵn trong danh mục.'); return; }
+  const ngayChot = toDbDate(ngayStr);
+  if(ngayChot > toDbDate(todayDdMmYyyy())){ alert('Ngày chốt không thể sau hôm nay.'); return; }
+  const maKh = Array.from(new Set(p.data.map(r=>r.kh_code)));
+  // Có giao dịch nào SAU ngày chốt đã được cộng trừ cho các khách này chưa? Thay danh mục sẽ làm mất phần đó.
+  let gdSau = [];
+  try{
+    for(let i = 0; i < maKh.length; i += 50){
+      const { data, error } = await sb.from('portfolio_trades').select('ngay_gd,kh_code').gt('ngay_gd', ngayChot).in('kh_code', maKh.slice(i, i+50)).limit(1000);
+      if(error) throw error;
+      gdSau = gdSau.concat(data || []);
+    }
+  }catch(e){ alert('Không kiểm tra được giao dịch đã nạp: ' + (e.message||e)); return; }
+  const ngaySau = Array.from(new Set(gdSau.map(x=>x.ngay_gd))).sort();
   if(!confirm('Thay danh mục của ' + p.capKh.length + ' cặp khách–tiểu khoản bằng ' + p.data.length + ' dòng trong file?\n\n'
-    + 'Danh mục cũ của đúng những khách này sẽ bị thay hoàn toàn. Khách không có trong file giữ nguyên.')) return;
+    + 'Danh mục chốt ngày: ' + ngayStr + '\n'
+    + 'Danh mục cũ của đúng những khách này sẽ bị thay hoàn toàn. Khách không có trong file giữ nguyên.'
+    + (ngaySau.length ? '\n\n⚠ Các khách này đã có giao dịch ngày ' + ngaySau.map(fromDbDate).join(', ') + ' (sau ngày chốt) được cộng trừ trước đó. '
+        + 'Thay danh mục sẽ làm mất phần cộng trừ đó — sau khi nạp xong, hãy hoàn tác rồi nạp lại file giao dịch các ngày này.' : ''))) return;
 
   _pfImpRunning = true;
   document.getElementById('pfImpBtnDm').disabled = true;
@@ -3619,7 +3730,7 @@ async function pfImpGhiDanhMuc(){
     const homNay = new Date().toISOString().slice(0,10);
     for(let i = 0; i < p.data.length; i += PF_WRITE_BATCH){
       const lo = p.data.slice(i, i + PF_WRITE_BATCH).map(r=>{
-        const o = Object.assign({}, r); delete o.lineNo; o.updated_at = homNay; return o;
+        const o = Object.assign({}, r); delete o.lineNo; o.updated_at = homNay; o.ngay_chot = ngayChot; return o;
       });
       const { error } = await sb.from('portfolio').insert(lo);
       if(error){ loi += lo.length; _pfLog('pfImpLogDm', '&nbsp;&nbsp;lỗi lô ' + (i/PF_WRITE_BATCH+1) + ': ' + escHtml(error.message), '#B3261E'); }
@@ -3627,13 +3738,13 @@ async function pfImpGhiDanhMuc(){
       _pfBar(40 + (i/p.data.length)*60, (xong+loi) + ' / ' + p.data.length + ' dòng');
     }
     await sb.from('portfolio_import_batches').insert({
-      batch_id: batchId, loai:'danh_muc', ngay_gd:null, ten_file:p.tenFile,
+      batch_id: batchId, loai:'danh_muc', ngay_gd:ngayChot, ten_file:p.tenFile,
       so_dong: xong, so_kh: new Set(p.data.map(r=>r.kh_code)).size,
       snapshot: [], created_by: currentUserEmail
     });
     _pfBar(100, 'Xong');
     if(loi) _pfLog('pfImpLogDm', '<b>Xong nhưng có lỗi.</b> Ghi được ' + xong + ', lỗi ' + loi + ' dòng.', '#B3261E');
-    else    _pfLog('pfImpLogDm', '<b>✓ Đã nạp ' + xong + ' dòng danh mục.</b>', '#1E7F43');
+    else    _pfLog('pfImpLogDm', '<b>✓ Đã nạp ' + xong + ' dòng danh mục, chốt ngày ' + escHtml(ngayStr) + '.</b> Giao dịch từ ngày sau đó mới được cộng trừ cho các khách này.', '#1E7F43');
   }catch(e){
     _pfLog('pfImpLogDm', '<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
   }finally{
@@ -3725,12 +3836,16 @@ async function pfImpChonGiaoDich(input){
     let hienCo = [];
     for(let i = 0; i < maList.length; i += 50){
       const { data, error } = await sb.from('portfolio')
-        .select('id,kh_code,sub_account,symbol,quantity,avg_cost,market_price')
+        .select('id,kh_code,sub_account,symbol,quantity,avg_cost,market_price,ngay_chot')
         .in('kh_code', maList.slice(i, i+50));
       if(error) throw error;
       hienCo = hienCo.concat(data || []);
     }
     const theoKey = new Map(hienCo.map(r=>[r.kh_code+'|'+r.sub_account+'|'+r.symbol, r]));
+    // ngày chốt danh mục của từng khách (lấy ngày mới nhất trong các dòng của khách đó)
+    const chotKh = new Map();
+    hienCo.forEach(r=>{ if(r.ngay_chot && (!chotKh.get(r.kh_code) || r.ngay_chot > chotKh.get(r.kh_code))) chotKh.set(r.kh_code, r.ngay_chot); });
+    const boQuaChot = [];
 
     // áp dụng thử
     const ketQua = new Map();   // key -> {row, moi:bool}
@@ -3740,6 +3855,12 @@ async function pfImpChonGiaoDich(input){
     tr.sort((a,b)=> a.ngay.localeCompare(b.ngay) || (a.stt||0) - (b.stt||0));
     for(const t of tr){
       const key = t.kh_code + '|' + t.sub_account + '|' + t.symbol;
+      const chot = chotKh.get(t.kh_code);
+      if(chot && t.ngay <= chot){                      // đã nằm sẵn trong danh mục gốc -> không cộng trừ
+        boQuaChot.push({lineNo:t.lineNo, key, ngay:t.ngay, chot});
+        t._boQua = true;
+        continue;
+      }
       if(!daChup.has(key)){
         daChup.add(key);
         const cu = theoKey.get(key);
@@ -3751,9 +3872,9 @@ async function pfImpChonGiaoDich(input){
       if(!st){
         const cu = theoKey.get(key);
         st = cu
-          ? {moi:false, id:cu.id, kh_code:cu.kh_code, sub_account:cu.sub_account, symbol:cu.symbol,
+          ? {moi:false, id:cu.id, kh_code:cu.kh_code, sub_account:cu.sub_account, symbol:cu.symbol, ngay_chot:cu.ngay_chot || chot || null,
              quantity:Number(cu.quantity)||0, avg_cost:Number(cu.avg_cost)||0, market_price:Number(cu.market_price)||0}
-          : {moi:true, kh_code:t.kh_code, sub_account:t.sub_account, symbol:t.symbol,
+          : {moi:true, kh_code:t.kh_code, sub_account:t.sub_account, symbol:t.symbol, ngay_chot:chot || null,
              quantity:0, avg_cost:0, market_price:0};
         ketQua.set(key, st);
       }
@@ -3780,7 +3901,11 @@ async function pfImpChonGiaoDich(input){
 
     _pfLog('pfImpLogGd', 'Đọc được <b>' + tr.length + '</b> dòng giao dịch, ngày: <b>' + ngayList.join(', ') + '</b>');
     _pfLog('pfImpLogGd', 'Giá trong file ghi bằng <b>' + (he === 1000 ? 'nghìn đồng' : 'đồng') + '</b>' + (chac ? ' (khớp với cột GT mua/bán)' : ' — <b>không đối chiếu được</b>, bạn xem kỹ'), chac ? '' : '#9A6B00');
-    _pfLog('pfImpLogGd', 'Ảnh hưởng tới <b>' + rowsGhi.length + '</b> dòng danh mục của <b>' + new Set(tr.map(t=>t.kh_code)).size + '</b> khách.');
+    if(boQuaChot.length){
+      const khBo = new Set(boQuaChot.map(x=>x.key.split('|')[0])).size;
+      _pfLog('pfImpLogGd', '<b>Không cộng trừ ' + boQuaChot.length + ' giao dịch của ' + khBo + ' khách</b> vì ngày giao dịch bằng hoặc trước ngày chốt danh mục của khách đó (danh mục đã tính sẵn).', '#9A6B00');
+    }
+    _pfLog('pfImpLogGd', 'Sẽ cộng trừ <b>' + apDung.length + '</b> giao dịch, ảnh hưởng tới <b>' + rowsGhi.length + '</b> dòng danh mục của <b>' + new Set(apDung.map(t=>t.kh_code)).size + '</b> khách.');
     if(ngayTrung.length){
       _pfLog('pfImpLogGd', '<b>⚠ Ngày ' + ngayTrung.join(', ') + ' đã được nạp trước đó.</b> Nạp tiếp sẽ cộng trừ thêm một lần nữa. Hãy vào tab Lịch sử hoàn tác lần nạp cũ trước.', '#B3261E');
     }
@@ -3791,12 +3916,19 @@ async function pfImpChonGiaoDich(input){
         ' : KL ' + _pfFN(cu ? cu.quantity : 0) + ' → <b>' + _pfFN(r.quantity) + '</b>' +
         ' · giá vốn ' + _pfFM(cu ? cu.avg_cost : 0) + ' → <b>' + _pfFM(r.avg_cost) + '</b>' + (r.moi ? '  (mã mới)' : ''));
     });
+    _pfKe('pfImpLogGd', 'Không cộng trừ vì đã nằm trong danh mục gốc', boQuaChot,
+      it => 'dòng ' + it.lineNo + ': ' + escHtml(it.key) + ' — GD ngày ' + fromDbDate(it.ngay) + ', danh mục chốt ngày ' + fromDbDate(it.chot), '#9A6B00');
     _pfKe('pfImpLogGd', 'Bán nhiều hơn số đang có — KHÔNG ghi những dòng này', banQua,
       it => 'dòng ' + it.lineNo + ': ' + escHtml(it.key) + ' đang có ' + _pfFN(it.dangCo) + ', bán ' + _pfFN(it.ban), '#B3261E');
     _pfKe('pfImpLogGd', 'Mã chưa có trong danh mục — sẽ thêm mới', themMoi,
       it => 'dòng ' + it.lineNo + ': ' + escHtml(it.key) + ' mua ' + _pfFN(it.kl) + ' @ ' + _pfFM(it.gia), '#9A6B00');
     _pfKe('pfImpLogGd', 'Dòng bỏ qua', loi, it => 'dòng ' + it.lineNo + ': ' + it.ly + ' — ' + escHtml(it.v), '#B3261E');
     _pfLog('pfImpLogGd', '—');
+    if(!apDung.length){
+      _pfLog('pfImpLogGd', '<b>Không có giao dịch nào cần cộng trừ.</b> Không ghi gì vào hệ thống.', '#9A6B00');
+      _pfImpGd = null; _pfBar(0, '');
+      return;
+    }
     _pfLog('pfImpLogGd', 'Bấm <b>Ghi vào hệ thống</b> để áp dụng ' + apDung.length + ' giao dịch. Lần nạp này hoàn tác được.');
     document.getElementById('pfImpBtnGd').style.display = 'inline-block';
     _pfBar(0, apDung.length + ' giao dịch sẵn sàng');
@@ -3833,6 +3965,7 @@ async function pfImpGhiGiaoDich(){
     const payload = p.rowsGhi.map(r=>({
       kh_code:r.kh_code, sub_account:r.sub_account, symbol:r.symbol,
       quantity:r.quantity, avg_cost:r.avg_cost, market_price:r.market_price || null,
+      ngay_chot: r.ngay_chot || null,
       updated_at: homNay
     }));
     for(let i = 0; i < payload.length; i += PF_WRITE_BATCH){
@@ -3872,6 +4005,37 @@ async function pfImpGhiGiaoDich(){
 }
 
 /* ================= LỊCH SỬ & HOÀN TÁC ================= */
+/* Xoá sạch dữ liệu của mục Danh mục KH (dùng khi dữ liệu mới là kiểm thử). Chỉ Owner.
+   Chỉ đụng 3 bảng: portfolio, portfolio_trades, portfolio_import_batches. Danh sách KH, NAV, khoản vay… không liên quan. */
+async function pfXoaHet(){
+  if(currentRole !== 'owner'){ alert('Chỉ Owner mới xoá được.'); return; }
+  if(_pfImpRunning) return;
+  let n1 = 0, n2 = 0, n3 = 0;
+  try{
+    const dem = async t => { const { count, error } = await sb.from(t).select('*', {count:'exact', head:true}); if(error) throw error; return count || 0; };
+    n1 = await dem('portfolio'); n2 = await dem('portfolio_trades'); n3 = await dem('portfolio_import_batches');
+  }catch(e){ alert('Không đếm được dữ liệu: ' + (e.message||e)); return; }
+  if(!(n1 + n2 + n3)){ showToast('Mục Danh mục KH đang trống, không có gì để xoá.'); return; }
+  const go = prompt('XOÁ TOÀN BỘ dữ liệu mục Danh mục KH:\n'
+    + '  • ' + n1 + ' dòng danh mục\n  • ' + n2 + ' dòng giao dịch\n  • ' + n3 + ' lần nạp trong lịch sử\n\n'
+    + 'Không hoàn tác được. Danh sách KH, NAV, Room, khoản vay KHÔNG bị ảnh hưởng.\n\n'
+    + 'Gõ chữ XOA rồi bấm OK để xác nhận:');
+  if(go === null) return;
+  if(String(go).trim().toUpperCase() !== 'XOA'){ alert('Chưa gõ đúng chữ XOA nên không xoá gì.'); return; }
+  _pfImpRunning = true;
+  try{
+    let r = await sb.from('portfolio_trades').delete().not('ngay_gd','is',null);          if(r.error) throw r.error;
+    r = await sb.from('portfolio').delete().not('symbol','is',null);                      if(r.error) throw r.error;
+    r = await sb.from('portfolio_import_batches').delete().not('batch_id','is',null);     if(r.error) throw r.error;
+    pfDetail = {};
+    showToast('Đã xoá toàn bộ dữ liệu Danh mục KH.');
+  }catch(e){
+    alert('Lỗi khi xoá: ' + (e.message||e) + '\n\nCó thể mới xoá được một phần. Bấm xoá lại lần nữa.');
+  }finally{
+    _pfImpRunning = false;
+    try{ await loadPortfolio(true); renderPortfolio(); pfImpLichSu(); }catch(e){}
+  }
+}
 async function pfImpLichSu(){
   const tb = document.getElementById('pfImpHistBody');
   if(!tb) return;
@@ -5754,6 +5918,74 @@ async function saveToutDan(){
   }
 }
 
+/* ====== DÁN NHIỀU KH CHUYỂN VỀ ======
+   Chỉ dán mã KH. Ngày chuyển về luôn là ngày bấm Nhập (hôm nay), không có ô chọn ngày. */
+let _tinDan = null;
+function openTinDan(){
+  document.getElementById('tinDanNgay').textContent = todayDdMmYyyy();
+  document.getElementById('tinDanText').value = '';
+  _tinDan = null; renderTinDan();
+  document.getElementById('tinDanOverlay').classList.add('active');
+  setTimeout(()=>{ const t = document.getElementById('tinDanText'); if(t) t.focus(); }, 60);
+}
+function closeTinDan(){ document.getElementById('tinDanOverlay').classList.remove('active'); _tinDan = null; }
+function parseTinDan(text, ngay){
+  const rows = []; const daThay = new Set();
+  String(text||'').split(/[\s,;]+/).forEach(tok=>{
+    const g = tok.trim().toUpperCase(); if(!g) return;
+    let ma = '';
+    if(/^KH\d{6}$/.test(g)) ma = g;
+    else if(/^KH\d{7}$/.test(g)) ma = g.slice(0,8);            // dán kèm tiểu khoản thì bỏ số cuối
+    else if(!/\d/.test(g)) return;                              // chữ tiêu đề (Mã, KH, STT…) bỏ qua
+    else if(/^\d{1,4}$/.test(g)) return;                        // số thứ tự
+    const r = {ma, goc:tok.trim(), loi:'', canhBao:''};
+    if(!ma) r.loi = 'Không phải mã KH (dạng KH000001)';
+    else if(daThay.has(ma)) r.loi = 'Trùng với mã phía trên';
+    else if(transferIns.some(x=>String(x.stk).toUpperCase()===ma && x.date===ngay)) r.loi = 'Đã có trong danh sách chuyển về hôm nay';
+    else {
+      daThay.add(ma);
+      const cu = transferIns.find(x=>String(x.stk).toUpperCase()===ma);
+      if(cu) r.canhBao = 'Đã từng ghi chuyển về ngày ' + cu.date;
+    }
+    rows.push(r);
+  });
+  return rows;
+}
+function renderTinDan(){
+  const rows = parseTinDan(document.getElementById('tinDanText').value, todayDdMmYyyy());
+  _tinDan = rows;
+  const okRows = rows.filter(r=>!r.loi);
+  document.getElementById('tinDanBody').innerHTML = rows.length ? rows.map(r=>`<tr>
+      <td><b>${esc(r.ma || r.goc)}</b></td>
+      <td>${r.loi ? '<span style="color:var(--red);font-weight:600;">✗ ' + esc(r.loi) + '</span>'
+                  : (r.canhBao ? '<span style="color:var(--amber);font-weight:600;">⚠ ' + esc(r.canhBao) + '</span>' : '<span style="color:var(--green);font-weight:600;">✓</span>')}</td></tr>`).join('')
+    : '<tr><td colspan="2" class="lead-empty">Chưa có mã nào. Copy cột mã KH trong Excel rồi dán vào ô phía trên.</td></tr>';
+  const btn = document.getElementById('tinDanSave');
+  btn.textContent = okRows.length ? 'Nhập ' + okRows.length + ' khách' : 'Nhập';
+  btn.disabled = !okRows.length;
+  const boQua = rows.length - okRows.length;
+  document.getElementById('tinDanSum').textContent = rows.length ? okRows.length + ' mã hợp lệ' + (boQua ? ' · ' + boQua + ' mã lỗi sẽ bỏ qua' : '') : '';
+}
+async function saveTinDan(){
+  const ngay = todayDdMmYyyy();
+  // đọc lại theo ngày lúc bấm Nhập, phòng khi để hộp thoại mở qua nửa đêm
+  const okRows = parseTinDan(document.getElementById('tinDanText').value, ngay).filter(r=>!r.loi);
+  if(!okRows.length) return;
+  const btn = document.getElementById('tinDanSave');
+  btn.disabled = true;
+  try{
+    const payload = okRows.map(r=>({ transfer_date: toDbDate(ngay), account_number: r.ma, customer_name: r.ma,
+      new_id: '', note: '', lead_id: null, created_by: currentUserEmail }));
+    const { error } = await sb.from('transfer_in_list').insert(payload);
+    if(error) throw error;
+    await loadMoveLists(); closeTinDan(); renderMoveLists();
+    showToast('Đã thêm ' + okRows.length + ' KH chuyển về ngày ' + ngay + '.');
+  }catch(err){
+    alert('Lỗi khi lưu, chưa mã nào được thêm: ' + (err.message || err));
+    btn.disabled = false;
+  }
+}
+
 async function deleteTout(id){
   if(currentRole !== 'owner'){ alert('Chỉ tài khoản Owner mới có quyền xóa. Tài khoản Editor chỉ được sửa, không xóa được.'); return; }
   const t = transferOuts.find(x=>x.id===id); if(!t) return;
@@ -6924,15 +7156,52 @@ function daysUntil(dateStr){
   const diff = Math.round((target - today) / (1000*60*60*24));
   return diff;
 }
-function customerOptionsHtml(q){
-  const k = String(q||'').trim().toLowerCase();
-  const list = k ? customers.filter(c=>(String(c.name||'')+' '+c.stk).toLowerCase().includes(k)) : customers;
-  return list.slice(0,300).map(c=>`<option value="${esc(c.stk)}">${escHtml(c.name)} — ${esc(c.stk)}</option>`).join('') || '<option value="">(Không tìm thấy KH)</option>';
+/* Khoản vay, RRUB/Call Margin, Quyền mua dùng SỐ TÀI KHOẢN THẬT gõ tay,
+   không liên kết với Danh sách KH (ở đó chỉ còn mã KH). */
+function docStkThat(inputId, tkId){
+  const go = document.getElementById(inputId).value.replace(/\s+/g,'').toUpperCase();
+  if(!go){ alert('Vui lòng nhập số tài khoản.'); return null; }
+  if(/^KH\d{6,7}$/.test(go)){ alert('Ô này cần SỐ TÀI KHOẢN thật, không phải mã KH.\n\nMục này không liên kết với Danh sách KH.'); return null; }
+  if(!/^[A-Z0-9]{6,7}$/.test(go)){ alert('Số tài khoản phải gồm 6 ký tự (hoặc 7 ký tự nếu gõ kèm tiểu khoản).'); return null; }
+  const stk = go.slice(0,6);
+  const tk = tkId ? document.getElementById(tkId).value : '';
+  return { stk, go, account: go.length === 7 ? go : go + tk };
+}
+// Tiểu khoản mà tài khoản này đang dùng: ưu tiên khoản còn mở, hạn gần đây nhất
+function tieuKhoanDangDung(list, stk6){
+  const DA_XONG = ['KH xử lý xong','Công ty đã xử lý'];
+  const cua = list.filter(l => String(l.account||'').toUpperCase().slice(0,6) === stk6 && String(l.account).length === 7);
+  if(!cua.length) return null;
+  const mo = cua.filter(l => !DA_XONG.includes(l.status));
+  const nhom = mo.length ? mo : cua;
+  const t = x => { const d = parseDdMmYyyy(x.dueDate); return d ? d.getTime() : 0; };
+  const moiNhat = nhom.slice().sort((a,b)=> t(b) - t(a))[0];
+  const tk = String(moiNhat.account).slice(-1);
+  return { tk, soMo: mo.filter(l=>String(l.account).slice(-1)===tk).length, tong: cua.length, conMo: mo.length > 0 };
+}
+function goiYTieuKhoan(loai){
+  const list = loai === 'mc' ? marginCalls : loans;
+  const inp = document.getElementById(loai + '_stk'), sel = document.getElementById(loai + '_tk'), hint = document.getElementById(loai + '_tk_hint');
+  const go = inp.value.replace(/\s+/g,'').toUpperCase();
+  if(hint) hint.textContent = '';
+  if(!/^[A-Z0-9]{6,7}$/.test(go) || /^KH\d/.test(go)) return;
+  if(go.length === 7){
+    if([...sel.options].some(o=>o.value===go.slice(-1))) sel.value = go.slice(-1);
+    return;
+  }
+  const g = tieuKhoanDangDung(list, go);
+  if(!g) return;
+  if([...sel.options].some(o=>o.value===g.tk)) sel.value = g.tk;
+  const ten = loai === 'mc' ? 'khoản RRUB/Call' : 'khoản vay';
+  if(hint) hint.textContent = g.conMo
+    ? 'Tài khoản này đang có ' + g.soMo + ' ' + ten + ' còn mở ở TK' + g.tk + ', đã tự chọn TK' + g.tk + '.'
+    : 'Tài khoản này trước đây dùng TK' + g.tk + ' (các khoản đã xử lý xong), đã tự chọn TK' + g.tk + '.';
 }
 function openLoanModal(preselectStk){
   // Khoản vay dùng số tài khoản thật, KHÔNG liên kết với Danh sách KH (ở đó chỉ còn mã KH)
   document.getElementById('loan_stk').value = preselectStk || '';
   document.getElementById('loan_tk').value = '6';
+  goiYTieuKhoan('loan');
   document.getElementById('loan_amount').value = '';
   document.getElementById('loan_due').value = '';
   document.getElementById('loan_status').value = 'Chưa xử lý';
@@ -6960,12 +7229,8 @@ function showToast(msg, type, ms){
 }
 
 async function saveLoan(){
-  const go = document.getElementById('loan_stk').value.replace(/\s+/g,'').toUpperCase();
-  if(!go){ alert('Vui lòng nhập số tài khoản.'); return; }
-  if(/^KH\d{6,7}$/.test(go)){ alert('Ô này cần SỐ TÀI KHOẢN thật, không phải mã KH.\n\nKhoản vay không liên kết với Danh sách KH.'); return; }
-  if(!/^[A-Z0-9]{6,7}$/.test(go)){ alert('Số tài khoản phải gồm 6 ký tự (hoặc 7 ký tự nếu gõ kèm tiểu khoản).'); return; }
-  const stk = go.slice(0,6);
-  const account = go.length === 7 ? go : go + document.getElementById('loan_tk').value;
+  const _s = docStkThat('loan_stk', 'loan_tk'); if(!_s) return;
+  const stk = _s.stk, account = _s.account;
   const amount = parseFloat(document.getElementById('loan_amount').value.replace(/[^\d]/g,'')) || 0;
   const due = document.getElementById('loan_due').value.trim();
   if(!due){ alert('Vui lòng nhập ngày đến hạn (dd/mm/yyyy).'); return; }
@@ -7629,9 +7894,9 @@ function marginCallStatusBadge(s){
   return `<span class="badge ${map[s]||'badge-gray'}">${esc(s)}</span>`;
 }
 function openMarginCallModal(preselectStk){
-  document.getElementById('mc_stk').innerHTML = customerOptionsHtml();
-  if(preselectStk) document.getElementById('mc_stk').value = preselectStk;
+  document.getElementById('mc_stk').value = preselectStk || '';
   document.getElementById('mc_tk').value = '6';
+  goiYTieuKhoan('mc');
   document.getElementById('mc_amount').value = '';
   document.getElementById('mc_due').value = '';
   document.getElementById('mc_status').value = 'Chưa xử lý';
@@ -7641,9 +7906,8 @@ function openMarginCallModal(preselectStk){
 }
 function closeMarginCallModal(){ document.getElementById('marginCallModalOverlay').classList.remove('active'); }
 async function saveMarginCall(){
-  const stk = document.getElementById('mc_stk').value;
-  const tk = document.getElementById('mc_tk').value;
-  const account = stk + tk;
+  const _s = docStkThat('mc_stk', 'mc_tk'); if(!_s) return;
+  const stk = _s.stk, account = _s.account;
   const amount = parseFloat(document.getElementById('mc_amount').value.replace(/[^\d]/g,'')) || 0;
   const due = document.getElementById('mc_due').value.trim();
   if(!due){ alert('Vui lòng nhập hạn xử lý (dd/mm/yyyy).'); return; }
@@ -8207,7 +8471,7 @@ function rightStatusBadge(s){
   return `<span class="badge ${map[s]||'badge-gray'}">${esc(s)}</span>`;
 }
 function openRightModal(){
-  document.getElementById('right_stk').innerHTML = customerOptionsHtml();
+  document.getElementById('right_stk').value = '';
   document.getElementById('right_symbol').value = '';
   document.getElementById('right_price').value = '';
   document.getElementById('right_ratio_num').value = 1;
@@ -8228,7 +8492,9 @@ function computeRightQty(){
   document.getElementById('right_qty_preview').value = qty ? fmt(qty) + ' CP' : '0 CP';
 }
 async function saveRight(){
-  const stk = document.getElementById('right_stk').value;
+  const _s = docStkThat('right_stk', null); if(!_s) return;
+  const stk = _s.go;
+  if(!document.getElementById('right_symbol').value.trim()){ alert('Vui lòng nhập mã cổ phiếu.'); return; }
   const num = parseFloat(document.getElementById('right_ratio_num').value) || 1;
   const denom = parseFloat(document.getElementById('right_ratio_denom').value) || 1;
   const holdings = parseFloat(document.getElementById('right_holdings').value) || 0;
