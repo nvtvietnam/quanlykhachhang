@@ -1517,6 +1517,7 @@ body{-webkit-text-size-adjust:100%;}
       <div class="pf-tabbar">
         <button class="pf-tabbtn on" onclick="pfTab(0,this)">Theo khách hàng</button>
         <button class="pf-tabbtn" onclick="pfTab(1,this)">Theo cổ phiếu</button>
+        <button class="pf-tabbtn" onclick="pfTab(3,this)">Mua bán trong ngày</button>
         <button class="pf-tabbtn" onclick="pfTab(2,this)">Tổng quan</button>
       </div>
 
@@ -1582,6 +1583,23 @@ body{-webkit-text-size-adjust:100%;}
             <tbody id="pfTopCust"></tbody>
           </table></div>
         </div>
+      </div>
+
+      <!-- TAB 4: MUA BÁN TRONG NGÀY -->
+      <div class="pf-pane" id="pfPane3">
+        <div class="toolbar" id="pfToolbar4">
+          <select id="pfGdNgay" onchange="pfGdChonNgay()" style="padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-weight:600;"><option value="">Chưa có ngày nào</option></select>
+          <input id="pfGdSearch" placeholder="Tìm mã cổ phiếu…" oninput="renderPfGd()" style="width:150px;padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;">
+          <button class="btn btn-secondary btn-sm" onclick="pfGdSort('klm', true)">▲ Mua nhiều nhất</button>
+          <button class="btn btn-secondary btn-sm" onclick="pfGdSort('klb', true)">▼ Bán nhiều nhất</button>
+          <span style="flex:1"></span>
+          <span class="field-hint" id="pfGdSum"></span>
+          <button class="btn btn-secondary btn-sm" onclick="pfGdExport()">⬇ Xuất Excel</button>
+        </div>
+        <div class="panel"><div class="table-wrap"><table>
+          <thead id="pfGdHead"></thead>
+          <tbody id="pfGdBody"></tbody>
+        </table></div></div>
       </div>
     </div>
 
@@ -2143,7 +2161,7 @@ body{-webkit-text-size-adjust:100%;}
 
 <!-- NẠP DỮ LIỆU DANH MỤC / GIAO DỊCH -->
 <div class="overlay" id="pfImpOverlay">
-  <div class="modal" style="max-width:1000px;">
+  <div class="modal" style="max-width:1000px;width:min(1000px,96vw);">
     <div class="modal-header">
       <div class="modal-title">⬆ Nạp dữ liệu danh mục</div>
       <button class="close-x" onclick="closePfImport()">✕</button>
@@ -2177,8 +2195,10 @@ body{-webkit-text-size-adjust:100%;}
         <div class="notice" style="margin-bottom:12px;">
           <div>File mua bán trong ngày. Mỗi dòng một lệnh khớp. Mua thì cộng khối lượng và tính lại giá vốn bình quân; bán thì trừ khối lượng, giá vốn giữ nguyên.
           Mã chưa có trong danh mục mà mua thì thêm mới với giá vốn bằng giá khớp. Bán nhiều hơn số đang có thì mình <b>không ghi dòng đó</b> và liệt kê ra cho bạn xem.
+          Cột <b>Có thể bán</b>: bán thì trừ ngay, mua mới chưa cộng (cổ phiếu còn chờ về) — số này đúng tuyệt đối khi bạn nạp lại file danh mục.
           Giao dịch có ngày <b>bằng hoặc trước ngày chốt danh mục</b> của khách đó thì <b>không cộng trừ</b>, vì danh mục đã tính sẵn. Chỉ giao dịch sau ngày chốt mới được cộng trừ.
-          Nạp trùng ngày sẽ bị chặn, và mỗi lần nạp đều <b>hoàn tác được</b>.</div>
+          Mọi lệnh trong file đều được lưu vào nhật ký để xem ở tab <b>Mua bán trong ngày</b>, kể cả lệnh không cộng trừ.
+          Lệnh đã nạp rồi thì tự bỏ qua, và mỗi lần nạp đều <b>hoàn tác được</b>.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
           <input type="file" id="pfImpFileGd" accept=".xlsx,.xls" onchange="pfImpChonGiaoDich(this)" style="font-size:12.5px;">
@@ -2199,8 +2219,8 @@ body{-webkit-text-size-adjust:100%;}
           <button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:#F3C6C6;" onclick="pfXoaHet()">🗑 Xoá toàn bộ dữ liệu danh mục</button>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>Thời điểm</th><th>Loại</th><th>Ngày GD</th><th>File</th><th class="r">Dòng</th><th class="r">Khách</th><th>Người nạp</th><th></th></tr></thead>
-          <tbody id="pfImpHistBody"><tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:16px;">Bấm "Tải lại danh sách"</td></tr></tbody>
+          <thead><tr><th>Lúc nạp</th><th>Loại</th><th>Ngày số liệu</th><th>File</th><th>Số lượng</th><th>Người nạp</th><th></th></tr></thead>
+          <tbody id="pfImpHistBody"><tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px;">Bấm "Tải lại danh sách"</td></tr></tbody>
         </table></div>
       </div>
 
@@ -2688,15 +2708,18 @@ function pfMiniTh(label, cls, kieu){ return `<th class="${(cls||'')} pf-sort" da
 function pfTriệu(n){ return (n>=0?'+':'') + Math.round(n/1e6).toLocaleString('vi-VN') + ' tr'; }
 
 function pfTab(i, el){
-  document.querySelectorAll('#view-portfolio .pf-pane').forEach((p,k)=>p.classList.toggle('on', k===i));
+  document.querySelectorAll('#view-portfolio .pf-pane').forEach(p=>p.classList.toggle('on', p.id === 'pfPane' + i));
   document.querySelectorAll('#view-portfolio .pf-tabbtn').forEach(b=>b.classList.remove('on'));
   el.classList.add('on');
   if(i===2) renderPfOverview();
+  if(i===3) pfGdMo();
   setTimeout(()=>{ try{ syncStickyOffsets(); pfSyncTop(); }catch(e){} }, 0);
 }
 
 async function loadPortfolio(force){
   if(pfLoaded && !force) return;
+  pfGdLoaded = false;   // dữ liệu danh mục tải lại thì tab Mua bán trong ngày cũng tải lại khi mở
+  pfDetail = {};        // chi tiết từng khách đã mở cũng phải đọc lại
   const [cRes, sRes] = await Promise.all([
     sb.from('v_portfolio_customer').select('*'),
     sb.from('v_portfolio_symbol').select('*')
@@ -2734,7 +2757,8 @@ async function loadPortfolio(force){
     soKh: Number(r.so_kh)||0,
     kl: Number(r.tong_kl)||0,
     val: Number(r.tong_gia_tri)||0,
-    tk1: Number(r.kl_tk1)||0, tk3: Number(r.kl_tk3)||0, tk6: Number(r.kl_tk6)||0
+    tk1: Number(r.kl_tk1)||0, tk3: Number(r.kl_tk3)||0, tk6: Number(r.kl_tk6)||0,
+    ban: Number(r.kl_ban_duoc)||0
   })).sort((a,b)=>b.val-a.val);
   pfSyms.forEach(x => x.mg = x.kl ? (x.tk3 + x.tk6) / x.kl * 100 : 0);
   pfLoaded = true;
@@ -2848,7 +2872,7 @@ async function pfToggleCust(id){
   box.innerHTML = Object.keys(byTk).sort().map(tk => `
     <div class="pf-tk">${nhan[tk] || ('Tiểu khoản ' + esc(tk))}</div>
     <table class="mini-table"><thead><tr>
-      ${pfMiniTh('Mã','','s')}${pfMiniTh('Khối lượng','r')}${pfMiniTh('Giá vốn','r')}${pfMiniTh('Giá hiện tại','r')}
+      ${pfMiniTh('Mã','','s')}${pfMiniTh('Khối lượng','r')}${pfMiniTh('Có thể bán','r')}${pfMiniTh('Giá vốn','r')}${pfMiniTh('Giá hiện tại','r')}
       ${pfMiniTh('Giá trị','r')}${pfMiniTh('Lãi/lỗ','r')}${pfMiniTh('% trên NAV','r')}
     </tr></thead><tbody>
     ${byTk[tk].map(h=>{
@@ -2858,6 +2882,7 @@ async function pfToggleCust(id){
       return `<tr>
         <td data-v="${esc(h.symbol)}"><span class="pf-sym">${esc(h.symbol)}</span></td>
         <td class="r num" data-v="${h.quantity||0}">${pfNum(h.quantity)}</td>
+        <td class="r num" data-v="${h.kl_co_the_ban||0}" title="Số cổ phiếu bán được ngay (không gồm cổ phiếu mua đang chờ về)">${pfNum(h.kl_co_the_ban)}</td>
         <td class="r num" data-v="${h.avg_cost||0}">${pfGia(h.avg_cost)}</td>
         <td class="r num" data-v="${h.market_price||0}">${pfGia(h.market_price)}</td>
         <td class="r num" data-v="${val}">${pfNum(val)}</td>
@@ -2869,7 +2894,7 @@ async function pfToggleCust(id){
 }
 
 const PF_SYM_COLS = [
-  ['s','Mã CK','','s'], ['soKh','Số KH cầm','r','n'], ['kl','Tổng khối lượng','r','n'], ['val','Tổng giá trị','r','n'],
+  ['s','Mã CK','','s'], ['soKh','Số KH cầm','r','n'], ['kl','Tổng khối lượng','r','n'], ['ban','Có thể bán','r','n'], ['val','Tổng giá trị','r','n'],
   ['tk1','TK 1','r','n'], ['tk3','TK 3','r','n'], ['tk6','TK 6','r','n'], ['mg','% nằm ở margin','r','n']
 ];
 let pfSymSortKey = 'val', pfSymSortDir = -1;
@@ -2893,17 +2918,17 @@ function renderPfSymbols(){
   document.getElementById('pfSymCount2').textContent = list.length ? (list.length + ' mã') : '';
   const tb = document.getElementById('pfSymBody');
   if(!pfSyms.length){
-    tb.innerHTML = `<tr><td colspan="8" style="padding:34px;text-align:center;color:var(--text-muted);">Chưa có dữ liệu danh mục.</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="9" style="padding:34px;text-align:center;color:var(--text-muted);">Chưa có dữ liệu danh mục.</td></tr>`;
     return;
   }
   tb.innerHTML = list.map(x=>`
     <tr class="pf-click" onclick="pfToggleSym('${escJs(x.s)}')">
       <td><span class="pf-sym">${esc(x.s)}</span></td>
-      <td class="r num">${x.soKh}</td><td class="r num">${pfNum(x.kl)}</td><td class="r num">${pfNum(x.val)}</td>
+      <td class="r num">${x.soKh}</td><td class="r num">${pfNum(x.kl)}</td><td class="r num">${pfNum(x.ban)}</td><td class="r num">${pfNum(x.val)}</td>
       <td class="r num">${pfNum(x.tk1)}</td><td class="r num">${pfNum(x.tk3)}</td><td class="r num">${pfNum(x.tk6)}</td>
       <td class="r"><span class="lev ${x.mg>70?'lev-hi':x.mg>45?'lev-mid':'lev-lo'}">${pfPct(x.mg)}</span></td>
     </tr>
-    <tr id="pfSymSub_${esc(x.s)}" style="display:none;"><td colspan="8" class="pf-subrow"><div class="pf-subwrap" id="pfSymBody_${esc(x.s)}">Đang tải…</div></td></tr>`).join('');
+    <tr id="pfSymSub_${esc(x.s)}" style="display:none;"><td colspan="9" class="pf-subrow"><div class="pf-subwrap" id="pfSymBody_${esc(x.s)}">Đang tải…</div></td></tr>`).join('');
 }
 
 async function pfToggleSym(sym){
@@ -2919,7 +2944,7 @@ async function pfToggleSym(sym){
   const list = (data||[]).map(h=>{
     const c = byKh[h.kh_code] || byId[h.customer_id] || {code:h.kh_code||'—',room:'—',nav:0,lev:0};
     const val = h.quantity * (h.market_price||0);
-    return { c, tk:h.sub_account, qty:h.quantity, val, pct: c.nav ? val/c.nav*100 : 0 };
+    return { c, tk:h.sub_account, qty:h.quantity, ban:h.kl_co_the_ban||0, val, pct: c.nav ? val/c.nav*100 : 0 };
   }).sort((a,b)=>b.val-a.val);
   pfSymKeep = list.map(x=>x.c.code);
   box.innerHTML = `
@@ -2928,11 +2953,11 @@ async function pfToggleSym(sym){
       <button class="btn btn-secondary btn-sm" onclick="pfCopyList('${escJs(sym)}')">📋 Copy ${list.length} mã KH</button>
     </div>
     <table class="mini-table"><thead><tr>
-      ${pfMiniTh('Mã KH','','s')}${pfMiniTh('Room','','s')}${pfMiniTh('TK','c')}${pfMiniTh('Khối lượng','r')}${pfMiniTh('Giá trị','r')}${pfMiniTh('% trên NAV','r')}${pfMiniTh('Đòn bẩy','r')}
+      ${pfMiniTh('Mã KH','','s')}${pfMiniTh('Room','','s')}${pfMiniTh('TK','c')}${pfMiniTh('Khối lượng','r')}${pfMiniTh('Có thể bán','r')}${pfMiniTh('Giá trị','r')}${pfMiniTh('% trên NAV','r')}${pfMiniTh('Đòn bẩy','r')}
     </tr></thead><tbody>
     ${list.slice(0,200).map(x=>`<tr>
       <td class="code"><span class="cp-stt" title="Bấm để copy mã KH" onclick="copyStk('${escJs(x.c.code)}')">${esc(x.c.code)}</span></td><td>${esc(x.c.room)}</td><td class="c" data-v="${esc(x.tk)}">${esc(x.tk)}</td>
-      <td class="r num" data-v="${x.qty||0}">${pfNum(x.qty)}</td><td class="r num" data-v="${x.val}">${pfNum(x.val)}</td>
+      <td class="r num" data-v="${x.qty||0}">${pfNum(x.qty)}</td><td class="r num" data-v="${x.ban}">${pfNum(x.ban)}</td><td class="r num" data-v="${x.val}">${pfNum(x.val)}</td>
       <td class="r num" data-v="${x.pct}">${pfPct(x.pct)}</td>
       <td class="r" data-v="${x.c.lev||0}"><span class="lev ${pfLevClass(x.c.lev)}">${pfPct(x.c.lev)}</span></td>
     </tr>`).join('')}
@@ -2945,6 +2970,136 @@ function pfCopyCodes(){
   const list = pfFilteredCustomers().map(r=>r.code);
   if(!list.length){ showToast('Không có mã nào để copy'); return; }
   copyToClipboard(list.join('\n')); showToast('Đã copy ' + list.length + ' mã KH');
+}
+
+/* ====== MUA BÁN TRONG NGÀY ======
+   Chỉ tải bảng ĐÃ GỘP theo mã (v_trades_daily) của đúng một ngày: mỗi ngày tối đa vài trăm dòng.
+   Chi tiết từng khách chỉ tải khi bấm mở một mã. Không bao giờ tải toàn bộ nhật ký giao dịch. */
+let pfGdDays = [], pfGdRows = [], pfGdDay = '', pfGdKey = 'klm', pfGdDir = -1, pfGdLoaded = false;
+const PF_GD_COLS = [
+  ['s','Mã CK','','s'], ['klm','KL mua','r','n'], ['gtm','Giá trị mua','r','n'], ['khm','KH mua','r','n'],
+  ['klb','KL bán','r','n'], ['gtb','Giá trị bán','r','n'], ['khb','KH bán','r','n'], ['rong','KL mua ròng','r','n']
+];
+async function pfGdMo(force){
+  if(pfGdLoaded && !force){ renderPfGd(); setTimeout(pfSyncTop, 0); return; }
+  const sel = document.getElementById('pfGdNgay');
+  try{
+    const { data, error } = await sb.from('v_trades_days').select('*').order('ngay_gd', {ascending:false}).limit(400);
+    if(error) throw error;
+    pfGdDays = data || [];
+    sel.innerHTML = pfGdDays.length
+      ? pfGdDays.map(d=>`<option value="${esc(d.ngay_gd)}">${esc(fromDbDate(d.ngay_gd))} · ${d.so_ma} mã · ${d.so_kh} KH</option>`).join('')
+      : '<option value="">Chưa có ngày nào</option>';
+    if(!pfGdDays.some(d=>d.ngay_gd === pfGdDay)) pfGdDay = pfGdDays.length ? pfGdDays[0].ngay_gd : '';
+    sel.value = pfGdDay;
+    pfGdLoaded = true;
+    await pfGdTai();
+  }catch(e){
+    document.getElementById('pfGdBody').innerHTML = `<tr><td colspan="8" style="padding:30px;text-align:center;color:var(--red);">Không đọc được dữ liệu giao dịch: ${escHtml(e.message||'')}</td></tr>`;
+  }
+  setTimeout(pfSyncTop, 0);
+}
+async function pfGdChonNgay(){
+  pfGdDay = document.getElementById('pfGdNgay').value;
+  try{ await pfGdTai(); }catch(e){ document.getElementById('pfGdBody').innerHTML = `<tr><td colspan="8" style="padding:30px;text-align:center;color:var(--red);">Không đọc được dữ liệu: ${escHtml(e.message||'')}</td></tr>`; }
+}
+async function pfGdTai(){
+  pfGdRows = [];
+  if(pfGdDay){
+    const { data, error } = await sb.from('v_trades_daily').select('*').eq('ngay_gd', pfGdDay).limit(5000);
+    if(error) throw error;
+    pfGdRows = (data||[]).map(r=>({
+      s:r.symbol, klm:Number(r.kl_mua)||0, gtm:Number(r.gt_mua)||0, khm:Number(r.so_kh_mua)||0,
+      klb:Number(r.kl_ban)||0, gtb:Number(r.gt_ban)||0, khb:Number(r.so_kh_ban)||0
+    }));
+    pfGdRows.forEach(x => x.rong = x.klm - x.klb);
+  }
+  renderPfGd();
+}
+function pfGdSort(k, giam){
+  if(giam){ pfGdKey = k; pfGdDir = -1; }
+  else if(pfGdKey === k) pfGdDir = -pfGdDir;
+  else { pfGdKey = k; pfGdDir = k === 's' ? 1 : -1; }
+  renderPfGd();
+}
+function pfGdList(){
+  const q = (document.getElementById('pfGdSearch').value||'').trim().toUpperCase();
+  return pfGdRows.filter(x => !q || x.s.toUpperCase().includes(q)).sort((a,b)=>{
+    const x = a[pfGdKey], y = b[pfGdKey];
+    if(typeof x === 'string') return pfGdDir * x.localeCompare(String(y), 'vi');
+    return pfGdDir * ((x||0) - (y||0));
+  });
+}
+function renderPfGd(){
+  const h = document.getElementById('pfGdHead'); if(!h) return;
+  h.innerHTML = '<tr>' + PF_GD_COLS.map(c=>`<th class="${c[2]} pf-sort" onclick="pfGdSort('${c[0]}')">${c[1]}${pfInd(pfGdKey===c[0], pfGdDir)}</th>`).join('') + '</tr>';
+  const tb = document.getElementById('pfGdBody'), sum = document.getElementById('pfGdSum');
+  if(!pfGdDays.length){
+    sum.textContent = '';
+    tb.innerHTML = `<tr><td colspan="8" style="padding:34px;text-align:center;color:var(--text-muted);">Chưa có giao dịch nào.<br><span style="font-size:12.5px;">Vào tab <b>Theo khách hàng</b> → <b>⬆ Nạp dữ liệu</b> → tab <b>Giao dịch</b> để nạp file mua bán trong ngày.</span></td></tr>`;
+    return;
+  }
+  const list = pfGdList();
+  const tm = pfGdRows.reduce((t,x)=>t+x.gtm,0), tbn = pfGdRows.reduce((t,x)=>t+x.gtb,0);
+  sum.innerHTML = pfGdRows.length ? `${pfGdRows.length} mã · mua <b class="an-so-x" style="color:var(--green);">${pfNum(tm)}</b> · bán <b class="an-so-x" style="color:var(--red);">${pfNum(tbn)}</b> · ròng <b class="an-so-x">${pfDau(tm - tbn)}</b>` : '';
+  if(!list.length){ tb.innerHTML = `<tr><td colspan="8" style="padding:30px;text-align:center;color:var(--text-muted);">Không có mã nào khớp.</td></tr>`; return; }
+  tb.innerHTML = list.map(x=>`
+    <tr class="pf-click" onclick="pfGdToggle('${escJs(x.s)}')">
+      <td><span class="pf-sym">${esc(x.s)}</span></td>
+      <td class="r num" style="color:${x.klm?'var(--green)':'var(--text-muted)'};">${pfNum(x.klm)}</td><td class="r num">${pfNum(x.gtm)}</td><td class="r num">${x.khm}</td>
+      <td class="r num" style="color:${x.klb?'var(--red)':'var(--text-muted)'};">${pfNum(x.klb)}</td><td class="r num">${pfNum(x.gtb)}</td><td class="r num">${x.khb}</td>
+      <td class="r num" style="font-weight:700;color:${x.rong>0?'var(--green)':x.rong<0?'var(--red)':'var(--text-muted)'};">${pfDau(x.rong)}</td>
+    </tr>
+    <tr id="pfGdSub_${esc(x.s)}" style="display:none;"><td colspan="8" class="pf-subrow"><div class="pf-subwrap" id="pfGdSubBody_${esc(x.s)}">Đang tải…</div></td></tr>`).join('');
+}
+let pfGdKeep = [];
+async function pfGdToggle(sym){
+  const row = document.getElementById('pfGdSub_' + sym);
+  if(!row) return;
+  const dang = row.style.display !== 'none';
+  row.style.display = dang ? 'none' : 'table-row';
+  if(dang) return;
+  const box = document.getElementById('pfGdSubBody_' + sym);
+  const { data, error } = await sb.from('portfolio_trades').select('kh_code,sub_account,gia_khop,kl_mua,kl_ban').eq('ngay_gd', pfGdDay).eq('symbol', sym).limit(5000);
+  if(error){ box.innerHTML = '<span style="color:var(--red);">Lỗi: ' + escHtml(error.message) + '</span>'; return; }
+  const gom = new Map();
+  (data||[]).forEach(t=>{
+    const k = t.kh_code + '|' + t.sub_account;
+    const o = gom.get(k) || {kh:t.kh_code, tk:t.sub_account, klm:0, gtm:0, klb:0, gtb:0};
+    o.klm += Number(t.kl_mua)||0; o.gtm += (Number(t.kl_mua)||0) * (Number(t.gia_khop)||0);
+    o.klb += Number(t.kl_ban)||0; o.gtb += (Number(t.kl_ban)||0) * (Number(t.gia_khop)||0);
+    gom.set(k, o);
+  });
+  const list = Array.from(gom.values()).sort((a,b)=>(b.klm+b.klb)-(a.klm+a.klb));
+  pfGdKeep = Array.from(new Set(list.map(x=>x.kh)));
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap;">
+      <div style="font-size:13px;color:var(--text-muted);">${pfGdKeep.length} khách giao dịch <b class="pf-sym">${esc(sym)}</b> ngày ${esc(fromDbDate(pfGdDay))}</div>
+      <button class="btn btn-secondary btn-sm" onclick="copyToClipboard(pfGdKeep.join('\\n')); showToast('Đã copy ' + pfGdKeep.length + ' mã KH')">📋 Copy ${pfGdKeep.length} mã KH</button>
+    </div>
+    <table class="mini-table"><thead><tr>
+      ${pfMiniTh('Mã KH','','s')}${pfMiniTh('Room','','s')}${pfMiniTh('ID QL','','s')}${pfMiniTh('TK','c')}${pfMiniTh('KL mua','r')}${pfMiniTh('Giá mua TB','r')}${pfMiniTh('KL bán','r')}${pfMiniTh('Giá bán TB','r')}
+    </tr></thead><tbody>
+    ${list.slice(0,300).map(x=>{
+      const c = custByStk(x.kh);
+      const gm = x.klm ? x.gtm/x.klm : 0, gb = x.klb ? x.gtb/x.klb : 0;
+      return `<tr>
+        <td class="code"><span class="cp-stt" title="Bấm để copy mã KH" onclick="copyStk('${escJs(x.kh)}')">${esc(x.kh)}</span></td>
+        <td>${esc(c && c.room ? roomLabel(c.room) : '—')}</td><td>${esc(c && c.managerId ? c.managerId : '—')}</td><td class="c" data-v="${esc(x.tk)}">${esc(x.tk)}</td>
+        <td class="r num" data-v="${x.klm}" style="color:${x.klm?'var(--green)':'var(--text-muted)'};">${pfNum(x.klm)}</td><td class="r num" data-v="${gm}">${x.klm ? pfGia(Math.round(gm)) : '—'}</td>
+        <td class="r num" data-v="${x.klb}" style="color:${x.klb?'var(--red)':'var(--text-muted)'};">${pfNum(x.klb)}</td><td class="r num" data-v="${gb}">${x.klb ? pfGia(Math.round(gb)) : '—'}</td>
+      </tr>`; }).join('')}
+    </tbody></table>
+    ${list.length>300?'<div class="field-hint" style="margin-top:6px;">Hiện 300 dòng lớn nhất. Bấm Copy để lấy đủ mã KH.</div>':''}`;
+}
+function pfGdExport(){
+  const list = pfGdList();
+  if(!list.length){ showToast('Không có dữ liệu để xuất'); return; }
+  const rows = list.map(x=>[x.s, x.klm, x.gtm, x.khm, x.klb, x.gtb, x.khb, x.rong]);
+  const ws = XLSX.utils.aoa_to_sheet([['Mã CK','KL mua','Giá trị mua','Số KH mua','KL bán','Giá trị bán','Số KH bán','KL mua ròng'], ...rows]);
+  ws['!cols'] = [{wch:9},{wch:13},{wch:17},{wch:10},{wch:13},{wch:17},{wch:10},{wch:14}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Mua ban ' + pfGdDay);
+  XLSX.writeFile(wb, `Mua_ban_trong_ngay_${pfGdDay}.xlsx`);
 }
 
 function renderPfOverview(){
@@ -2983,8 +3138,8 @@ function pfExportCustomers(){
 }
 function pfExportSymbols(){
   if(!pfSyms.length){ showToast('Không có dữ liệu để xuất'); return; }
-  const rows = pfSymList().map(x=>[x.s, x.soKh, x.kl, x.val, x.tk1, x.tk3, x.tk6, Math.round(x.mg*10)/10]);
-  const ws = XLSX.utils.aoa_to_sheet([['Mã CK','Số KH cầm','Tổng KL','Tổng giá trị','TK 1','TK 3','TK 6','% margin'], ...rows]);
+  const rows = pfSymList().map(x=>[x.s, x.soKh, x.kl, x.ban, x.val, x.tk1, x.tk3, x.tk6, Math.round(x.mg*10)/10]);
+  const ws = XLSX.utils.aoa_to_sheet([['Mã CK','Số KH cầm','Tổng KL','Có thể bán','Tổng giá trị','TK 1','TK 3','TK 6','% margin'], ...rows]);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Danh muc theo ma');
   XLSX.writeFile(wb, `Danh_muc_theo_ma_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
@@ -3753,7 +3908,7 @@ async function pfImpGhiDanhMuc(){
     _pfImpDm = null;
     document.getElementById('pfImpBtnDm').style.display = 'none';
     const fi = document.getElementById('pfImpFileDm'); if(fi) fi.value = '';
-    await loadPortfolio(); if(typeof renderPortfolio === 'function') renderPortfolio();
+    await loadPortfolio(true); if(typeof renderPortfolio === 'function') renderPortfolio();
   }
 }
 
@@ -3824,19 +3979,33 @@ async function pfImpChonGiaoDich(input){
     const {he, chac} = _pfHeSoGia(mauGia);
     tr.forEach(t=> t.gia = Math.round(t.gia * he));
 
-    // chặn nạp trùng ngày
+    // Lệnh nào đã nạp rồi thì bỏ qua (so từng lệnh, nên một ngày nạp nhiều file khác nhau vẫn được)
     const ngayList = Array.from(ngayCo).sort();
-    const { data: daCo, error: eCheck } = await sb.from('portfolio_trades')
-      .select('ngay_gd').in('ngay_gd', ngayList).limit(1000);
-    if(eCheck) throw eCheck;
-    const ngayTrung = Array.from(new Set((daCo||[]).map(x=>x.ngay_gd)));
+    const _kGd = t => [t.ngay, t.kh_code, t.sub_account, t.symbol, t.gia, t.klm, t.klb, t.stt == null ? '' : t.stt].join('|');
+    const daNapKeys = new Set();
+    for(const ng of ngayList){
+      for(let from = 0; ; from += 1000){
+        const { data, error } = await sb.from('portfolio_trades')
+          .select('ngay_gd,kh_code,sub_account,symbol,gia_khop,kl_mua,kl_ban,stt').eq('ngay_gd', ng).order('id').range(from, from + 999);
+        if(error) throw error;
+        (data||[]).forEach(x=> daNapKeys.add(_kGd({ngay:x.ngay_gd, kh_code:x.kh_code, sub_account:x.sub_account, symbol:x.symbol,
+          gia:Number(x.gia_khop), klm:Number(x.kl_mua), klb:Number(x.kl_ban), stt:x.stt})));
+        if(!data || data.length < 1000) break;
+      }
+    }
+    const daNap = [];
+    for(let i = tr.length - 1; i >= 0; i--){
+      if(daNapKeys.has(_kGd(tr[i]))){ daNap.push({lineNo:tr[i].lineNo, key:tr[i].kh_code+'|'+tr[i].sub_account+'|'+tr[i].symbol}); tr.splice(i, 1); }
+    }
+    daNap.reverse();
+    if(!tr.length) throw new Error('Toàn bộ ' + daNap.length + ' lệnh trong file đã được nạp trước đó. Không có gì mới để ghi.');
 
     // đọc danh mục hiện tại của các khách có trong file
     const maList = Array.from(new Set(tr.map(t=>t.kh_code)));
     let hienCo = [];
     for(let i = 0; i < maList.length; i += 50){
       const { data, error } = await sb.from('portfolio')
-        .select('id,kh_code,sub_account,symbol,quantity,avg_cost,market_price,ngay_chot')
+        .select('id,kh_code,sub_account,symbol,quantity,avg_cost,market_price,ngay_chot,kl_co_the_ban')
         .in('kh_code', maList.slice(i, i+50));
       if(error) throw error;
       hienCo = hienCo.concat(data || []);
@@ -3865,7 +4034,7 @@ async function pfImpChonGiaoDich(input){
         daChup.add(key);
         const cu = theoKey.get(key);
         snapshot.push(cu
-          ? {k:key, co:true, id:cu.id, q:cu.quantity, a:cu.avg_cost, m:cu.market_price}
+          ? {k:key, co:true, id:cu.id, q:cu.quantity, a:cu.avg_cost, m:cu.market_price, b:(cu.kl_co_the_ban == null ? null : cu.kl_co_the_ban)}
           : {k:key, co:false});
       }
       let st = ketQua.get(key);
@@ -3873,9 +4042,10 @@ async function pfImpChonGiaoDich(input){
         const cu = theoKey.get(key);
         st = cu
           ? {moi:false, id:cu.id, kh_code:cu.kh_code, sub_account:cu.sub_account, symbol:cu.symbol, ngay_chot:cu.ngay_chot || chot || null,
-             quantity:Number(cu.quantity)||0, avg_cost:Number(cu.avg_cost)||0, market_price:Number(cu.market_price)||0}
+             quantity:Number(cu.quantity)||0, avg_cost:Number(cu.avg_cost)||0, market_price:Number(cu.market_price)||0,
+             kl_co_the_ban:Number(cu.kl_co_the_ban)||0}
           : {moi:true, kh_code:t.kh_code, sub_account:t.sub_account, symbol:t.symbol, ngay_chot:chot || null,
-             quantity:0, avg_cost:0, market_price:0};
+             quantity:0, avg_cost:0, market_price:0, kl_co_the_ban:0};
         ketQua.set(key, st);
       }
       if(t.klm){
@@ -3892,12 +4062,16 @@ async function pfImpChonGiaoDich(input){
           continue;
         }
         st.quantity -= t.klb;
+        // Bán thì trừ luôn số có thể bán. Mua mới KHÔNG cộng vào đây vì cổ phiếu còn chờ về;
+        // số này chỉ được làm mới chính xác khi nạp lại file danh mục gốc.
+        st.kl_co_the_ban = Math.max(0, (st.kl_co_the_ban||0) - t.klb);
       }
     }
     const apDung = tr.filter(t=>!t._boQua);
     const rowsGhi = Array.from(ketQua.values());
 
-    _pfImpGd = {tr:apDung, rowsGhi, snapshot, ngayList, tenFile:file.name, batchId:_pfBatchId()};
+    // nhatKy = MỌI lệnh mới trong file (kể cả lệnh không cộng trừ) để tab "Mua bán trong ngày" luôn đủ số
+    _pfImpGd = {tr:apDung, nhatKy:tr.slice(), rowsGhi, snapshot, ngayList, tenFile:file.name, batchId:_pfBatchId()};
 
     _pfLog('pfImpLogGd', 'Đọc được <b>' + tr.length + '</b> dòng giao dịch, ngày: <b>' + ngayList.join(', ') + '</b>');
     _pfLog('pfImpLogGd', 'Giá trong file ghi bằng <b>' + (he === 1000 ? 'nghìn đồng' : 'đồng') + '</b>' + (chac ? ' (khớp với cột GT mua/bán)' : ' — <b>không đối chiếu được</b>, bạn xem kỹ'), chac ? '' : '#9A6B00');
@@ -3906,9 +4080,10 @@ async function pfImpChonGiaoDich(input){
       _pfLog('pfImpLogGd', '<b>Không cộng trừ ' + boQuaChot.length + ' giao dịch của ' + khBo + ' khách</b> vì ngày giao dịch bằng hoặc trước ngày chốt danh mục của khách đó (danh mục đã tính sẵn).', '#9A6B00');
     }
     _pfLog('pfImpLogGd', 'Sẽ cộng trừ <b>' + apDung.length + '</b> giao dịch, ảnh hưởng tới <b>' + rowsGhi.length + '</b> dòng danh mục của <b>' + new Set(apDung.map(t=>t.kh_code)).size + '</b> khách.');
-    if(ngayTrung.length){
-      _pfLog('pfImpLogGd', '<b>⚠ Ngày ' + ngayTrung.join(', ') + ' đã được nạp trước đó.</b> Nạp tiếp sẽ cộng trừ thêm một lần nữa. Hãy vào tab Lịch sử hoàn tác lần nạp cũ trước.', '#B3261E');
+    if(daNap.length){
+      _pfLog('pfImpLogGd', '<b>Bỏ qua ' + daNap.length + ' lệnh đã nạp trước đó</b> (trùng hoàn toàn với lệnh đang có trong hệ thống).', '#9A6B00');
     }
+    _pfLog('pfImpLogGd', 'Sẽ ghi <b>' + tr.length + '</b> lệnh vào nhật ký để xem ở tab <b>Mua bán trong ngày</b>.');
     _pfLog('pfImpLogGd', 'Ví dụ thay đổi:');
     rowsGhi.slice(0,6).forEach(r=>{
       const cu = theoKey.get(r.kh_code+'|'+r.sub_account+'|'+r.symbol);
@@ -3925,11 +4100,10 @@ async function pfImpChonGiaoDich(input){
     _pfKe('pfImpLogGd', 'Dòng bỏ qua', loi, it => 'dòng ' + it.lineNo + ': ' + it.ly + ' — ' + escHtml(it.v), '#B3261E');
     _pfLog('pfImpLogGd', '—');
     if(!apDung.length){
-      _pfLog('pfImpLogGd', '<b>Không có giao dịch nào cần cộng trừ.</b> Không ghi gì vào hệ thống.', '#9A6B00');
-      _pfImpGd = null; _pfBar(0, '');
-      return;
+      _pfLog('pfImpLogGd', '<b>Không có giao dịch nào cần cộng trừ vào danh mục.</b> Bấm <b>Ghi vào hệ thống</b> để chỉ lưu ' + tr.length + ' lệnh vào nhật ký mua bán trong ngày; danh mục giữ nguyên.', '#9A6B00');
+    } else {
+      _pfLog('pfImpLogGd', 'Bấm <b>Ghi vào hệ thống</b> để cộng trừ ' + apDung.length + ' giao dịch và lưu nhật ký. Lần nạp này hoàn tác được.');
     }
-    _pfLog('pfImpLogGd', 'Bấm <b>Ghi vào hệ thống</b> để áp dụng ' + apDung.length + ' giao dịch. Lần nạp này hoàn tác được.');
     document.getElementById('pfImpBtnGd').style.display = 'inline-block';
     _pfBar(0, apDung.length + ' giao dịch sẵn sàng');
   }catch(e){
@@ -3941,9 +4115,10 @@ async function pfImpChonGiaoDich(input){
 async function pfImpGhiGiaoDich(){
   if(_pfImpRunning) return;
   const p = _pfImpGd;
-  if(!p || !p.tr.length){ alert('Chưa có dữ liệu. Hãy chọn lại file.'); return; }
-  if(!confirm('Áp dụng ' + p.tr.length + ' giao dịch ngày ' + p.ngayList.join(', ') + '?\n\n'
-    + 'Sẽ cập nhật ' + p.rowsGhi.length + ' dòng danh mục. Lần nạp này hoàn tác được ở tab Lịch sử.')) return;
+  if(!p || !p.nhatKy || !p.nhatKy.length){ alert('Chưa có dữ liệu. Hãy chọn lại file.'); return; }
+  if(!confirm('Ghi ' + p.nhatKy.length + ' lệnh ngày ' + p.ngayList.map(fromDbDate).join(', ') + '?\n\n'
+    + (p.tr.length ? 'Cộng trừ ' + p.tr.length + ' giao dịch vào ' + p.rowsGhi.length + ' dòng danh mục.' : 'Không cộng trừ gì vào danh mục, chỉ lưu nhật ký mua bán trong ngày.')
+    + '\nLần nạp này hoàn tác được ở tab Lịch sử.')) return;
 
   _pfImpRunning = true;
   document.getElementById('pfImpBtnGd').disabled = true;
@@ -3955,7 +4130,7 @@ async function pfImpGhiGiaoDich(){
     _pfLog('pfImpLogGd', 'Đang lưu bản chụp để hoàn tác…');
     const { error: eB } = await sb.from('portfolio_import_batches').insert({
       batch_id: p.batchId, loai:'giao_dich', ngay_gd: p.ngayList[0], ten_file: p.tenFile,
-      so_dong: p.tr.length, so_kh: new Set(p.tr.map(t=>t.kh_code)).size,
+      so_dong: p.nhatKy.length, so_kh: new Set(p.nhatKy.map(t=>t.kh_code)).size,
       snapshot: p.snapshot, created_by: currentUserEmail
     });
     if(eB) throw new Error('Không lưu được bản chụp, nên dừng lại chưa ghi gì: ' + eB.message);
@@ -3965,7 +4140,7 @@ async function pfImpGhiGiaoDich(){
     const payload = p.rowsGhi.map(r=>({
       kh_code:r.kh_code, sub_account:r.sub_account, symbol:r.symbol,
       quantity:r.quantity, avg_cost:r.avg_cost, market_price:r.market_price || null,
-      ngay_chot: r.ngay_chot || null,
+      ngay_chot: r.ngay_chot || null, kl_co_the_ban: r.kl_co_the_ban || 0,
       updated_at: homNay
     }));
     for(let i = 0; i < payload.length; i += PF_WRITE_BATCH){
@@ -3978,9 +4153,10 @@ async function pfImpGhiGiaoDich(){
 
     // 3) ghi nhật ký giao dịch
     _pfLog('pfImpLogGd', 'Đang ghi nhật ký giao dịch…');
-    const tlog = p.tr.map(t=>({
+    const tlog = p.nhatKy.map(t=>({
       ngay_gd:t.ngay, kh_code:t.kh_code, sub_account:t.sub_account, symbol:t.symbol,
       gia_khop:t.gia, kl_mua:t.klm, kl_ban:t.klb, loai_ck:t.loai_ck, stt:t.stt,
+      ap_dung: !t._boQua,
       batch_id:p.batchId, created_by: currentUserEmail
     }));
     for(let i = 0; i < tlog.length; i += PF_WRITE_BATCH){
@@ -3991,7 +4167,7 @@ async function pfImpGhiGiaoDich(){
 
     _pfBar(100, 'Xong');
     if(loi) _pfLog('pfImpLogGd', '<b>Xong nhưng có lỗi.</b> Cập nhật được ' + xong + ', lỗi ' + loi + ' dòng.', '#B3261E');
-    else    _pfLog('pfImpLogGd', '<b>✓ Đã áp dụng ' + p.tr.length + ' giao dịch, cập nhật ' + xong + ' dòng danh mục.</b>', '#1E7F43');
+    else    _pfLog('pfImpLogGd', '<b>✓ Đã lưu ' + p.nhatKy.length + ' lệnh vào nhật ký, cộng trừ ' + p.tr.length + ' giao dịch, cập nhật ' + xong + ' dòng danh mục.</b>', '#1E7F43');
   }catch(e){
     _pfLog('pfImpLogGd', '<b>Lỗi: ' + escHtml(e.message || '') + '</b>', '#B3261E');
   }finally{
@@ -4000,7 +4176,7 @@ async function pfImpGhiGiaoDich(){
     _pfImpGd = null;
     document.getElementById('pfImpBtnGd').style.display = 'none';
     const fi = document.getElementById('pfImpFileGd'); if(fi) fi.value = '';
-    await loadPortfolio(); if(typeof renderPortfolio === 'function') renderPortfolio();
+    await loadPortfolio(true); if(typeof renderPortfolio === 'function') renderPortfolio();
   }
 }
 
@@ -4039,35 +4215,37 @@ async function pfXoaHet(){
 async function pfImpLichSu(){
   const tb = document.getElementById('pfImpHistBody');
   if(!tb) return;
-  tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:16px;">Đang tải…</td></tr>';
+  tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px;">Đang tải…</td></tr>';
   try{
     const { data, error } = await sb.from('portfolio_import_batches')
       .select('batch_id,loai,ngay_gd,ten_file,so_dong,so_kh,da_hoan_tac,created_at,created_by')
       .order('created_at', {ascending:false}).limit(60);
     if(error) throw error;
     if(!data || !data.length){
-      tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:16px;">Chưa có lần nạp nào.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px;">Chưa có lần nạp nào.</td></tr>';
       return;
     }
+    const p2 = n => String(n).padStart(2,'0');
+    const luc = v => { const d = new Date(v); return isNaN(d) ? '—' : p2(d.getDate()) + '/' + p2(d.getMonth()+1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };   // giờ trên máy đang xem
     tb.innerHTML = data.map(b=>{
       const giaoDich = b.loai === 'giao_dich';
       const nut = b.da_hoan_tac
-        ? '<span style="color:var(--text-muted);">đã hoàn tác</span>'
+        ? '<span style="color:var(--text-muted);white-space:nowrap;">đã hoàn tác</span>'
         : (giaoDich && currentRole === 'owner'
-            ? `<button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:#F3C6C6;" onclick="pfImpHoanTac('${escJs(b.batch_id)}')">↩ Hoàn tác</button>`
+            ? `<button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:#F3C6C6;white-space:nowrap;" onclick="pfImpHoanTac('${escJs(b.batch_id)}')">↩ Hoàn tác</button>`
             : '<span style="color:var(--text-muted);">—</span>');
+      const nguoi = String(b.created_by || '—').split('@')[0];
       return `<tr>
-        <td>${esc(String(b.created_at||'').replace('T',' ').slice(0,16))}</td>
-        <td>${giaoDich ? 'Giao dịch' : 'Danh mục'}</td>
-        <td>${esc(b.ngay_gd || '—')}</td>
-        <td>${esc(b.ten_file || '—')}</td>
-        <td class="r">${_pfFN(b.so_dong||0)}</td>
-        <td class="r">${_pfFN(b.so_kh||0)}</td>
-        <td>${esc(b.created_by || '—')}</td>
-        <td>${nut}</td></tr>`;
+        <td style="white-space:nowrap;">${esc(luc(b.created_at))}</td>
+        <td style="white-space:nowrap;">${giaoDich ? 'Giao dịch' : 'Danh mục'}</td>
+        <td style="white-space:nowrap;">${b.ngay_gd ? esc(fromDbDate(b.ngay_gd)) : '—'}</td>
+        <td><div title="${esc(b.ten_file || '')}" style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.ten_file || '—')}</div></td>
+        <td style="white-space:nowrap;">${_pfFN(b.so_dong||0)} ${giaoDich ? 'lệnh' : 'dòng'} · ${_pfFN(b.so_kh||0)} KH</td>
+        <td title="${esc(b.created_by || '')}"><div style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(nguoi)}</div></td>
+        <td style="white-space:nowrap;">${nut}</td></tr>`;
     }).join('');
   }catch(e){
-    tb.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--red);padding:16px;">Lỗi: ${esc(e.message||'')}</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--red);padding:16px;">Lỗi: ${esc(e.message||'')}</td></tr>`;
   }
 }
 
@@ -4092,7 +4270,7 @@ async function pfImpHoanTac(batchId){
     for(const s of phucHoi){
       const [kh, tk, sym] = s.k.split('|');
       const { error } = await sb.from('portfolio')
-        .update({quantity:s.q, avg_cost:s.a, market_price:s.m})
+        .update(Object.assign({quantity:s.q, avg_cost:s.a, market_price:s.m}, (s.b === undefined || s.b === null) ? {} : {kl_co_the_ban:s.b}))
         .eq('kh_code', kh).eq('sub_account', tk).eq('symbol', sym);
       if(error) throw error;
     }
@@ -4110,7 +4288,7 @@ async function pfImpHoanTac(batchId){
     await sb.from('portfolio_import_batches').update({da_hoan_tac:true}).eq('batch_id', batchId);
     showToast('Đã hoàn tác: trả lại ' + phucHoi.length + ' dòng, xoá ' + xoaDi.length + ' dòng mới tạo.', 'ok', 2600);
     await pfImpLichSu();
-    await loadPortfolio(); if(typeof renderPortfolio === 'function') renderPortfolio();
+    await loadPortfolio(true); if(typeof renderPortfolio === 'function') renderPortfolio();
   }catch(e){
     alert('Không hoàn tác được: ' + (e.message || e));
   }finally{
