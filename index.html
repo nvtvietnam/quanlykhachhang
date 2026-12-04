@@ -139,6 +139,7 @@ body.an-so #anSoBtn{background:#FDF0F0;border-color:#F3C6C6;}
 #view-portfolio .pf-sort .sort-ind.on{opacity:1;color:var(--accent);}
 #view-portfolio td.num{white-space:nowrap;}
 #pfTotalVal{font-size:clamp(14px,1.3vw,22px);}
+@media (max-width:768px){ #view-portfolio > .pf-tabbar{flex-wrap:wrap;} #view-portfolio > .pf-tabbar .pf-tabbtn{padding-left:9px;padding-right:9px;font-size:13px;} #pfGiaBtn{margin:6px 0 8px !important;} }
 #view-portfolio .mini-table thead th{position:static;top:auto;z-index:auto;}
 #view-portfolio tbody tr.pf-click{cursor:pointer;}
 #view-portfolio tbody tr.pf-click:hover{background:#F7F9FC;}
@@ -1517,8 +1518,11 @@ body{-webkit-text-size-adjust:100%;}
       <div class="pf-tabbar">
         <button class="pf-tabbtn on" onclick="pfTab(0,this)">Theo khách hàng</button>
         <button class="pf-tabbtn" onclick="pfTab(1,this)">Theo cổ phiếu</button>
+        <button class="pf-tabbtn" onclick="pfTab(4,this)">Hiệu quả đầu tư</button>
         <button class="pf-tabbtn" onclick="pfTab(3,this)">Mua bán trong ngày</button>
         <button class="pf-tabbtn" onclick="pfTab(2,this)">Tổng quan</button>
+        <span style="flex:1"></span>
+        <button class="btn btn-secondary btn-sm" id="pfGiaBtn" onclick="pfCapNhatGia(false)" style="align-self:center;margin-bottom:6px;white-space:nowrap;" title="Lấy giá mới nhất từ bảng giá VPS rồi tính lại giá trị, lãi/lỗ, CP/NAV. Trong giờ giao dịch, giá tự lấy lại mỗi 5 phút khi bạn đang mở mục này.">⟳ Cập nhật giá</button>
       </div>
 
       <!-- TAB 1 -->
@@ -1583,6 +1587,27 @@ body{-webkit-text-size-adjust:100%;}
             <tbody id="pfTopCust"></tbody>
           </table></div>
         </div>
+      </div>
+
+      <!-- TAB 5: HIỆU QUẢ ĐẦU TƯ -->
+      <div class="pf-pane" id="pfPane4">
+        <div class="toolbar" id="pfToolbar5">
+          <input id="pfHqSearch" placeholder="Tìm mã KH…" oninput="renderPfHq()" style="width:140px;padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;">
+          <select id="pfHqLoai" onchange="renderPfHq()" style="padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-weight:600;">
+            <option value="">Tất cả khách</option><option value="lo">Đang lỗ</option><option value="lai">Đang lãi</option>
+          </select>
+          <select id="pfHqRoom" onchange="renderPfHq()" style="padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;"><option value="">Tất cả Room</option></select>
+          <select id="pfHqMg" onchange="renderPfHq()" style="padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;"><option value="">Tất cả ID quản lý</option></select>
+          <button class="btn btn-secondary btn-sm" onclick="pfHqSort('pnl', 1)">▼ Lỗ nhiều nhất</button>
+          <button class="btn btn-secondary btn-sm" onclick="pfHqSort('pnl', -1)">▲ Lãi nhiều nhất</button>
+          <span style="flex:1"></span>
+          <button class="btn btn-secondary btn-sm" onclick="pfHqExport()">⬇ Xuất Excel</button>
+        </div>
+        <div class="field-hint" id="pfHqSum" style="margin:-4px 2px 10px;font-size:13px;"></div>
+        <div class="panel"><div class="table-wrap"><table>
+          <thead id="pfHqHead"></thead>
+          <tbody id="pfHqBody"></tbody>
+        </table></div></div>
       </div>
 
       <!-- TAB 4: MUA BÁN TRONG NGÀY -->
@@ -2236,7 +2261,7 @@ body{-webkit-text-size-adjust:100%;}
 </div>
 
 <!-- CÔNG CỤ TẠO TÊN TELEGRAM (TẠM — KHÔNG LƯU) -->
-<div class="overlay" id="tgToolOverlay">
+<div class="overlay" id="tgToolOverlay" style="z-index:400;">
   <div class="modal" style="max-width:640px;">
     <div class="modal-header">
       <div class="modal-title">💬 Tạo tên Telegram</div>
@@ -2713,8 +2738,145 @@ function pfTab(i, el){
   el.classList.add('on');
   if(i===2) renderPfOverview();
   if(i===3) pfGdMo();
+  if(i===4){ renderPfHq(); setTimeout(pfSyncTop, 0); }
   setTimeout(()=>{ try{ syncStickyOffsets(); pfSyncTop(); }catch(e){} }, 0);
 }
+
+/* ====== CẬP NHẬT GIÁ TỪ BẢNG GIÁ CÔNG KHAI ======
+   Nguồn chính: bảng giá VPS (một lần gọi lấy được nhiều mã). Mã nào VPS không trả về thì thử lấy giá đóng cửa
+   gần nhất ở VNDirect. Đây là nguồn KHÔNG chính thức: có thể đổi hoặc chặn bất cứ lúc nào — khi đó nút báo lỗi
+   và giá cũ được giữ nguyên. Chỉ gửi đi DANH SÁCH MÃ CỔ PHIẾU, không gửi mã KH hay số liệu nào khác. */
+const PF_GIA_VPS = 'https://bgapidatafeed.vps.com.vn/getliststockdata/';
+const PF_GIA_VND = 'https://dchart-api.vndirect.com.vn/dchart/history';
+const PF_GIA_TU_DONG_PHUT = 5;        // trong giờ giao dịch: lấy lại giá mỗi 5 phút khi đang mở mục Danh mục KH
+let pfGiaLuc = null, pfGiaNguon = '', pfGiaDang = false, pfGiaThuLuc = 0;
+async function _pfFetchJson(url, ms){
+  const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const t = setTimeout(()=>{ try{ ac && ac.abort(); }catch(e){} }, ms || 12000);
+  try{
+    const r = await fetch(url, ac ? {signal: ac.signal} : undefined);
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+// -> {MÃ: giá (đồng)}
+async function pfLayGiaVps(syms){
+  const out = {};
+  for(let i = 0; i < syms.length; i += 100){
+    const d = await _pfFetchJson(PF_GIA_VPS + syms.slice(i, i+100).map(encodeURIComponent).join(','));
+    (Array.isArray(d) ? d : []).forEach(x=>{
+      const ma = String(x.sym || '').toUpperCase();
+      const g = Number(x.lastPrice) || Number(x.r) || 0;          // chưa khớp lệnh nào hôm nay thì lấy giá tham chiếu
+      if(ma && g > 0) out[ma] = Math.round(g * 1000);             // bảng giá ghi theo nghìn đồng
+    });
+  }
+  return out;
+}
+async function pfLayGiaVnd(sym){
+  const to = Math.floor(Date.now() / 1000), from = to - 12 * 86400;
+  const d = await _pfFetchJson(PF_GIA_VND + '?resolution=D&symbol=' + encodeURIComponent(sym) + '&from=' + from + '&to=' + to, 8000);
+  const c = d && Array.isArray(d.c) ? d.c : [];
+  const g = Number(c[c.length - 1]) || 0;
+  return g > 0 ? Math.round(g * 1000) : 0;
+}
+async function pfCapNhatGia(imLang){
+  if(pfGiaDang) return;
+  const syms = pfSyms.map(x => String(x.s).toUpperCase()).filter(s => /^[A-Z0-9]{3,12}$/.test(s));
+  if(!syms.length){ if(!imLang) showToast('Chưa có danh mục nên chưa có mã nào để lấy giá.'); return; }
+  pfGiaDang = true; pfGiaThuLuc = Date.now();
+  const btn = document.getElementById('pfGiaBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '⟳ Đang lấy giá…'; }
+  try{
+    let gia = {}, nguon = 'VPS';
+    try{ gia = await pfLayGiaVps(syms); }catch(e){ gia = {}; }
+    let thieu = syms.filter(s => !gia[s]);
+    if(thieu.length && thieu.length <= 60 || (thieu.length === syms.length && syms.length <= 200)){
+      let coVnd = false;
+      for(let i = 0; i < thieu.length; i += 8){
+        await Promise.all(thieu.slice(i, i+8).map(async s=>{ try{ const g = await pfLayGiaVnd(s); if(g){ gia[s] = g; coVnd = true; } }catch(e){} }));
+      }
+      if(coVnd) nguon = Object.keys(gia).length === thieu.filter(s=>gia[s]).length ? 'VNDirect' : 'VPS + VNDirect';
+      thieu = syms.filter(s => !gia[s]);
+    }
+    const soCo = Object.keys(gia).length;
+    if(!soCo) throw new Error('Không lấy được giá từ bảng giá (nguồn có thể đang chặn hoặc mất mạng). Giá cũ được giữ nguyên.');
+    const { data, error } = await sb.rpc('pf_cap_nhat_gia', { p: gia, nguon });
+    if(error) throw error;
+    await loadPortfolio(true);
+    const dangMo = pfGhiNhoDangMo();     // ghi nhớ NGAY trước khi vẽ lại, để không sót chi tiết vừa mở trong lúc chờ giá
+    await renderPortfolio();             // phải chờ vẽ xong rồi mới mở lại chi tiết
+    if(document.getElementById('pfPane2') && document.getElementById('pfPane2').classList.contains('on')) renderPfOverview();
+    await pfMoLai(dangMo);
+    if(!imLang) showToast('Đã lấy giá ' + soCo + '/' + syms.length + ' mã, ' + (Number(data)||0) + ' dòng danh mục đổi giá.'
+      + (thieu.length ? ' Không có giá: ' + thieu.slice(0,8).join(', ') + (thieu.length > 8 ? '…' : '') + ' (giữ giá cũ).' : ''));
+  }catch(e){
+    if(!imLang) alert('Chưa cập nhật được giá: ' + (e.message || e));
+  }finally{
+    pfGiaDang = false;
+    const b2 = document.getElementById('pfGiaBtn');
+    if(b2){ b2.disabled = false; b2.textContent = '⟳ Cập nhật giá'; }
+  }
+}
+// Ghi nhớ những dòng chi tiết đang mở + vị trí cuộn, để giá về xong mở lại y như cũ
+function pfGhiNhoDangMo(){
+  const mo = (bodyId, tienTo) => Array.from(document.querySelectorAll('#' + bodyId + ' > tr[id^="' + tienTo + '"]'))
+    .filter(r => r.style.display && r.style.display !== 'none').map(r => r.id.slice(tienTo.length));
+  const cuon = {};
+  document.querySelectorAll('#view-portfolio .pf-pane > .panel > .table-wrap').forEach(w => { const pane = w.closest('.pf-pane'); if(pane) cuon[pane.id] = w.scrollTop; });
+  return { kh: mo('pfCustBody','pfSub_'), ma: mo('pfSymBody','pfSymSub_'), hq: mo('pfHqBody','pfHqSub_'), cuon, y: window.scrollY || 0 };
+}
+async function pfMoLai(st){
+  if(!st) return;
+  try{
+    for(const id of st.kh) if(document.getElementById('pfSub_' + id)) await pfToggleCust(id);
+    for(const sym of st.ma) if(document.getElementById('pfSymSub_' + sym)) await pfToggleSym(sym);
+    for(const id of st.hq) if(document.getElementById('pfHqSub_' + id)) await pfHqToggle(id);
+    Object.keys(st.cuon).forEach(pid => { const w = document.querySelector('#' + pid + ' > .panel > .table-wrap'); if(w) w.scrollTop = st.cuon[pid]; });
+    if(st.y) window.scrollTo(0, st.y);
+  }catch(e){}
+}
+// Giờ Việt Nam, bất kể máy đang đặt múi giờ nào
+function pfGioVN(d){
+  const x = d || new Date();
+  return new Date(x.getTime() + (x.getTimezoneOffset() + 420) * 60000);
+}
+// Trong giờ giao dịch: thứ Hai–thứ Sáu, 9:00–15:05 (thêm 5 phút để lấy được giá đóng cửa)
+function pfTrongGio(d){
+  const v = pfGioVN(d), thu = v.getDay(), phut = v.getHours() * 60 + v.getMinutes();
+  return thu >= 1 && thu <= 5 && phut >= 540 && phut <= 905;
+}
+// Lần đóng cửa gần nhất (15:05 giờ VN của ngày làm việc gần nhất đã qua) — trả về mốc thời gian thật
+function pfDongCuaGanNhat(d){
+  const x = d || new Date();
+  const v = pfGioVN(x);
+  const m = new Date(v.getFullYear(), v.getMonth(), v.getDate(), 15, 5, 0, 0);
+  for(let k = 0; k < 8; k++){
+    const thu = m.getDay();
+    if(thu >= 1 && thu <= 5 && m.getTime() <= v.getTime()) break;
+    m.setDate(m.getDate() - 1);
+  }
+  return new Date(x.getTime() - (v.getTime() - m.getTime()));
+}
+function pfGiaCanLay(d){
+  const now = d || new Date();
+  if(!pfGiaLuc || isNaN(pfGiaLuc)) return true;                                   // chưa lấy giá lần nào
+  if(pfTrongGio(now)) return now.getTime() - pfGiaLuc.getTime() >= PF_GIA_TU_DONG_PHUT * 60000;
+  return pfGiaLuc.getTime() < pfDongCuaGanNhat(now).getTime();                    // ngoài giờ: chỉ lấy nếu chưa có giá đóng cửa phiên gần nhất
+}
+// Tự lấy giá, im lặng: khi mở mục Danh mục KH và mỗi 5 phút trong giờ giao dịch.
+// Chỉ chạy khi đang mở đúng mục này và tab trình duyệt đang hiển thị.
+function pfGiaTuDong(){
+  if(pfGiaDang || !pfSyms.length) return;
+  const view = document.getElementById('view-portfolio');
+  if(!view || !view.classList.contains('active')) return;
+  if(typeof document.visibilityState === 'string' && document.visibilityState !== 'visible') return;
+  if(document.querySelector('.overlay.active')) return;                           // đang mở hộp thoại (nạp file…) thì không chen vào
+  if(Date.now() - pfGiaThuLuc < PF_GIA_TU_DONG_PHUT * 60000 - 5000) return;       // vừa thử rồi (kể cả thất bại) thì không thử dồn dập
+  if(!pfGiaCanLay()) return;
+  pfCapNhatGia(true);
+}
+setInterval(pfGiaTuDong, 60000);                                                  // mỗi phút xem đã đến lúc chưa
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') pfGiaTuDong(); });
 
 async function loadPortfolio(force){
   if(pfLoaded && !force) return;
@@ -2724,6 +2886,12 @@ async function loadPortfolio(force){
     sb.from('v_portfolio_customer').select('*'),
     sb.from('v_portfolio_symbol').select('*')
   ]);
+  try{   // lần gần nhất lấy giá từ bảng giá (không có cũng không sao)
+    const g = await sb.from('app_settings').select('value,updated_at').eq('key','pf_gia_luc').limit(1);
+    const r0 = g && g.data && g.data[0];
+    pfGiaLuc = r0 && r0.updated_at ? new Date(r0.updated_at) : null;
+    pfGiaNguon = r0 ? (r0.value || '') : '';
+  }catch(e){}
   if(cRes.error) throw cRes.error;
   if(sRes.error) throw sRes.error;
   const byId = {};
@@ -2758,7 +2926,8 @@ async function loadPortfolio(force){
     kl: Number(r.tong_kl)||0,
     val: Number(r.tong_gia_tri)||0,
     tk1: Number(r.kl_tk1)||0, tk3: Number(r.kl_tk3)||0, tk6: Number(r.kl_tk6)||0,
-    ban: Number(r.kl_ban_duoc)||0
+    ban: Number(r.kl_ban_duoc)||0,
+    gia: Number(r.gia_hien_tai)||0
   })).sort((a,b)=>b.val-a.val);
   pfSyms.forEach(x => x.mg = x.kl ? (x.tk3 + x.tk6) / x.kl * 100 : 0);
   pfLoaded = true;
@@ -2778,7 +2947,11 @@ async function renderPortfolio(){
   document.getElementById('pfHiLev').textContent = hasData ? pfRows.filter(r=>r.lev>150).length : '—';
   document.getElementById('pfCash').textContent  = hasData ? pfRows.filter(r=>r.lev<40).length : '—';
   const ngay = pfRows.map(r=>r.capNhat).filter(Boolean).sort().pop();
-  document.getElementById('pfAsOf').textContent = ngay ? ('cập nhật ' + fmtDdMmYyyy(new Date(ngay))) : 'chưa có dữ liệu';
+  const p2 = n => String(n).padStart(2,'0');
+  document.getElementById('pfAsOf').textContent = !ngay ? 'chưa có dữ liệu'
+    : (pfGiaLuc && !isNaN(pfGiaLuc) ? 'giá lúc ' + p2(pfGiaLuc.getHours()) + ':' + p2(pfGiaLuc.getMinutes()) + ' ' + p2(pfGiaLuc.getDate()) + '/' + p2(pfGiaLuc.getMonth()+1) + (pfGiaNguon ? ' · ' + pfGiaNguon : '')
+                                    : 'giá theo file danh mục ' + fmtDdMmYyyy(new Date(ngay)));
+  setTimeout(pfGiaTuDong, 0);
 
   // nạp bộ lọc Room / ID quản lý
   const rf = document.getElementById('pfRoomF'), mf = document.getElementById('pfMgF');
@@ -2788,6 +2961,7 @@ async function renderPortfolio(){
   }
   renderPfCustomers();
   renderPfSymbols();
+  if(document.getElementById('pfPane4') && document.getElementById('pfPane4').classList.contains('on')) renderPfHq();
   setTimeout(pfSyncTop, 0);
 }
 
@@ -2894,7 +3068,7 @@ async function pfToggleCust(id){
 }
 
 const PF_SYM_COLS = [
-  ['s','Mã CK','','s'], ['soKh','Số KH cầm','r','n'], ['kl','Tổng khối lượng','r','n'], ['ban','Có thể bán','r','n'], ['val','Tổng giá trị','r','n'],
+  ['s','Mã CK','','s'], ['soKh','Số KH cầm','r','n'], ['kl','Tổng khối lượng','r','n'], ['ban','Có thể bán','r','n'], ['gia','Giá hiện tại','r','n'], ['val','Tổng giá trị','r','n'],
   ['tk1','TK 1','r','n'], ['tk3','TK 3','r','n'], ['tk6','TK 6','r','n'], ['mg','% nằm ở margin','r','n']
 ];
 let pfSymSortKey = 'val', pfSymSortDir = -1;
@@ -2918,17 +3092,17 @@ function renderPfSymbols(){
   document.getElementById('pfSymCount2').textContent = list.length ? (list.length + ' mã') : '';
   const tb = document.getElementById('pfSymBody');
   if(!pfSyms.length){
-    tb.innerHTML = `<tr><td colspan="9" style="padding:34px;text-align:center;color:var(--text-muted);">Chưa có dữ liệu danh mục.</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="10" style="padding:34px;text-align:center;color:var(--text-muted);">Chưa có dữ liệu danh mục.</td></tr>`;
     return;
   }
   tb.innerHTML = list.map(x=>`
     <tr class="pf-click" onclick="pfToggleSym('${escJs(x.s)}')">
       <td><span class="pf-sym">${esc(x.s)}</span></td>
-      <td class="r num">${x.soKh}</td><td class="r num">${pfNum(x.kl)}</td><td class="r num">${pfNum(x.ban)}</td><td class="r num">${pfNum(x.val)}</td>
+      <td class="r num">${x.soKh}</td><td class="r num">${pfNum(x.kl)}</td><td class="r num">${pfNum(x.ban)}</td><td class="r num">${pfNum(x.gia)}</td><td class="r num">${pfNum(x.val)}</td>
       <td class="r num">${pfNum(x.tk1)}</td><td class="r num">${pfNum(x.tk3)}</td><td class="r num">${pfNum(x.tk6)}</td>
       <td class="r"><span class="lev ${x.mg>70?'lev-hi':x.mg>45?'lev-mid':'lev-lo'}">${pfPct(x.mg)}</span></td>
     </tr>
-    <tr id="pfSymSub_${esc(x.s)}" style="display:none;"><td colspan="9" class="pf-subrow"><div class="pf-subwrap" id="pfSymBody_${esc(x.s)}">Đang tải…</div></td></tr>`).join('');
+    <tr id="pfSymSub_${esc(x.s)}" style="display:none;"><td colspan="10" class="pf-subrow"><div class="pf-subwrap" id="pfSymBody_${esc(x.s)}">Đang tải…</div></td></tr>`).join('');
 }
 
 async function pfToggleSym(sym){
@@ -2970,6 +3144,128 @@ function pfCopyCodes(){
   const list = pfFilteredCustomers().map(r=>r.code);
   if(!list.length){ showToast('Không có mã nào để copy'); return; }
   copyToClipboard(list.join('\n')); showToast('Đã copy ' + list.length + ' mã KH');
+}
+
+/* ====== HIỆU QUẢ ĐẦU TƯ ======
+   Lãi/lỗ TẠM TÍNH trên cổ phiếu khách đang nắm: (giá hiện tại − giá vốn) × khối lượng.
+   Không gồm lãi/lỗ đã chốt của các mã đã bán hết. Dùng lại số đã tải sẵn của tab Theo khách hàng, không tải thêm. */
+let pfHqKey = 'pnl', pfHqDir = 1;      // mặc định: lỗ nhiều nhất lên đầu
+const PF_HQ_COLS = [
+  ['code','Mã KH','','s'], ['room','Room','','s'], ['mg','ID QL','','s'], ['nav','NAV ròng','r','n'],
+  ['von','Tổng giá vốn','r','n'], ['val','Giá trị hiện tại','r','n'], ['pnl','Lãi/lỗ','r','n'],
+  ['pct','% lãi/lỗ','r','n'], ['pctNav','Lãi/lỗ trên NAV','r','n'], ['soMa','Số mã','c','n']
+];
+function pfHqRows(){
+  return pfRows.map(r=>{
+    const von = r.val - r.pnl;
+    return Object.assign({}, r, { von, pct: von > 0 ? r.pnl / von * 100 : 0, pctNav: r.nav > 0 ? r.pnl / r.nav * 100 : 0 });
+  });
+}
+function pfHqSort(k, dir){
+  if(dir){ pfHqKey = k; pfHqDir = dir; }
+  else if(pfHqKey === k) pfHqDir = -pfHqDir;
+  else { pfHqKey = k; pfHqDir = (PF_HQ_COLS.find(c=>c[0]===k)||[])[3] === 's' ? 1 : -1; }
+  renderPfHq();
+}
+function pfHqList(){
+  const q = (document.getElementById('pfHqSearch').value||'').trim().toLowerCase();
+  const loai = document.getElementById('pfHqLoai').value, room = document.getElementById('pfHqRoom').value, mg = document.getElementById('pfHqMg').value;
+  return pfHqRows().filter(r=>{
+    if(q && !String(r.code).toLowerCase().includes(q)) return false;
+    if(loai === 'lo' && !(r.pnl < 0)) return false;
+    if(loai === 'lai' && !(r.pnl > 0)) return false;
+    if(room && r.room !== room) return false;
+    if(mg && r.mg !== mg) return false;
+    return true;
+  }).sort((a,b)=>{
+    const x = a[pfHqKey], y = b[pfHqKey];
+    if(typeof x === 'string') return pfHqDir * String(x).localeCompare(String(y), 'vi');
+    return pfHqDir * ((x||0) - (y||0));
+  });
+}
+function renderPfHq(){
+  const h = document.getElementById('pfHqHead'); if(!h) return;
+  // bộ lọc Room / ID quản lý (giữ lựa chọn đang có)
+  [['pfHqRoom','room','Tất cả Room'],['pfHqMg','mg','Tất cả ID quản lý']].forEach(([id, f, nhan])=>{
+    const sel = document.getElementById(id), cu = sel.value;
+    const ds = Array.from(new Set(pfRows.map(r=>r[f]).filter(v=>v && v !== '—'))).sort((a,b)=>String(a).localeCompare(String(b),'vi'));
+    sel.innerHTML = `<option value="">${nhan}</option>` + ds.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    if(ds.includes(cu)) sel.value = cu;
+  });
+  h.innerHTML = '<tr>' + PF_HQ_COLS.map(c=>`<th class="${c[2]} pf-sort" onclick="pfHqSort('${c[0]}')">${c[1]}${pfInd(pfHqKey===c[0], pfHqDir)}</th>`).join('') + '</tr>';
+  const list = pfHqList();
+  const lai = list.filter(r=>r.pnl > 0), lo = list.filter(r=>r.pnl < 0);
+  const tLai = lai.reduce((t,r)=>t+r.pnl,0), tLo = lo.reduce((t,r)=>t+r.pnl,0);
+  const tVon = list.reduce((t,r)=>t+r.von,0);
+  document.getElementById('pfHqSum').innerHTML = list.length
+    ? `${list.length} khách · <b style="color:var(--green);">${lai.length} đang lãi</b> (<span class="an-so-x">${pfDau(tLai)}</span>) · <b style="color:var(--red);">${lo.length} đang lỗ</b> (<span class="an-so-x">${pfDau(tLo)}</span>) · ròng <b class="an-so-x" style="color:${tLai+tLo>=0?'var(--green)':'var(--red)'};">${pfDau(tLai+tLo)}</b>${tVon>0 ? ' = ' + pfPct((tLai+tLo)/tVon*100) + ' trên giá vốn' : ''}`
+    : '';
+  const tb = document.getElementById('pfHqBody');
+  if(!list.length){
+    tb.innerHTML = `<tr><td colspan="10" style="padding:34px;text-align:center;color:var(--text-muted);">${pfRows.length ? 'Không có khách nào khớp bộ lọc.' : 'Chưa có dữ liệu danh mục.'}</td></tr>`;
+    return;
+  }
+  const mau = v => v > 0 ? 'var(--green)' : v < 0 ? 'var(--red)' : 'var(--text-muted)';
+  tb.innerHTML = list.slice(0, 500).map(r=>`
+    <tr class="pf-click" onclick="pfHqToggle('${escJs(r.key)}')">
+      <td class="code"><span class="cp-stt" title="Bấm để copy mã KH" onclick="event.stopPropagation();copyStk('${escJs(r.code)}')">${esc(r.code)}</span></td>
+      <td>${esc(r.room)}</td><td>${esc(r.mg)}</td>
+      <td class="r num">${pfNum(r.nav)}</td><td class="r num">${pfNum(r.von)}</td><td class="r num">${pfNum(r.val)}</td>
+      <td class="r num" style="font-weight:700;color:${mau(r.pnl)};">${pfDau(r.pnl)}</td>
+      <td class="r num" style="color:${mau(r.pnl)};">${(r.pct>0?'+':'') + pfPct(r.pct)}</td>
+      <td class="r num" style="color:${mau(r.pnl)};">${r.nav > 0 ? (r.pctNav>0?'+':'') + pfPct(r.pctNav) : '—'}</td>
+      <td class="c">${r.soMa}</td>
+    </tr>
+    <tr id="pfHqSub_${esc(r.key)}" style="display:none;"><td colspan="10" class="pf-subrow"><div class="pf-subwrap" id="pfHqSubBody_${esc(r.key)}">Đang tải…</div></td></tr>`).join('')
+    + (list.length > 500 ? `<tr><td colspan="10" style="padding:12px;text-align:center;color:var(--text-muted);">Hiện 500 / ${list.length} khách. Dùng bộ lọc hoặc Xuất Excel để xem đủ.</td></tr>` : '');
+}
+// Mở một khách: từng mã đang lãi hay lỗ bao nhiêu
+async function pfHqToggle(id){
+  const row = document.getElementById('pfHqSub_' + id);
+  if(!row) return;
+  const dang = row.style.display !== 'none';
+  row.style.display = dang ? 'none' : 'table-row';
+  if(dang) return;
+  const box = document.getElementById('pfHqSubBody_' + id);
+  if(!pfDetail[id]){
+    const dong = pfRows.find(x => x.key === id);
+    let q = sb.from('portfolio').select('*').gt('quantity', 0);
+    q = (dong && dong.kh) ? q.eq('kh_code', dong.kh) : q.eq('customer_id', id);
+    const { data, error } = await q;
+    if(error){ box.innerHTML = '<span style="color:var(--red);">Lỗi: ' + escHtml(error.message) + '</span>'; return; }
+    pfDetail[id] = data || [];
+  }
+  const list = pfDetail[id].map(h=>{
+    const von = h.quantity * (h.avg_cost||0), val = h.quantity * (h.market_price||0);
+    return {h, von, val, pnl: val - von, pct: von > 0 ? (val - von) / von * 100 : 0};
+  }).sort((a,b)=>a.pnl - b.pnl);
+  const mau = v => v > 0 ? 'var(--green)' : v < 0 ? 'var(--red)' : 'var(--text-muted)';
+  box.innerHTML = `<table class="mini-table"><thead><tr>
+      ${pfMiniTh('Mã','','s')}${pfMiniTh('TK','c')}${pfMiniTh('Khối lượng','r')}${pfMiniTh('Giá vốn','r')}${pfMiniTh('Giá hiện tại','r')}
+      ${pfMiniTh('Tổng giá vốn','r')}${pfMiniTh('Giá trị','r')}${pfMiniTh('Lãi/lỗ','r')}${pfMiniTh('% lãi/lỗ','r')}
+    </tr></thead><tbody>
+    ${list.map(x=>`<tr>
+        <td data-v="${esc(x.h.symbol)}"><span class="pf-sym">${esc(x.h.symbol)}</span></td>
+        <td class="c" data-v="${esc(x.h.sub_account)}">${esc(x.h.sub_account)}</td>
+        <td class="r num" data-v="${x.h.quantity||0}">${pfNum(x.h.quantity)}</td>
+        <td class="r num" data-v="${x.h.avg_cost||0}">${pfGia(x.h.avg_cost)}</td>
+        <td class="r num" data-v="${x.h.market_price||0}">${pfGia(x.h.market_price)}</td>
+        <td class="r num" data-v="${x.von}">${pfNum(x.von)}</td>
+        <td class="r num" data-v="${x.val}">${pfNum(x.val)}</td>
+        <td class="r num" data-v="${x.pnl}" style="font-weight:700;color:${mau(x.pnl)};">${pfDau(x.pnl)}</td>
+        <td class="r num" data-v="${x.pct}" style="color:${mau(x.pnl)};">${(x.pct>0?'+':'') + pfPct(x.pct)}</td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+function pfHqExport(){
+  const list = pfHqList();
+  if(!list.length){ showToast('Không có dữ liệu để xuất'); return; }
+  const r1 = v => Math.round(v*10)/10;
+  const rows = list.map(r=>[r.code, r.room, r.mg, r.nav, Math.round(r.von), Math.round(r.val), Math.round(r.pnl), r1(r.pct), r.nav > 0 ? r1(r.pctNav) : '', r.soMa]);
+  const ws = XLSX.utils.aoa_to_sheet([['Mã KH','Room','ID QL','NAV ròng','Tổng giá vốn','Giá trị hiện tại','Lãi/lỗ','% lãi/lỗ','Lãi/lỗ trên NAV (%)','Số mã'], ...rows]);
+  ws['!cols'] = [{wch:11},{wch:13},{wch:9},{wch:16},{wch:17},{wch:17},{wch:16},{wch:10},{wch:17},{wch:8}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Hieu qua dau tu');
+  XLSX.writeFile(wb, `Hieu_qua_dau_tu_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 
 /* ====== MUA BÁN TRONG NGÀY ======
@@ -3138,8 +3434,8 @@ function pfExportCustomers(){
 }
 function pfExportSymbols(){
   if(!pfSyms.length){ showToast('Không có dữ liệu để xuất'); return; }
-  const rows = pfSymList().map(x=>[x.s, x.soKh, x.kl, x.ban, x.val, x.tk1, x.tk3, x.tk6, Math.round(x.mg*10)/10]);
-  const ws = XLSX.utils.aoa_to_sheet([['Mã CK','Số KH cầm','Tổng KL','Có thể bán','Tổng giá trị','TK 1','TK 3','TK 6','% margin'], ...rows]);
+  const rows = pfSymList().map(x=>[x.s, x.soKh, x.kl, x.ban, x.gia, x.val, x.tk1, x.tk3, x.tk6, Math.round(x.mg*10)/10]);
+  const ws = XLSX.utils.aoa_to_sheet([['Mã CK','Số KH cầm','Tổng KL','Có thể bán','Giá hiện tại','Tổng giá trị','TK 1','TK 3','TK 6','% margin'], ...rows]);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Danh muc theo ma');
   XLSX.writeFile(wb, `Danh_muc_theo_ma_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
@@ -4693,10 +4989,15 @@ async function checkAuthAndInit(){
 let realtimeChannel = null;
 let realtimeRefreshTimer = null;
 
-function scheduleRealtimeRefresh(){
+let realtimeBangDoi = new Set();
+function scheduleRealtimeRefresh(table){
+  realtimeBangDoi.add(table || '*');
   clearTimeout(realtimeRefreshTimer);
   realtimeRefreshTimer = setTimeout(async ()=>{
-    await loadAllData();
+    const doi = Array.from(realtimeBangDoi); realtimeBangDoi = new Set();
+    // Chỉ khoản vay / RRUB / quyền mua thay đổi -> tải nhẹ đúng bảng đó, không tải lại cả hệ thống
+    if(doi.length && doi.every(t => BANG_NHE.includes(t))) await loadNhe(doi);
+    else await loadAllData();
     renderCurrentView();
   }, 600);
 }
@@ -4719,7 +5020,7 @@ function subscribeRealtime(){
   realtimeChannel = sb.channel('app-realtime-changes');
   ['customers','loans','margin_calls','rights_offerings','rooms','user_roles','special_ids'].forEach(table=>{
     realtimeChannel.on('postgres_changes', { event:'*', schema:'public', table }, ()=>{
-      scheduleRealtimeRefresh();
+      scheduleRealtimeRefresh(table);
     });
   });
   ['zalo_leads','transfer_in_list','transfer_out_list'].forEach(table=>{
@@ -4772,6 +5073,29 @@ async function _fetchAllRowsRaw(table, cols, order){
   for(let i=1;;i++){ const r = await page(i); rows = rows.concat(r.data||[]); if(!r.data || r.data.length < PS) break; }
   return rows;
 }
+const _mapLoan = l => ({ id:l.loan_id, account:l.account_number, amount:l.amount, dueDate:fromDbDate(l.due_date), status:l.status, note:l.note||'', managerId:l.manager_id||'' });
+const _mapMarginCall = m => ({ id:m.margin_call_id, account:m.account_number, amount:m.amount, dueDate:fromDbDate(m.due_date), status:m.status, note:m.note||'', managerId:m.manager_id||'' });
+function _mapRights(rightRows){
+  const stkToName = {}; customers.forEach(c=>{ stkToName[c.stk] = c.name; });
+  return rightRows.map(r=>({ id:r.right_id, stk:r.account_number, name: stkToName[r.account_number]||'', symbol:r.symbol, ratio:`${r.ratio_num}:${r.ratio_denom}`, price:r.price, qty:r.qty, recordDate:fromDbDate(r.record_date), deadline:fromDbDate(r.deadline), status:r.status }));
+}
+/* TẢI NHẸ: chỉ đọc lại đúng bảng vừa thay đổi (khoản vay / RRUB / quyền mua).
+   Trước đây thêm một khoản vay là tải lại TOÀN BỘ hệ thống (hơn 11.000 khách + lịch sử NAV, phí…) nên rất chậm.
+   Ba bảng này không liên kết với Danh sách KH nên không cần đọc lại phần còn lại. Các nhóm đang mở được giữ nguyên. */
+const BANG_NHE = ['loans','margin_calls','rights_offerings'];
+async function loadNhe(names){
+  const can = Array.from(new Set(names || [])).filter(n => BANG_NHE.includes(n));
+  await Promise.all(can.map(async n=>{
+    if(n === 'loans') loans = (await fetchAllRows('loans','*','loan_id')).map(_mapLoan);
+    else if(n === 'margin_calls') marginCalls = (await fetchAllRows('margin_calls','*','margin_call_id')).map(_mapMarginCall);
+    else if(n === 'rights_offerings') rights = _mapRights(await fetchAllRows('rights_offerings','*','right_id'));
+  }));
+  const _av = document.querySelector('.view.active');
+  const dang = _av ? _av.id.replace('view-','') : '';
+  const map = {loans:'loans', margin_calls:'margincalls', rights_offerings:'rights'};
+  can.forEach(n => { if(map[n] !== dang && typeof dirtyViews !== 'undefined') dirtyViews.add(map[n]); });   // màn khác vẽ lại khi mở
+}
+
 async function loadAllData(){
   // Tải SONG SONG toàn bộ bảng (và các trang của từng bảng) để đăng nhập nhanh hơn
   const safe = (fn, dflt)=>fn().catch(e=>{ console.error(e); return dflt; });
@@ -4840,14 +5164,13 @@ async function loadAllData(){
   });
 
   // --- Loans ---
-  loans = loanRows.map(l=>({ id:l.loan_id, account:l.account_number, amount:l.amount, dueDate:fromDbDate(l.due_date), status:l.status, note:l.note||'', managerId:l.manager_id||'' }));
+  loans = loanRows.map(_mapLoan);
 
   // --- RRUB / Call Margin ---
-  marginCalls = marginCallRows.map(m=>({ id:m.margin_call_id, account:m.account_number, amount:m.amount, dueDate:fromDbDate(m.due_date), status:m.status, note:m.note||'', managerId:m.manager_id||'' }));
+  marginCalls = marginCallRows.map(_mapMarginCall);
 
   // --- Rights ---
-  const stkToName = {}; customers.forEach(c=>{ stkToName[c.stk] = c.name; });
-  rights = rightRows.map(r=>({ id:r.right_id, stk:r.account_number, name: stkToName[r.account_number]||'', symbol:r.symbol, ratio:`${r.ratio_num}:${r.ratio_denom}`, price:r.price, qty:r.qty, recordDate:fromDbDate(r.record_date), deadline:fromDbDate(r.deadline), status:r.status }));
+  rights = _mapRights(rightRows);
 
   if(typeof renderSpecialIds === 'function') renderSpecialIds();
   loansGroupsInitialized = false;
@@ -7423,7 +7746,7 @@ async function saveLoan(){
     })).select().single();
     if(error) throw error;
     logLoanHistory(ins.loan_id, 'tao_moi', `Thêm tay — ${fmt(amount)}, đến hạn ${due}`);
-    await loadAllData();
+    await loadNhe(['loans']);
     expandedLoanGroups.add(stk);
     closeLoanModal();
     renderLoans();
@@ -8100,7 +8423,7 @@ async function saveMarginCall(){
     })).select().single();
     if(error) throw error;
     logMarginCallHistory(ins.margin_call_id, 'tao_moi', `Thêm tay — ${fmt(amount)}, hạn xử lý ${due}`);
-    await loadAllData();
+    await loadNhe(['margin_calls']);
     expandedMarginCallGroups.add(stk);
     closeMarginCallModal();
     renderMarginCalls();
@@ -8199,7 +8522,7 @@ async function updateMarginCallStatus(id, newStatus){
   keepRender(()=>renderMarginCalls(), 'tr[data-mid="'+id+'"]');
   renderDashboard();
   const { error } = await sb.from('margin_calls').update(await encRow('margin_calls', { status: newStatus, updated_at: new Date().toISOString() })).eq('margin_call_id', id);
-  if(error){ alert('Lỗi khi cập nhật trạng thái: ' + error.message); await loadAllData(); keepRender(()=>renderMarginCalls(), 'tr[data-mid="'+id+'"]'); renderDashboard(); }
+  if(error){ alert('Lỗi khi cập nhật trạng thái: ' + error.message); await loadNhe(['margin_calls']); keepRender(()=>renderMarginCalls(), 'tr[data-mid="'+id+'"]'); renderDashboard(); }
   else { showToast('Đã cập nhật trạng thái: ' + newStatus); if(oldStatus !== newStatus) logMarginCallHistory(id, 'doi_trang_thai', `${oldStatus} → ${newStatus}`); }
 }
 async function deleteMarginCallEntry(id){
@@ -8691,7 +9014,7 @@ async function saveRight(){
       status: document.getElementById('right_status').value
     }));
     if(error) throw error;
-    await loadAllData();
+    await loadNhe(['rights_offerings']);
     closeRightModal();
     renderRights();
     renderDashboard();
@@ -8705,7 +9028,7 @@ async function updateRightStatus(id, newStatus){
   renderRights();
   renderDashboard();
   const { error } = await sb.from('rights_offerings').update(await encRow('rights_offerings', { status: newStatus, updated_at: new Date().toISOString() })).eq('right_id', id);
-  if(error){ alert('Lỗi khi cập nhật trạng thái: ' + error.message); await loadAllData(); renderRights(); renderDashboard(); }
+  if(error){ alert('Lỗi khi cập nhật trạng thái: ' + error.message); await loadNhe(['rights_offerings']); renderRights(); renderDashboard(); }
   else showToast('Đã cập nhật trạng thái quyền mua: ' + newStatus);
 }
 
@@ -8941,7 +9264,7 @@ async function confirmCleanupLoans(){
     document.getElementById('cleanupLoanResult').innerHTML = `<span style="color:var(--green);">✓ Đã xoá ${pendingCleanupLoanIds.length} khoản vay.</span>`;
     document.getElementById('btnConfirmCleanupLoans').style.display = 'none';
     pendingCleanupLoanIds = null;
-    await loadAllData();
+    await loadNhe(['loans']);
     renderLoans(); renderDashboard();
   } catch(err){ alert('Lỗi khi xoá: ' + err.message); }
 }
@@ -8980,7 +9303,7 @@ async function confirmCleanupMarginCalls(){
     document.getElementById('cleanupMarginCallResult').innerHTML = `<span style="color:var(--green);">✓ Đã xoá ${pendingCleanupMarginCallIds.length} khoản.</span>`;
     document.getElementById('btnConfirmCleanupMarginCalls').style.display = 'none';
     pendingCleanupMarginCallIds = null;
-    await loadAllData();
+    await loadNhe(['margin_calls']);
     renderMarginCalls(); renderDashboard();
   } catch(err){ alert('Lỗi khi xoá: ' + err.message); }
 }
