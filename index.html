@@ -143,7 +143,9 @@ body.an-so #anSoBtn{background:#FDF0F0;border-color:#F3C6C6;}
 input[placeholder^="dd/mm/yyyy"], input[onchange*="DueDate"]{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232358E8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='2.5'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E") !important;background-repeat:no-repeat !important;background-position:right 8px center !important;background-size:15px 15px !important;padding-right:30px !important;}
 input[onchange*="DueDate"]{width:150px !important;}
 /* Dấu ⭐ khoản vay đặc biệt */
-.loan-sao{border:0;background:none;cursor:pointer;font-size:17px;line-height:1;padding:0 6px 0 0;color:#B8C2D2;vertical-align:middle;}
+.loan-sao{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;width:30px;height:30px;padding:0;border-radius:6px;color:#B8C2D2;vertical-align:middle;}
+.loan-sao:hover{background:#FFF4CC;}
+td.loan-sao-o{width:40px;text-align:center;padding-left:4px;padding-right:4px;}
 .loan-sao:hover{color:#E0A100;}
 .loan-sao.on{color:#E0A100;}
 .loan-sao-nhom{color:#E0A100;font-size:15px;line-height:1;}
@@ -8603,8 +8605,9 @@ function renderLoans(){
           const dueIcon = days < 0 || days <= 3 ? '⚠️ ' : '';
           rowsHtml += `<tr data-lid="${l.id}">
             ${bulkSelectMode ? `<td><input type="checkbox" class="bulk-checkbox" ${bulkSelectedLoanIds.has(l.id)?'checked':''} onchange="toggleBulkSelectLoan(${l.id})"></td>` : ''}
+            <td class="loan-sao-o"><button class="loan-sao ${l.dacBiet?'on':''}" title="${l.dacBiet?'Khoản vay đặc biệt — bấm để bỏ dấu':'Bấm để đánh dấu khoản vay đặc biệt'}" onclick="toggleLoanDacBiet(${l.id})">${l.dacBiet?'★':'☆'}</button></td>
             <td>${stt}</td>
-            <td style="white-space:nowrap;"><button class="loan-sao ${l.dacBiet?'on':''}" title="${l.dacBiet?'Khoản vay đặc biệt — bấm để bỏ dấu':'Bấm để đánh dấu khoản vay đặc biệt'}" onclick="toggleLoanDacBiet(${l.id})">${l.dacBiet?'★':'☆'}</button><span style="cursor:pointer;" title="Bấm để copy số tài khoản" onclick="copyToClipboard('${escJs(account)}', this)">${esc(account)} <span style="opacity:.45;">📋</span></span></td>
+            <td style="white-space:nowrap;"><span style="cursor:pointer;" title="Bấm để copy số tài khoản" onclick="copyToClipboard('${escJs(account)}', this)">${esc(account)} <span style="opacity:.45;">📋</span></span></td>
             <td>
               <input type="text" class="loan-note-input" style="width:104px;font-weight:700;color:${dueColor};" value="${dueIcon}${esc(l.dueDate)}"
                 onfocus="this.value='${escJs(l.dueDate)}'" onchange="updateLoanDueDate(${l.id}, this.value, '${escJs(account.slice(0,6))}')">
@@ -8631,7 +8634,7 @@ function renderLoans(){
       });
       html += `<tr class="loan-detail-row"><td colspan="${colspan}" style="padding:0;background:#FAFBFD;">
         <table class="loan-detail-table">
-          <thead><tr>${bulkSelectMode?'<th></th>':''}<th>STT</th><th>Số tài khoản</th><th>Ngày đến hạn</th><th class="num-col">Tiền</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr></thead>
+          <thead><tr>${bulkSelectMode?'<th></th>':''}<th style="width:40px;" title="Đánh dấu khoản vay đặc biệt">⭐</th><th>STT</th><th>Số tài khoản</th><th>Ngày đến hạn</th><th class="num-col">Tiền</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
         <div class="loan-card-footer">
