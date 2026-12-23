@@ -147,6 +147,8 @@ input[onchange*="DueDate"]{width:150px !important;}
 .loan-sao:hover{color:#E0A100;}
 .loan-sao.on{color:#E0A100;}
 .loan-sao-nhom{color:#E0A100;font-size:15px;line-height:1;}
+.icon-btn.loan-tin-sao{color:#C98A00;border-color:#EBCB73;background:#FFF9E6;font-size:14px;}
+.icon-btn.loan-tin-sao:hover{background:#FFEFB8;}
 /* Lịch chọn ngày kiểu của app: tiếng Việt, tuần bắt đầu từ thứ Hai */
 #lichPop{position:fixed;z-index:6000;width:276px;background:#fff;border:1px solid #C9D3E6;border-radius:12px;box-shadow:0 14px 40px rgba(16,32,72,.22);padding:12px 12px 10px;font-family:inherit;color:var(--ink,#16233F);user-select:none;}
 #lichPop .lp-head{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
@@ -2114,7 +2116,7 @@ body{-webkit-text-size-adjust:100%;}
 
 <!-- MENU NỔI CHỌN XƯNG HÔ (⋮ ở đầu thẻ khách hàng, Quản lý khoản vay) -->
 <div id="loanPronounMenu" style="display:none;position:fixed;z-index:500;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.15);min-width:200px;overflow:hidden;">
-  <div style="padding:9px 14px;font-size:11.5px;font-weight:700;color:var(--text-muted);background:#FAFBFC;border-bottom:1px solid var(--border);">💬 Soạn tin nhắn — xưng hô</div>
+  <div id="loanPronounMenuTitle" style="padding:9px 14px;font-size:11.5px;font-weight:700;color:var(--text-muted);background:#FAFBFC;border-bottom:1px solid var(--border);">💬 Soạn tin nhắn — xưng hô</div>
   <div id="loanPronounMenuList"></div>
 </div>
 
@@ -2197,6 +2199,8 @@ body{-webkit-text-size-adjust:100%;}
       <div style="background:var(--accent-soft);border:1px solid #C9D9FB;border-radius:8px;padding:11px 14px;font-size:12.5px;color:var(--accent-dark);margin-bottom:12px;line-height:1.7;">
         <code>{xung_ho}</code> — cách gọi KH (Anh/Chị/Ông/Bà..., chọn lúc soạn tin) &nbsp;·&nbsp;
         <code>{tu_xung}</code> — cách tự xưng (Em/Cháu..., chọn lúc soạn tin) &nbsp;·&nbsp;
+        <code>{xung_ho_nho}</code>, <code>{tu_xung_nho}</code> — như hai ô trên nhưng viết chữ thường để dùng giữa câu (anh, em) &nbsp;·&nbsp;
+        <code>{tieu_khoan_ngay_nam}</code> — tiểu khoản kèm ngày đủ năm (vd "tại tiểu khoản 3 sắp đến hạn vào ngày 23/12/2026") &nbsp;·&nbsp;
         <code>{theo_tieu_khoan}</code> — ngày đến hạn ghi theo từng tiểu khoản (vd "ở tiểu khoản 6 đến hạn các ngày 24, 27/12 và tiểu khoản 3 đến hạn ngày 29/12"); tiểu khoản nào không có khoản vay thì không nhắc &nbsp;·&nbsp;
         <code>{ngay_gop_gon}</code> — tất cả ngày đến hạn gộp chung, không chia tiểu khoản (vd 10, 11, 15/8; 2/9) &nbsp;·&nbsp;
         <code>{ten_kh}</code> — tên khách hàng &nbsp;·&nbsp;
@@ -2205,7 +2209,13 @@ body{-webkit-text-size-adjust:100%;}
         <code>{id_ql}</code> — ID quản lý
       </div>
       <div class="form-field full">
-        <textarea id="loanTemplateInput" style="min-height:280px;"></textarea>
+        <label>Mẫu cho khoản vay thường</label>
+        <textarea id="loanTemplateInput" style="min-height:230px;"></textarea>
+      </div>
+      <div class="form-field full" style="margin-top:14px;">
+        <label>⭐ Mẫu riêng cho khoản vay đặc biệt</label>
+        <textarea id="loanSpecialTemplateInput" style="min-height:150px;"></textarea>
+        <div class="field-hint">Dùng khi bấm nút ⭐ soạn tin ở dòng khách hoặc ở dòng khoản vay đã gắn ⭐. Tin này chỉ lấy ngày đến hạn của các khoản ⭐; khoản thường không lẫn vào, và ngược lại. Dùng được cùng các ô giữ chỗ ở trên.</div>
       </div>
     </div>
     <div class="modal-footer">
@@ -5239,6 +5249,18 @@ async function khoanVayDaCo(accounts){
   }
   return out;
 }
+// Trong các tài khoản này (đủ 7 ký tự), tài khoản nào ĐANG CÓ khoản vay gắn ⭐ đặc biệt -> Set tài khoản.
+// Dùng để tự gắn ⭐ cho khoản vay mới của đúng tài khoản đó, để người dùng xem lại; bỏ dấu bằng một lần bấm nếu không cần.
+async function taiKhoanCoSao(accounts){
+  const ds = Array.from(new Set((accounts || []).map(a => String(a).replace(/\s+/g,'').toUpperCase()).filter(Boolean)));
+  const out = new Set();
+  for(let i = 0; i < ds.length; i += 150){
+    const { data, error } = await sb.from('loans').select('account_number').eq('dac_biet', true).in('account_number', ds.slice(i, i + 150)).limit(5000);
+    if(error) throw error;
+    (data || []).forEach(r => out.add(String(r.account_number).replace(/\s+/g,'').toUpperCase()));
+  }
+  return out;
+}
 // Giữ lại những dòng chưa có trên hệ thống và không lặp lại trong chính danh sách
 function locKhoanVayMoi(items, daCo){
   const thay = new Set(), out = [];
@@ -7911,20 +7933,23 @@ async function saveLoan(){
   }
   if(dupLoan){ alert(`Tài khoản ${account} đã có khoản vay đến hạn ngày ${dupLoan.dueDate} (trạng thái: ${dupLoan.status}).\n\nKhông thể thêm trùng. Nếu cần, hãy sửa khoản đã có (số tiền, trạng thái, ghi chú) thay vì tạo mới.`); return; }
   try {
+    let tuSao = loans.some(l=>String(l.account).toUpperCase() === String(account).toUpperCase() && l.dacBiet);
+    if(!tuSao){ try{ tuSao = (await taiKhoanCoSao([account])).size > 0; }catch(e){} }
     const { data: ins, error } = await sb.from('loans').insert(await encRows('loans', {
       account_number: account, amount, due_date: toDbDate(due),
       status: document.getElementById('loan_status').value,
       note: document.getElementById('loan_note').value.trim(),
       manager_id: document.getElementById('loan_manager_id').value.trim() || null,
+      dac_biet: tuSao,
     })).select().single();
     if(error) throw error;
-    logLoanHistory(ins.loan_id, 'tao_moi', `Thêm tay — ${fmt(amount)}, đến hạn ${due}`);
+    logLoanHistory(ins.loan_id, 'tao_moi', `Thêm tay — ${fmt(amount)}, đến hạn ${due}` + (tuSao ? ' — tự gắn ⭐ vì tài khoản đang có khoản đặc biệt' : ''));
     await loadNhe(['loans']);
     expandedLoanGroups.add(stk);
     closeLoanModal();
     renderLoans();
     renderDashboard();
-    showToast(`Đã thêm khoản vay thành công — TK ${account}, đến hạn ${due}`);
+    showToast(`Đã thêm khoản vay thành công — TK ${account}, đến hạn ${due}` + (tuSao ? ' · tự gắn ⭐ đặc biệt' : ''));
   } catch(err){ alert('Lỗi khi lưu khoản vay: ' + err.message); }
 }
 
@@ -8252,13 +8277,16 @@ function placeFloatingMenu(menu, rect){
   menu.style.top = Math.max(margin, top) + 'px';
   menu.style.left = Math.max(margin, Math.min(rect.right - w, vw - w - margin)) + 'px';
 }
-function openLoanPronounMenu(evt, stk){
+function openLoanPronounMenu(evt, stk, loaiKhoan){   // loaiKhoan: 'thuong' (mẫu thường) | 'dacbiet' (mẫu ⭐ riêng)
   evt.stopPropagation();
   const menu = document.getElementById('loanPronounMenu');
   const btn = evt.currentTarget;
   const rect = btn.getBoundingClientRect();
+  const loai = loaiKhoan === 'dacbiet' ? 'dacbiet' : 'thuong';
+  const tieuDe = document.getElementById('loanPronounMenuTitle');
+  if(tieuDe){ tieuDe.textContent = loai === 'dacbiet' ? '⭐ Tin cho khoản ĐẶC BIỆT — xưng hô' : '💬 Tin cho khoản thường — xưng hô'; tieuDe.style.color = loai === 'dacbiet' ? '#9A6B00' : ''; tieuDe.style.background = loai === 'dacbiet' ? '#FFF7DB' : '#FAFBFC'; }
   document.getElementById('loanPronounMenuList').innerHTML = LOAN_PRONOUN_PAIRS.map(p=>`
-    <div class="loan-pronoun-row" style="padding:9px 14px;font-size:13px;cursor:pointer;" onmouseover="this.style.background='#F5F7FA'" onmouseout="this.style.background=''" onclick="quickComposeLoanMessage('${escJs(stk)}','${p.goi}|${p.tu}',this); setTimeout(closeLoanPronounMenu, 500);">
+    <div class="loan-pronoun-row" style="padding:9px 14px;font-size:13px;cursor:pointer;" onmouseover="this.style.background='#F5F7FA'" onmouseout="this.style.background=''" onclick="quickComposeLoanMessage('${escJs(stk)}','${p.goi}|${p.tu}',this,'${loai}'); setTimeout(closeLoanPronounMenu, 500);">
       ${p.goi} <span style="color:var(--text-muted);">(xưng: ${p.tu})</span>
     </div>`).join('');
   placeFloatingMenu(menu, rect);
@@ -8276,6 +8304,9 @@ function closeLoanPronounMenuOnOutsideClick(e){
 // ---------------- MẪU TIN NHẮN CHUNG CHO QUẢN LÝ KHOẢN VAY ----------------
 const DEFAULT_LOAN_TEMPLATE = "Hi {xung_ho}, {tu_xung} thấy trên tài khoản của {xung_ho} có khoản vay {theo_tieu_khoan}\n{xung_ho} có thể:\n• Bán chứng khoán hoặc nộp thêm tiền để tất toán khoản vay;\n• Hoặc gia hạn khoản vay nếu vẫn có nhu cầu sử dụng (có phát sinh phí gia hạn).\n\n{tu_xung} gửi {xung_ho} hướng dẫn gia hạn và tra cứu chi tiết ngày đến hạn của các khoản để {xung_ho} xem nhé ạ.\n\nLưu ý: Trường hợp khoản vay bị quá hạn, Công ty có quyền bán chứng khoán trên tài khoản để thu hồi nợ theo quy định. Đồng thời, kể từ ngày khoản vay chuyển quá hạn, dư nợ sẽ bị áp dụng lãi suất quá hạn bằng 150% lãi suất trong hạn. Khoản lãi quá hạn này sẽ tiếp tục phát sinh cho đến ngày khoản vay được Công ty bán chứng khoán để thu hồi nợ hoặc khách hàng hoàn tất việc xử lý khoản vay.\n\nVì vậy, {xung_ho} chủ động xử lý sớm nhé, cần hỗ trợ thêm thì {xung_ho} nhắn {tu_xung} ạ.";
 let loanMessageTemplate = DEFAULT_LOAN_TEMPLATE;
+// Mẫu RIÊNG cho khoản vay ⭐ đặc biệt (nội dung do người dùng soạn 23/12/2026 — sửa trong "Mẫu tin nhắn")
+const DEFAULT_LOAN_SPECIAL_TEMPLATE = "Dạ {tu_xung_nho} chào {xung_ho_nho} ạ,\n\n{tu_xung} thấy tài khoản của {xung_ho_nho} đang có khoản vay {tieu_khoan_ngay_nam}. Khoản vay này thuộc diện được hỗ trợ gia hạn ạ.\n\nNếu {xung_ho_nho} muốn gia hạn có thể thao tác theo hướng dẫn bên dưới, trường hợp {xung_ho_nho} không tự gia hạn được {xung_ho_nho} phản hồi giúp {tu_xung_nho} để {tu_xung_nho} gửi đề xuất gia hạn lên công ty nhé. Sau khi đề xuất được trình xong, bộ phận của công ty sẽ gọi điện cho {xung_ho_nho} để xác nhận. {xung_ho} chú ý điện thoại giúp {tu_xung_nho} ạ.\n\n{tu_xung} lưu ý thêm: nếu khoản vay không được gia hạn và cũng chưa được thanh toán khi đến hạn, khoản vay sẽ chuyển sang quá hạn và bị tính lãi bằng 150% lãi suất hiện tại. Vì vậy {xung_ho_nho} phản hồi sớm giúp {tu_xung_nho} để {tu_xung_nho} kịp trình trước ngày đến hạn nhé.\n\nCó gì {xung_ho_nho} cần hỏi thêm cứ nhắn {tu_xung_nho} nhé. {tu_xung} cảm ơn {xung_ho_nho} ạ!";
+let loanSpecialTemplate = DEFAULT_LOAN_SPECIAL_TEMPLATE;
 // Mẫu đã lưu từ trước (chưa có {theo_tieu_khoan}) được tự chuyển khi dùng: câu "sắp đến hạn vào {ngay_gop_gon}"
 // thành "{theo_tieu_khoan}" để tin nhắn ghi rõ từng tiểu khoản. Không ghi đè mẫu đang lưu trên hệ thống.
 function nangCapMauKhoanVay(t){
@@ -8284,18 +8315,19 @@ function nangCapMauKhoanVay(t){
   return s0.replace(/(sắp\s+)?đến hạn vào(\s+ngày)?\s*\{ngay_gop_gon\}/i, '{theo_tieu_khoan}');
 }
 // "ở tiểu khoản 6 đến hạn các ngày 24, 27/12 và tiểu khoản 3 đến hạn ngày 29/12". Tiểu khoản nào không có khoản vay thì không nhắc.
-function formatDueBySubAccount(loanList){
+function formatDueBySubAccount(loanList, kieu){   // kieu 'day_du': "tại tiểu khoản 3 sắp đến hạn vào ngày 23/12/2026"
+  const dayDu = kieu === 'day_du';
   const nhom = {};
   (loanList || []).forEach(l=>{ const a = String(l.account || ''); const tk = a.length === 7 ? a.slice(-1) : '?'; (nhom[tk] = nhom[tk] || []).push(l); });
   const thuTu = Object.keys(nhom).sort((a,b)=>{ const u = x => x === '6' ? 0 : x === '3' ? 1 : x === '?' ? 9 : 2; return u(a) - u(b) || a.localeCompare(b); });
   const phan = thuTu.map(tk=>{
-    const ngay = formatCompactDueDates(nhom[tk]);
+    const ngay = formatCompactDueDates(nhom[tk], 0, dayDu);
     if(!ngay) return '';
     const nhieu = /[,;]/.test(ngay);
-    return (tk === '?' ? '' : 'tiểu khoản ' + tk + ' ') + 'đến hạn ' + (nhieu ? 'các ngày ' : 'ngày ') + ngay;
+    return (tk === '?' ? '' : 'tiểu khoản ' + tk + ' ') + (dayDu ? 'sắp đến hạn vào ' : 'đến hạn ') + (nhieu ? 'các ngày ' : 'ngày ') + ngay;
   }).filter(Boolean);
   if(!phan.length) return '';
-  const dau = thuTu[0] === '?' && phan.length === 1 ? '' : 'ở ';
+  const dau = thuTu[0] === '?' && phan.length === 1 ? '' : (dayDu ? 'tại ' : 'ở ');
   return dau + (phan.length <= 2 ? phan.join(' và ') : phan.slice(0,-1).join(', ') + ' và ' + phan[phan.length-1]);
 }
 
@@ -8304,37 +8336,50 @@ async function loadLoanTemplate(){
     const { data } = await sb.from('app_settings').select('value').eq('key','loan_reminder_template').maybeSingle();
     loanMessageTemplate = nangCapMauKhoanVay((data && data.value) ? data.value : DEFAULT_LOAN_TEMPLATE);
   } catch(e){ loanMessageTemplate = DEFAULT_LOAN_TEMPLATE; }
+  try {
+    const { data } = await sb.from('app_settings').select('value').eq('key','loan_special_reminder_template').maybeSingle();
+    loanSpecialTemplate = (data && data.value) ? data.value : DEFAULT_LOAN_SPECIAL_TEMPLATE;
+  } catch(e){ loanSpecialTemplate = DEFAULT_LOAN_SPECIAL_TEMPLATE; }
 }
 function toggleLoanTemplateEditor(){
   const overlay = document.getElementById('loanTemplateOverlay');
   const opening = !overlay.classList.contains('active');
-  if(opening) document.getElementById('loanTemplateInput').value = loanMessageTemplate;
+  if(opening){ document.getElementById('loanTemplateInput').value = loanMessageTemplate; document.getElementById('loanSpecialTemplateInput').value = loanSpecialTemplate; }
   overlay.classList.toggle('active', opening);
 }
 async function saveLoanTemplate(){
   const text = document.getElementById('loanTemplateInput').value.trim();
+  const textSao = document.getElementById('loanSpecialTemplateInput').value.trim();
   if(!text){ alert('Mẫu tin nhắn không được để trống.'); return; }
+  if(!textSao){ alert('Mẫu tin cho khoản đặc biệt không được để trống.'); return; }
   try {
-    const { error } = await sb.from('app_settings').upsert({ key:'loan_reminder_template', value:text, updated_at:new Date().toISOString() });
+    const luc = new Date().toISOString();
+    const { error } = await sb.from('app_settings').upsert([{ key:'loan_reminder_template', value:text, updated_at:luc }, { key:'loan_special_reminder_template', value:textSao, updated_at:luc }]);
     if(error) throw error;
     loanMessageTemplate = nangCapMauKhoanVay(text);
+    loanSpecialTemplate = textSao;
     showToast('Đã lưu mẫu tin nhắn — áp dụng ngay cho toàn bộ Quản lý khoản vay.');
     toggleLoanTemplateEditor();
   } catch(err){ alert('Lỗi khi lưu mẫu: ' + err.message); }
 }
 function restoreDefaultLoanTemplate(){
-  if(!confirm('Khôi phục về mẫu mặc định? Nội dung đang gõ trong ô sẽ bị thay thế (chưa lưu thì vẫn có thể Hủy).')) return;
+  if(!confirm('Khôi phục cả hai mẫu về mặc định? Nội dung đang gõ trong hai ô sẽ bị thay thế (chưa lưu thì vẫn có thể Hủy).')) return;
   document.getElementById('loanTemplateInput').value = DEFAULT_LOAN_TEMPLATE;
+  document.getElementById('loanSpecialTemplateInput').value = DEFAULT_LOAN_SPECIAL_TEMPLATE;
 }
 
 // Xưng hô chọn nhanh cho 1 khách hàng -> tự build theo mẫu chung + tự copy, không cần mở modal
-function quickComposeLoanMessage(stk, pairValue, selectEl){
+function quickComposeLoanMessage(stk, pairValue, selectEl, loaiKhoan){
   if(!pairValue) return;
   const [goi, tu] = pairValue.split('|');
-  const tokens = buildMsgTokens('loan_multi', stk);
+  const dacBiet = loaiKhoan === 'dacbiet';
+  const tokens = buildMsgTokens('loan_multi', stk, dacBiet ? 'dacbiet' : (loaiKhoan === 'thuong' ? 'thuong' : undefined));
+  if(loaiKhoan && tokens.so_khoan === '0'){ showToast(dacBiet ? 'Khách này không có khoản ⭐ đặc biệt nào trong bộ lọc đang chọn.' : 'Khách này không có khoản thường nào trong bộ lọc đang chọn.'); return; }
   tokens.xung_ho = goi;
   tokens.tu_xung = tu;
-  let text = loanMessageTemplate.replace(/\{(\w+)\}/g, (m,key)=> tokens[key] !== undefined ? tokens[key] : m);
+  tokens.xung_ho_nho = String(goi).toLowerCase();     // viết chữ thường, dùng giữa câu: "tài khoản của anh"
+  tokens.tu_xung_nho = String(tu).toLowerCase();
+  let text = (dacBiet ? loanSpecialTemplate : loanMessageTemplate).replace(/\{(\w+)\}/g, (m,key)=> tokens[key] !== undefined ? tokens[key] : m);
   navigator.clipboard.writeText(text).then(()=>{
     if(selectEl){
       const original = selectEl.style.background;
@@ -8526,9 +8571,9 @@ function renderLoans(){
       <td>
         <div style="display:flex;align-items:center;gap:5px;">
           <span class="chevron ${isOpen?'open':''}">▸</span>
-          ${bulkSelectMode ? '' : `<button class="icon-btn" title="Soạn tin nhắn — chọn xưng hô" onclick="openLoanPronounMenu(event, '${escJs(stk)}')">⋮</button>`}
+          ${bulkSelectMode || !custLoans.some(l=>!l.dacBiet) ? '' : `<button class="icon-btn" title="Soạn tin cho khoản THƯỜNG — chọn xưng hô" onclick="openLoanPronounMenu(event, '${escJs(stk)}', 'thuong')">⋮</button>`}
+          ${bulkSelectMode || !custLoans.some(l=>l.dacBiet) ? '' : `<button class="icon-btn loan-tin-sao" title="Soạn tin RIÊNG cho ${custLoans.filter(l=>l.dacBiet).length} khoản ⭐ đặc biệt — chọn xưng hô" onclick="openLoanPronounMenu(event, '${escJs(stk)}', 'dacbiet')">★</button>`}
           <span class="loan-stk-pill" style="cursor:pointer;white-space:nowrap;" title="Bấm để copy STK" onclick="event.stopPropagation();copyToClipboard('${escJs(stk)}', this)">${esc(stk)}</span>
-          ${custLoans.some(l=>l.dacBiet) ? `<span class="loan-sao-nhom" title="Có ${custLoans.filter(l=>l.dacBiet).length} khoản vay đặc biệt">★</span>` : ''}
         </div>
       </td>
       <td class="td-mgr">${esc(managerIdForGroup)}</td>
@@ -8577,7 +8622,7 @@ function renderLoans(){
             <td>
               <div class="row-actions" style="opacity:1;">
                 <button class="icon-btn" title="Xem lịch sử sửa đổi" onclick="openLoanHistoryModal(${l.id}, '${escJs(account)}')">🕒</button>
-                <button class="icon-btn" title="Soạn tin nhắn — chọn xưng hô" onclick="openLoanPronounMenu(event, '${escJs(account.slice(0,6))}')">⋮</button>
+                <button class="icon-btn ${l.dacBiet?'loan-tin-sao':''}" title="${l.dacBiet?'Soạn tin RIÊNG cho khoản ⭐ đặc biệt':'Soạn tin cho khoản thường'} — chọn xưng hô" onclick="openLoanPronounMenu(event, '${escJs(account.slice(0,6))}', '${l.dacBiet?'dacbiet':'thuong'}')">${l.dacBiet?'★':'⋮'}</button>
                 <button class="icon-btn" title="Xóa khoản vay" onclick="deleteLoanEntry(${l.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
               </div>
             </td>
@@ -10422,7 +10467,11 @@ async function confirmImportToDatabase(){
       const _ungVien = plan.valid.filter(it=>it.isNew);
       const _daCo = await khoanVayDaCo(_ungVien.map(it=>it.account));     // đọc lại từ hệ thống, phòng khi máy khác vừa thêm
       const _moi = locKhoanVayMoi(_ungVien, _daCo);
-      const toInsert = _moi.map(it=>({ account_number: String(it.account).trim().toUpperCase(), due_date: toDbDate(it.dueDate), status:'Chưa xử lý', manager_id: it.managerId||null }));
+      // Tài khoản đang có khoản ⭐ đặc biệt thì khoản mới của tài khoản đó cũng tự gắn ⭐ để xem lại
+      const _coSao = _moi.length ? await taiKhoanCoSao(_moi.map(it=>it.account)) : new Set();
+      const toInsert = _moi.map(it=>{ const acc = String(it.account).replace(/\s+/g,'').toUpperCase();
+        return { account_number: acc, due_date: toDbDate(it.dueDate), status:'Chưa xử lý', manager_id: it.managerId||null, dac_biet: _coSao.has(acc) }; });
+      const soTuSao = toInsert.filter(r=>r.dac_biet).length;
       if(toInsert.length){ const { error } = await sb.from('loans').insert(await encRows('loans', toInsert)); if(error) throw error; }
       // Vá ID quản lý cho khoản vay ĐÃ CÓ SẴN nếu file lần này có ID mà bản ghi cũ đang thiếu/khác
       const toBackfill = plan.valid.filter(it=>it.existingLoan && it.managerId && it.managerId !== (it.existingLoan.managerId||''));
@@ -10435,7 +10484,7 @@ async function confirmImportToDatabase(){
       }
       await sb.from('import_batches').insert({ import_type: 'loan', file_name: document.getElementById('fileInput').files[0]?.name, imported_by: currentUserEmail, total_rows: plan.valid.length+plan.errors.length, new_customers: toInsert.length, updated_rows: managerIdBackfilledCount, error_rows: plan.errors.length });
       document.getElementById('importResultTitle').textContent = `Đã import ${toInsert.length} khoản vay mới`; showToast(`Đã import ${toInsert.length} khoản vay mới`);
-      document.getElementById('importResultSub').textContent = `${plan.valid.length-toInsert.length} dòng trùng với dữ liệu đã có, đã bỏ qua${managerIdBackfilledCount?` (trong đó ${managerIdBackfilledCount} khoản được vá lại ID quản lý)`:''}. Số tiền vay = 0, cần bổ sung tay cho từng khoản.`;
+      document.getElementById('importResultSub').textContent = `${plan.valid.length-toInsert.length} dòng trùng với dữ liệu đã có, đã bỏ qua${managerIdBackfilledCount?` (trong đó ${managerIdBackfilledCount} khoản được vá lại ID quản lý)`:''}. Số tiền vay = 0, cần bổ sung tay cho từng khoản.${soTuSao ? ` ⭐ ${soTuSao} khoản mới tự gắn dấu đặc biệt vì tài khoản đang có khoản đặc biệt — bấm ô "⭐ Khoản đặc biệt" trong Quản lý khoản vay để xem lại.` : ''}`;
     }
     else if(plan.type==='margincall'){
       const toInsert = plan.valid.filter(it=>it.isNew).map(it=>({ account_number: it.account, due_date: toDbDate(it.dueDate), amount: it.amount||0, status:'Chưa xử lý', manager_id: it.managerId||null }));
@@ -10534,7 +10583,7 @@ const MESSAGE_TEMPLATES = {
 let currentMsgContext = null;
 let currentMsgData = null;
 
-function buildMsgTokens(context, stk){
+function buildMsgTokens(context, stk, loaiKhoan){   // loaiKhoan (chỉ cho khoản vay): 'thuong' | 'dacbiet' | bỏ trống = tất cả
   if(context === 'room'){
     const c = customers.find(x=>x.stk===stk);
     return {
@@ -10564,6 +10613,7 @@ function buildMsgTokens(context, stk){
   if(context === 'loan_multi'){
     const c = customers.find(x=>x.stk===stk);
     const custLoans = (()=>{ let f = []; try{ f = getFilteredLoansList().filter(l=>l.account.slice(0,6)===stk); }catch(e){} return f.length ? f : loans.filter(l=>l.account.slice(0,6)===stk); })()   // theo bộ lọc đang chọn
+      .filter(l => loaiKhoan === 'dacbiet' ? !!l.dacBiet : loaiKhoan === 'thuong' ? !l.dacBiet : true)   // tin thường và tin ⭐ đặc biệt tách riêng
       .sort((a,b)=> daysUntil(a.dueDate)-daysUntil(b.dueDate));
     const danhSach = custLoans.map((l,i)=>{
       const overdue = daysUntil(l.dueDate) < 0 ? ' (quá hạn)' : '';
@@ -10577,6 +10627,7 @@ function buildMsgTokens(context, stk){
       danh_sach_khoan: danhSach,
       ngay_gop_gon: formatCompactDueDates(custLoans),
       theo_tieu_khoan: formatDueBySubAccount(custLoans),
+      tieu_khoan_ngay_nam: formatDueBySubAccount(custLoans, 'day_du'),
       tong_du_no: fmt(custLoans.reduce((s,l)=>s+l.amount,0)),
       id_ql: 'MG01'
     };
@@ -10635,7 +10686,7 @@ function buildMsgTokens(context, stk){
 // Gộp gọn các ngày đến hạn theo tháng — VD 10/8, 11/8, 15/8 -> "10, 11, 15/8".
 // Khác tháng thì tách nhóm bằng dấu chấm phẩy — VD "10, 11/8; 2/9". Ngày trùng nhau chỉ ghi một lần.
 // gioiHan: số khoản tối đa đưa vào (bỏ trống = lấy TẤT CẢ). Khoản vay lấy tất cả; RRUB/Call Margin vẫn lấy 3 khoản gần nhất.
-function formatCompactDueDates(loanList, gioiHan){
+function formatCompactDueDates(loanList, gioiHan, kemNam){   // kemNam: ghi cả năm, vd "24, 27/12/2026"
   const ds = gioiHan ? loanList.slice(0, gioiHan) : loanList;
   const groups = [];
   const groupIndex = {};
@@ -10650,7 +10701,7 @@ function formatCompactDueDates(loanList, gioiHan){
   });
   groups.sort((a,b)=> (a.y + a.m.padStart(2,'0')).localeCompare(b.y + b.m.padStart(2,'0')));
   // Các ngày nối bằng dấu phẩy ("27, 29/12") để không bị hiểu nhầm là "từ 27 đến 29"; khác tháng thì ngăn bằng dấu chấm phẩy
-  return groups.map(g=> g.days.sort((a,b)=>a-b).join(', ') + '/' + g.m).join('; ');
+  return groups.map(g=> g.days.sort((a,b)=>a-b).join(', ') + '/' + g.m + (kemNam ? '/' + g.y : '')).join('; ');
 }
 function computePronounFor(gender, year){
   if(!year) return 'Bạn';
