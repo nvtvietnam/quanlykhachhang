@@ -2156,6 +2156,8 @@ body{-webkit-text-size-adjust:100%;}
       <div style="background:var(--accent-soft);border:1px solid #C9D9FB;border-radius:8px;padding:11px 14px;font-size:12.5px;color:var(--accent-dark);margin-bottom:12px;line-height:1.7;">
         <code>{xung_ho}</code> — cách gọi KH (Anh/Chị/Ông/Bà..., chọn lúc soạn tin) &nbsp;·&nbsp;
         <code>{tu_xung}</code> — cách tự xưng (Em/Cháu..., chọn lúc soạn tin) &nbsp;·&nbsp;
+        <code>{xung_ho_nho}</code>, <code>{tu_xung_nho}</code> — như hai ô trên nhưng viết chữ thường để dùng giữa câu (anh, em) &nbsp;·&nbsp;
+        <code>{ngay_ban}</code> — ngày làm việc kế tiếp sau Hạn xử lý của khoản gần nhất, là ngày công ty bắt đầu bán (hạn 28/12/2026 → 29/12/2026) &nbsp;·&nbsp;
         <code>{ngay_gop_gon}</code> — hạn xử lý của tối đa 3 khoản gần nhất, tự gộp gọn (vd 10, 11/8) &nbsp;·&nbsp;
         <code>{ten_kh}</code> — tên khách hàng &nbsp;·&nbsp;
         <code>{so_khoan}</code> — số khoản RRUB/Call Margin &nbsp;·&nbsp;
@@ -8976,7 +8978,15 @@ function closeMarginCallPronounMenuOnOutsideClick(e){
 }
 
 // ---------------- MẪU TIN NHẮN CHUNG CHO QUẢN LÝ RRUB/CALL MARGIN ----------------
-const DEFAULT_MARGINCALL_TEMPLATE = "Hi {xung_ho}, {tu_xung} thấy trên tài khoản của {xung_ho} có khoản RRUB/Call Margin cần xử lý vào {ngay_gop_gon}\n{xung_ho} có thể:\n• Bán chứng khoán hoặc nộp thêm tiền để bổ sung tỷ lệ ký quỹ;\n• Hoặc chủ động giảm dư nợ nếu không có nhu cầu bổ sung thêm tài sản.\n\n{tu_xung} gửi {xung_ho} chi tiết các khoản cần xử lý để {xung_ho} xem nhé ạ.\n\nLưu ý: Trường hợp không xử lý đúng hạn, Công ty có quyền bán chứng khoán trên tài khoản để đảm bảo tỷ lệ ký quỹ theo quy định.\n\nVì vậy, {xung_ho} chủ động xử lý sớm nhé, cần hỗ trợ thêm thì {xung_ho} nhắn {tu_xung} ạ.";
+// {ngay_ban} = ngày làm việc kế tiếp sau "Hạn xử lý" (hạn 28 → VPS bán từ 29); bỏ qua thứ 7, chủ nhật
+function ngayLamViecKe(dateStr){
+  const [d,m,y] = String(dateStr||'').split('/').map(Number);
+  if(!d || !m || !y) return '';
+  const t = new Date(y, m-1, d);
+  do { t.setDate(t.getDate()+1); } while(t.getDay() === 0 || t.getDay() === 6);
+  return String(t.getDate()).padStart(2,'0') + '/' + String(t.getMonth()+1).padStart(2,'0') + '/' + t.getFullYear();
+}
+const DEFAULT_MARGINCALL_TEMPLATE = "Hi {xung_ho_nho}, {tu_xung_nho} thấy tài khoản của {xung_ho_nho} đang bị cảnh báo RRUB, cần xử lý trước ngày {ngay_ban}.\n\nCông ty đã gửi tin nhắn cảnh báo về số điện thoại của {xung_ho_nho}, có dạng: \"Ngay … TK … canh bao RRUB, so tien can bo sung … VND. VPS se ban CK nang ty le tai khoan tu ngay …\".\n\n{xung_ho} kiểm tra tin nhắn này giúp {tu_xung_nho} để biết chính xác số tiền cần bổ sung nhé. {xung_ho} có thể:\n• Nộp thêm tiền theo số trong tin nhắn;\n• Hoặc bán bớt chứng khoán để nâng tỷ lệ tài khoản.\n\nLưu ý: nếu chưa xử lý trước ngày {ngay_ban}, Công ty sẽ bán chứng khoán trên tài khoản để nâng tỷ lệ theo quy định.\n\n{xung_ho} cần hỗ trợ thêm thì nhắn {tu_xung_nho} ạ.";
 let marginCallMessageTemplate = DEFAULT_MARGINCALL_TEMPLATE;
 
 async function loadMarginCallTemplate(){
@@ -9014,6 +9024,8 @@ function quickComposeMarginCallMessage(stk, pairValue, selectEl){
   const tokens = buildMsgTokens('margincall_multi', stk);
   tokens.xung_ho = goi;
   tokens.tu_xung = tu;
+  tokens.xung_ho_nho = String(goi).toLowerCase();     // chữ thường, dùng giữa câu
+  tokens.tu_xung_nho = String(tu).toLowerCase();
   let text = marginCallMessageTemplate.replace(/\{(\w+)\}/g, (m,key)=> tokens[key] !== undefined ? tokens[key] : m);
   navigator.clipboard.writeText(text).then(()=>{
     if(selectEl){
@@ -10663,6 +10675,7 @@ function buildMsgTokens(context, stk, loaiKhoan){   // loaiKhoan (chỉ cho kho�
       so_khoan: String(custCalls.length),
       danh_sach_khoan: danhSach,
       ngay_gop_gon: formatCompactDueDates(custCalls, 3),
+      ngay_ban: ngayLamViecKe(((custCalls.find(m=>daysUntil(m.dueDate) >= 0) || custCalls[0] || {}).dueDate) || ''),   // khoản gần nhất chưa quá hạn
       tong_du_no: fmt(custCalls.reduce((s,m)=>s+m.amount,0)),
       id_ql: 'MG01'
     };
